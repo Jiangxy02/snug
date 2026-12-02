@@ -44,7 +44,7 @@
 
 <br>
 
-<h1 align="center" id="download">📥 下载</h1>
+<h1 id="download">📥 下载</h1>
 
 <img src="Assets/AppIcon/AppIcon-1024.png" width="88" align="left" alt="Snug 图标">
 
@@ -65,7 +65,7 @@
 
 <br>
 
-<h1 align="center" id="quick-start">🚀 快速上手</h1>
+<h1 id="quick-start">🚀 快速上手</h1>
 
 按所用远控操作；首次设置后，日常直接连接即可。
 
@@ -86,7 +86,7 @@
 
 <br>
 
-<h1 align="center" id="screens">📐 每台设备，专属屏幕</h1>
+<h1 id="screens">📐 每台设备，专属屏幕</h1>
 
 远控软件将整块桌面等比缩放至控制端：比例不符即留黑边，文字与控件随之缩小。Snug 为每台控制端新增一块比例匹配的屏幕，按机型确定比例与尺寸；屏上的操作方式由[模式](#modes)决定，与设备无关。
 
@@ -156,7 +156,7 @@
 
 <br>
 
-<h1 align="center" id="modes">🔀 两种模式</h1>
+<h1 id="modes">🔀 两种模式</h1>
 
 每块屏幕可选「触摸」或「桌面」模式，与设备无关：触摸模式面向手指操作，桌面模式面向键盘、鼠标与触控板。
 
@@ -181,7 +181,7 @@
 
 <br>
 
-<h1 align="center" id="touch">✋ 触摸模式</h1>
+<h1 id="touch">✋ 触摸模式</h1>
 
 单个窗口铺满屏幕，触屏操作转换为 iPhone 手势；App 资源库为屏幕首页。手机、平板默认使用。
 
@@ -282,7 +282,7 @@ Snug 呈现的是 Mac 上的原生窗口，适用于任意 App，不绑定特定
 
 <br>
 
-<h1 align="center" id="desktop">🖥 桌面模式</h1>
+<h1 id="desktop">🖥 桌面模式</h1>
 
 多个窗口自由排布，如同外接显示器；点按与拖动按鼠标处理。电脑默认使用。
 
@@ -311,7 +311,7 @@ Snug 呈现的是 Mac 上的原生窗口，适用于任意 App，不绑定特定
 
 <br>
 
-<h1 align="center" id="compare">🆚 与其他方案的对比</h1>
+<h1 id="compare">🆚 与其他方案的对比</h1>
 
 | 方案 | 局限 | Snug |
 | :--- | :--- | :--- |
@@ -324,7 +324,7 @@ Snug 呈现的是 Mac 上的原生窗口，适用于任意 App，不绑定特定
 
 <br>
 
-<h1 align="center" id="install">📦 安装</h1>
+<h1 id="install">📦 安装</h1>
 
 > **系统要求**：被控端 macOS 14 及更新版本。两端使用 [UU远程](https://uuyc.163.com/)、[CrossDesk](https://github.com/kunkundi/crossdesk) 或 [连连控](https://www.asklink.com)；使用向日葵参见 [Snug · 向日葵版](https://github.com/skyvense/snug-sunlogin)。
 
@@ -364,7 +364,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <br>
 
-<h1 align="center" id="usage">🧭 使用方式</h1>
+<h1 id="usage">🧭 使用方式</h1>
 
 1. **添加屏幕**（按需）：默认仅一块竖屏「Snug 手机屏」；平板、电脑或横屏手机，在设置「屏幕」页添加并选定型号
 2. **选择模式**（按需）：默认按设备；接键盘、鼠标时选用桌面模式，参见 [两种模式](#modes)
@@ -377,7 +377,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <br>
 
-<h1 align="center" id="isolation">🔒 隔离与还原</h1>
+<h1 id="isolation">🔒 隔离与还原</h1>
 
 - **仅改动 Snug 屏幕**：不关闭任何屏幕，不改动其他窗口；未切换至 Snug 屏幕时，远控与原版一致。主屏默认不变；启用「设为主屏」后，所选屏幕常驻为主屏，取消或退出 Snug 后自动还原
 - **撤屏前清场**：在 Snug 屏幕上直接打开的窗口，撤屏前移至主屏，不被挤至角落
@@ -388,7 +388,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <br>
 
-<h1 align="center" id="limits">🚧 已知限制</h1>
+<h1 id="limits">🚧 已知限制</h1>
 
 | 限制 | 说明 |
 | :--- | :--- |
@@ -409,7 +409,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <br>
 
-<h1 align="center" id="development">🔧 开发</h1>
+<h1 id="development">🔧 开发</h1>
 
 开发、发布与运营统一由命令行 `snug` 完成：命令按分组组织，各分组自带说明；生成的文件统一存放于 `.snug/`，不纳入版本控制。
 
@@ -437,7 +437,7 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 
 <br>
 
-<h1 align="center" id="uninstall">🧹 卸载</h1>
+<h1 id="uninstall">🧹 卸载</h1>
 
 1. 在菜单栏退出 Snug（窗口先行还原）
 2. 将「应用程序」中的 Snug 移至废纸篓
@@ -446,7 +446,7 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 
 <br>
 
-<h1 align="center" id="ports">🌐 社区移植</h1>
+<h1 id="ports">🌐 社区移植</h1>
 
 移植版本按开发方分为两类：
 
@@ -471,7 +471,7 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 
 <br>
 
-<h1 align="center" id="sponsor">☕ 赞助</h1>
+<h1 id="sponsor">☕ 赞助</h1>
 
 Snug 免费开源。如果它帮到了你，欢迎请我喝杯咖啡，支持后续的开发与维护。
 
@@ -479,7 +479,7 @@ Snug 免费开源。如果它帮到了你，欢迎请我喝杯咖啡，支持后
 
 <br>
 
-<h1 align="center" id="thanks">🙏 致谢</h1>
+<h1 id="thanks">🙏 致谢</h1>
 
 首先，谨向 **[UU远程](https://uuyc.163.com/)** 致以诚挚的敬意。
 
@@ -502,12 +502,12 @@ Snug 免费开源。如果它帮到了你，欢迎请我喝杯咖啡，支持后
 
 <br>
 
-<h1 align="center" id="stars">⭐ Star 趋势</h1>
+<h1 id="stars">⭐ Star 趋势</h1>
 
 <p align="center"><a href="https://www.star-history.com/#zephyr4123/snug&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=zephyr4123/snug&type=Date&theme=dark"><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=zephyr4123/snug&type=Date"><img src="https://api.star-history.com/svg?repos=zephyr4123/snug&type=Date" width="80%" alt="Snug 的 GitHub Star 数随时间的变化"></picture></a></p>
 
 <br>
 
-<h1 align="center" id="license">📄 许可证</h1>
+<h1 id="license">📄 许可证</h1>
 
 [MIT](LICENSE) © 2026 AoyamaShou，© 2026 zephyr4123
