@@ -406,6 +406,11 @@ enum RenderSamples {
                 pages.open(.search)
                 pages.query = "s"
             },
+            // README「搜索」那张：拼音首字母找到备忘录
+            panel("phone-search-pinyin") { _, pages in
+                pages.open(.search)
+                pages.query = "bwl"
+            },
             panel("phone-search-none-dark", dark: true) { _, pages in
                 pages.open(.search)
                 pages.query = "xyz"
