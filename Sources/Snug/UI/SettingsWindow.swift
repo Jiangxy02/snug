@@ -36,14 +36,14 @@ struct ScreensPage: View {
                               details: { sheet = .detail(screen.id) })
                 }
                 if state.config.screens.isEmpty {
-                    Text("还没有屏幕").foregroundStyle(.secondary)
+                    Text("尚未添加屏幕").foregroundStyle(.secondary)
                 }
             } header: {
                 Text("屏幕")
             } footer: {
                 HStack(alignment: .firstTextBaseline, spacing: MacTokens.Space.s) {
                     HStack(spacing: MacTokens.Space.xs) {
-                        Text("同一时间只用到一块屏，用不到的可以关掉。").foregroundStyle(.secondary)
+                        Text("同一时间仅使用一块屏幕，暂不使用的可关闭。").foregroundStyle(.secondary)
                         HelpLink { HelpPopover.manyScreens }
                     }
                     .font(.callout)
@@ -209,9 +209,9 @@ private struct WatchingBadge: LabelStyle {
 
 extension HelpPopover {
     /// 屏幕列表下面那一行的「为什么？」：多开的屏留给什么
-    static let manyScreens = HelpPopover(title: "可以开几块屏", reasons: [
-        HelpReason(symbol: "rectangle.portrait.rotate", title: "横竖切换", detail: "同一台设备横竖各一块，在远控里切屏"),
-        HelpReason(symbol: "arrow.left.arrow.right", title: "换设备", detail: "用另一台设备时，直接选为它准备的屏"),
+    static let manyScreens = HelpPopover(title: "可开启几块屏幕", reasons: [
+        HelpReason(symbol: "rectangle.portrait.rotate", title: "横竖切换", detail: "同一台设备横竖各一块，在远控中切换"),
+        HelpReason(symbol: "arrow.left.arrow.right", title: "换设备", detail: "换用另一台设备时，直接选择为它准备的屏幕"),
     ])
 }
 

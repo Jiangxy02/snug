@@ -97,19 +97,17 @@
             </div>
           </div>
           <div class="list-foot">
-            <div class="foot-line">同一时间只用到一块屏，用不到的可以关掉。<span class="help-anchor"><button class="foot-link" aria-expanded="true">为什么？</button>
-              <div class="popover" role="dialog" aria-label="可以开几块屏">
-                <b>可以开几块屏</b>
-                <p>同一时间只推一块屏。多开的屏留给：</p>
+            <div class="foot-line">同一时间仅使用一块屏幕，暂不使用的可关闭。<span class="help-anchor"><button class="foot-link" aria-expanded="true">为什么？</button>
+              <div class="popover" role="dialog" aria-label="可开启几块屏幕">
+                <b>可开启几块屏幕</b>
                 <div class="pop-row">
                   <i class="sym" data-s="rectangle.portrait.rotate"></i>
-                  <div><b>横竖切换</b><span>同一台设备横竖各一块，转过来在远控里切</span></div>
+                  <div><b>横竖切换</b><span>同一台设备横竖各一块，在远控中切换</span></div>
                 </div>
                 <div class="pop-row">
                   <i class="sym" data-s="arrow.left.arrow.right"></i>
-                  <div><b>换设备</b><span>另一台接管后直接选它的屏，不用改设置</span></div>
+                  <div><b>换设备</b><span>换用另一台设备时，直接选择为它准备的屏幕</span></div>
                 </div>
-                <p class="pop-foot">关着的屏远程时不建，远控的屏幕列表也更短。</p>
               </div>
             </span></div>
             <span class="button"><i class="sym" data-s="plus"></i>添加屏幕…</span>
@@ -160,7 +158,7 @@
             </div>
           </div>
           <div class="list-foot">
-            <div class="foot-line">同一时间只用到一块屏，用不到的可以关掉。<button class="foot-link">为什么？</button></div>
+            <div class="foot-line">同一时间仅使用一块屏幕，暂不使用的可关闭。<button class="foot-link">为什么？</button></div>
             <span class="button"><i class="sym" data-s="plus"></i>添加屏幕…</span>
           </div>
 
@@ -219,7 +217,7 @@
               </span>
             </div>
             <div class="row plain">
-              <div class="text">方向<span class="detail">添加后不能改</span></div>
+              <div class="text">方向<span class="detail">添加后不可更改</span></div>
               <span class="segmented">
                 <span><i class="sym" data-s="rectangle.portrait"></i>竖</span>
                 <span aria-selected="true"><i class="sym" data-s="rectangle"></i>横</span>
@@ -230,11 +228,11 @@
               <span class="popup">iPad（第 10 代）<i class="sym" data-s="chevron.up.chevron.down"></i></span>
             </div>
             <div class="row plain">
-              <div class="text">名字<span class="detail">显示在远控的屏幕列表里</span></div>
+              <div class="text">名字<span class="detail">显示在远控的屏幕列表中</span></div>
               <span class="field">Snug iPad</span>
             </div>
           </div>
-          <p class="sheet-tip"><i class="sym" data-s="info.circle"></i>同一时间只推一块屏。新加的屏留给横竖切换，或者换另一台设备时用。</p>
+          <p class="sheet-tip"><i class="sym" data-s="info.circle"></i>同一时间仅推送一块屏幕。新增的屏幕可用于横竖切换，或供另一台设备使用。</p>
           <div class="actions"><span class="button">取消</span><span class="button prominent">添加</span></div>
         </div>
       </div>
@@ -290,7 +288,7 @@
             </div>
           </div>
           <p class="group-note">型号与模式即时生效，无需重新连接；方向添加后不可更改</p>
-          <div class="actions"><span class="button borderless danger">删除这块屏…</span><span class="spacer"></span><span class="button prominent">完成</span></div>
+          <div class="actions"><span class="button borderless danger">删除此屏幕…</span><span class="spacer"></span><span class="button prominent">完成</span></div>
         </div>
       </div>
       <figcaption><b>屏幕详情</b>一块屏自己的设置都在这里。删除放在左下、用红字，不和「完成」挨着。「模式」每块屏一个，和型号、方向无关，没选过时手机、平板是触摸、电脑是桌面；标签下写明选中的那种怎么用（桌面：多窗口排布 · 如同外接显示器），下面单独一行「有什么不同？」（和说明挤一行放不下），点开是两种模式的对比和各自适合的用法（这里画的是点开的样子）。屏在用时换模式，先放回屏上的窗口再换。</figcaption>
@@ -927,7 +925,7 @@
             </div>
           </div>
           <p class="group-note">型号、分辨率与模式即时生效，无需重新连接；方向添加后不可更改</p>
-          <div class="actions"><span class="button borderless danger">删除这块屏…</span><span class="spacer"></span><span class="button prominent">完成</span></div>
+          <div class="actions"><span class="button borderless danger">删除此屏幕…</span><span class="spacer"></span><span class="button prominent">完成</span></div>
         </div>
       </div>
       <figcaption><b>Mac · 屏幕详情</b>方向下面多一行「分辨率」，标出现在的值（没调过写「默认」，调过写点数）。点「调整…」打开右边的调整窗口。手机、平板屏才有这一行；电脑屏本来就按它自己的分辨率，不加。</figcaption>
@@ -1069,7 +1067,7 @@ document.querySelectorAll('[data-res]').forEach((el) => {
       note.textContent = `画面略软 · 像素为屏幕的 ${pct}%`;
     } else {
       note.className = 'res-note ok';
-      note.innerHTML = '<i class="sym" data-s="checkmark.circle.fill"></i>' + (w === native ? '最清晰 · 像素与屏幕一致' : '最清晰 · 再往右只增加空间');
+      note.innerHTML = '<i class="sym" data-s="checkmark.circle.fill"></i>' + (w === native ? '最清晰 · 像素与屏幕一致' : '最清晰 · 继续右移仅增加显示空间');
     }
     if (reset) reset.style.visibility = w === min ? 'hidden' : 'visible';
   };

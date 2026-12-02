@@ -156,7 +156,7 @@ extension ScreenResolution.Clarity {
         switch self {
         case .soft(let percent): "画面略软 · 像素为屏幕的 \(percent)%"
         case .sharpest: "最清晰 · 像素与屏幕一致"
-        case .beyond: "最清晰 · 再往右只增加空间"
+        case .beyond: "最清晰 · 继续右移仅增加显示空间"
         }
     }
 

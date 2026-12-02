@@ -29,7 +29,7 @@ private let spots: [WindowKey: WindowSpot] = [here.key: .shown(9), fullScreen.ke
 
 @Suite("桌面模式资源库 DesktopList")
 struct DesktopListTests {
-    @Test("按窗口在哪分组：露在这块屏、在它的全屏空间里的是「这块屏」；别的屏、最小化、位置没读到的是「其他位置」；同一个 App 的窗口可以分在两组")
+    @Test("按窗口在哪分组：露在这块屏、在它的全屏空间里的是「此屏幕」；别的屏、最小化、位置没读到的是「其他位置」；同一个 App 的窗口可以分在两组")
     func groups() {
         let groups = DesktopList.groups(on: 9, query: "", running: apps, installed: [notesApp, code], spots: spots)
         #expect(groups.here == [here, fullScreen])
