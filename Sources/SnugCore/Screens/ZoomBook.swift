@@ -1,5 +1,5 @@
-// 字号：手机、平板屏已经是基准宽度（2 倍高清门槛内最窄的一档，见 ScreenFit），字再大只能靠 App 自己的 ⌘+ / ⌘-。
-// 放上手机、平板屏时按这个 App 记住的级数放大（没记过就用设置里的默认级数），放回原位时按同样的级数缩回，
+// 字号：触摸模式的屏已经是基准宽度（2 倍高清门槛内最窄的一档，见 ScreenFit），字再大只能靠 App 自己的 ⌘+ / ⌘-。
+// 放上触摸模式的屏时按这个 App 记住的级数放大（没记过就用设置里的默认级数），放回原位时按同样的级数缩回，
 // 不用 ⌘0：那会把用户原来的字号也一起清掉。
 // 浏览器不在名单里：它们按网站记缩放、一直记着，放大会连带同一网站的其它窗口，
 // 换了网页再缩回又缩到别的网站上，改动收不回来。网页在 540 点宽的屏上本来就按窄屏排版。
@@ -30,7 +30,7 @@ public struct ZoomBook: Codable, Equatable, Sendable {
     /// 相对原来最多缩小 / 放大几级
     public static let range = -4...8
 
-    /// bundle ID → 这个 App 在手机、平板屏上放大几级
+    /// bundle ID → 这个 App 在触摸模式的屏上放大几级
     public private(set) var remembered: [String: Int] = [:]
 
     public init() {}
@@ -40,7 +40,7 @@ public struct ZoomBook: Codable, Equatable, Sendable {
     /// 字号存在哪；不在名单里返回 nil
     public static func scope(of bundleID: String?) -> ZoomScope? { bundleID.flatMap { zoomableApps[$0] } }
 
-    /// 放上手机、平板屏时该放大几级；不支持调字号的 App 返回 0
+    /// 放上触摸模式的屏时该放大几级；不支持调字号的 App 返回 0
     public func steps(for bundleID: String?, default fallback: Int) -> Int {
         guard let bundleID, Self.isZoomable(bundleID) else { return 0 }
         return (remembered[bundleID] ?? fallback).clamped(to: Self.range)

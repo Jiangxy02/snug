@@ -41,7 +41,7 @@ final class AppState {
     /// 装了的、每次连接时认屏的远控（同上）：设置里据此显示「提前准备虚拟屏」，开了下次连接就认
     var perConnectionRemotes: [String] = []
     var accessibilityTrusted = false
-    /// 录屏权限：手机、平板屏上的截图要它，和辅助功能分开授权（开了截图键才去读）
+    /// 录屏权限：触摸模式的屏上的截图要它，和辅助功能分开授权（开了截图键才去读）
     var screenRecordingTrusted = false
     var launchAtLogin = false
     /// 上一次打开开机启动没成
@@ -127,6 +127,8 @@ protocol AppIntents: AnyObject, Sendable {
     func setScreenDevice(_ id: ScreenID, _ device: DeviceChoice)
     /// 分辨率（手机、平板）：选的基准宽度，nil 回到默认；屏在就马上换档位
     func setScreenResolution(_ id: ScreenID, _ width: Int?)
+    /// 模式（触摸、桌面）：屏在用就先放回屏上的窗口再换
+    func setScreenBehavior(_ id: ScreenID, _ behavior: ScreenBehavior)
     func renameScreen(_ id: ScreenID, _ name: String)
     func setKeepScreensReady(_ on: Bool)
     /// 设为主屏的那块（常驻）；nil 不改主屏
@@ -169,6 +171,8 @@ protocol TouchIntents: AnyObject, Sendable {
     func setDevice(_ device: DeviceChoice)
     /// 改这块屏的分辨率（nil 回到默认）
     func setResolution(_ width: Int?)
+    /// 换这块屏的模式
+    func setBehavior(_ behavior: ScreenBehavior)
     /// 退出这块屏：这次远程不再显示（见 DeskSet.dismissScreen）
     func dismissScreen()
     /// 取消设为主屏（设为主屏的那块屏上点的）：主屏改回 Mac，这块屏不再常驻

@@ -43,6 +43,11 @@ extension AppController: AppIntents {
         editScreen(id, "分辨率 → \(width.map { "\($0) 点宽" } ?? "默认")（\(fit)）") { $0.baseWidth = width }
     }
 
+    func setScreenBehavior(_ id: ScreenID, _ behavior: ScreenBehavior) {
+        guard let screen = state.screen(id), ScreenPlan.behavior(of: screen) != behavior else { return }
+        editScreen(id, "模式 → \(behavior.title)") { $0.behavior = behavior }
+    }
+
     /// 改名下次建屏时生效：正在用的屏中途改名要撤了重建，远控里也得重选屏
     func renameScreen(_ id: ScreenID, _ name: String) {
         let name = name.trimmingCharacters(in: .whitespaces)
@@ -231,6 +236,7 @@ final class ScreenIntents: TouchIntents {
     func zoom(by delta: Int) { desks.zoom(by: delta, on: id) }
     func setDevice(_ device: DeviceChoice) { app.setScreenDevice(id, device) }
     func setResolution(_ width: Int?) { app.setScreenResolution(id, width) }
+    func setBehavior(_ behavior: ScreenBehavior) { app.setScreenBehavior(id, behavior) }
     func dismissScreen() { desks.dismissScreen(id) }
     func cancelMain() { app.setMainScreen(nil) }
 
@@ -244,8 +250,8 @@ final class ScreenIntents: TouchIntents {
     func finishCrop(_ selection: CGRect) { app.screenshots.finishCrop(selection) }
 }
 
-/// 一块电脑屏的资源库的意图：落到这块屏上
-final class ComputerScreenIntents: ComputerIntents {
+/// 一块桌面模式的屏的资源库的意图：落到这块屏上
+final class DesktopScreenIntents: DesktopIntents {
     let id: ScreenID
     private unowned let app: AppController
     private var desks: DeskSet { app.desks }
@@ -259,5 +265,6 @@ final class ComputerScreenIntents: ComputerIntents {
     func pull(_ window: WindowInfo) { desks.pull(window, on: id) }
     func open(_ app: AppInfo) { desks.open(app, on: id) }
     func putBack(_ window: WindowKey) { desks.putBack(window, on: id) }
+    func setBehavior(_ behavior: ScreenBehavior) { app.setScreenBehavior(id, behavior) }
     func dismissNotice() { desks.dismissNotice(on: id) }
 }

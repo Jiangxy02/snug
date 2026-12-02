@@ -10,11 +10,11 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var mainScreen: ScreenID?
     /// 下一块新加的屏至少用哪一段序列号（只增不减：删掉的屏的号也不回收，免得系统把旧屏的记忆套到新屏上）
     public var nextSerialBlock = 0
-    /// 手机、平板屏上把远控发来的单指操作翻译成 iPhone 的手势
+    /// 触摸模式的屏上把远控发来的单指操作翻译成 iPhone 的手势
     public var gestures = true
-    /// 手机、平板屏底部小横条左边放相机键：截当前窗口到剪贴板。要另授「录屏与系统录音」权限，默认关
+    /// 触摸模式的屏底部小横条左边放相机键：截当前窗口到剪贴板。要另授「录屏与系统录音」权限，默认关
     public var screenshot = false
-    /// 窗口放上手机、平板屏时，字号默认放大几级（每个 App 改过之后按它自己记住的级数）
+    /// 窗口放上触摸模式的屏时，字号默认放大几级（每个 App 改过之后按它自己记住的级数）
     public var zoomSteps = 2
     /// 是否已看过首次启动的欢迎页
     public var welcomed = false

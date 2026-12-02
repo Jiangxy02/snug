@@ -1,6 +1,6 @@
 // 设置窗口「屏幕」页弹出的两张表单，和设置窗口同一种分组样式（标签在左、控件在右，提示写在对应那一行的标签下）：
 // - 添加屏幕：先选设备，再选方向（电脑只能横），型号列表只列这一类的；名字不填就按型号和方向起（空着时灰字提示建议的名字）
-// - 屏幕详情：一块屏自己的设置。改型号当场换比例、不用重连；方向添加后不能改；删除在左下、红字，再问一次
+// - 屏幕详情：一块屏自己的设置。改型号、模式当场生效、不用重连；方向添加后不能改；删除在左下、红字，再问一次
 import AppKit
 import SwiftUI
 import SnugCore
@@ -116,6 +116,7 @@ struct ScreenDetailSheet: View {
 
     private func content(_ screen: ScreenConfig) -> some View {
         let other = state.config.otherOrientation(for: screen)
+        let behavior = ScreenPlan.behavior(of: screen)
         return VStack(alignment: .leading, spacing: MacTokens.Space.l) {
             HStack(spacing: MacTokens.Space.m) {
                 StatusTile(MacTokens.IconTile.screen(symbol: screen.symbol))
@@ -161,6 +162,19 @@ struct ScreenDetailSheet: View {
                             }
                         }
                     }
+                    LabeledContent {
+                        Picker("模式", selection: Binding(get: { behavior }, set: { intents.setScreenBehavior(id, $0) })) {
+                            ForEach(ScreenBehavior.allCases) { behavior in
+                                Label(behavior.title, systemImage: behavior.symbol).labelStyle(.titleAndIcon).tag(behavior)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                    } label: {
+                        Text("模式")
+                        Text(behavior.summary)
+                    }
                 } footer: {
                     VStack(alignment: .leading, spacing: MacTokens.Space.xs) {
                         if case .existing(let saved) = other, saved.enabled {
@@ -168,8 +182,8 @@ struct ScreenDetailSheet: View {
                         } else if other == .limitReached {
                             Text("已达到 \(ScreenConfig.limit) 块屏幕上限，腾出位置后可添加另一方向。")
                         }
-                        Text(screen.resolution == nil ? "改型号当场换比例，不用重连。改名下次远程时生效。"
-                                                      : "改型号、分辨率当场生效，不用重连。改名下次远程时生效。")
+                        Text(screen.resolution == nil ? "改型号、模式当场生效，不用重连。改名下次远程时生效。"
+                                                      : "改型号、分辨率、模式当场生效，不用重连。改名下次远程时生效。")
                     }
                     .font(.callout).foregroundStyle(.secondary)
                 }

@@ -67,6 +67,7 @@ final class RenderStub: AppIntents, TouchIntents, Navigation {
     func removeScreen(_ id: ScreenID) {}
     func setScreenDevice(_ id: ScreenID, _ device: DeviceChoice) {}
     func setScreenResolution(_ id: ScreenID, _ width: Int?) {}
+    func setScreenBehavior(_ id: ScreenID, _ behavior: ScreenBehavior) {}
     func renameScreen(_ id: ScreenID, _ name: String) {}
     func setKeepScreensReady(_ on: Bool) {}
     func setMainScreen(_ id: ScreenID?) {}
@@ -96,6 +97,7 @@ final class RenderStub: AppIntents, TouchIntents, Navigation {
     func zoom(by delta: Int) {}
     func setDevice(_ device: DeviceChoice) {}
     func setResolution(_ width: Int?) {}
+    func setBehavior(_ behavior: ScreenBehavior) {}
     func dismissScreen() {}
     func cancelMain() {}
     func takeScreenshot() {}

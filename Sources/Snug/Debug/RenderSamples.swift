@@ -145,6 +145,9 @@ enum RenderSamples {
             RenderSample(name: "settings-screen-detail-dark", dark: true) {
                 AnyView(ScreenDetailSheet(id: .phone, state: sampleState(), intents: stub, navigation: stub, close: {}))
             },
+            RenderSample(name: "settings-screen-detail-computer") {
+                AnyView(ScreenDetailSheet(id: computerID, state: sampleState(), intents: stub, navigation: stub, close: {}))
+            },
             resolution("settings-resolution"),
             resolution("settings-resolution-sharpest", width: 1180),
             resolution("settings-resolution-sharpest-dark", dark: true, width: 1180),
@@ -419,6 +422,7 @@ enum RenderSamples {
                 s.desks.desks[.phone]?.work = .reshaping
             },
             panel("phone-reshaped") { s, _ in s.desks.desks[.phone]?.notice = .reshaped },
+            panel("phone-switching") { s, _ in s.desks.desks[.phone]?.work = .switching(to: .desktop) },
             panel("phone-empty", running: []) { _, _ in },
             panel("phone-loading", running: [], loaded: false) { _, _ in },
         ]
@@ -503,7 +507,7 @@ enum RenderSamples {
         }
     }
 
-    // MARK: 电脑屏的 App 资源库
+    // MARK: 桌面模式的 App 资源库
 
     /// 浮层的各状态，外加小竖条四态。电脑屏是 #22：htop 是挪过来的（能还原），Safari 在它的全屏空间里，
     /// 其余在内建屏、已最小化；访达开着但没窗口
@@ -512,7 +516,7 @@ enum RenderSamples {
         let main = CGMainDisplayID()
         let spots: [WindowKey: WindowSpot] = [windows[0].key: .shown(main), windows[1].key: .fullScreen(22),
                                               windows[3].key: .shown(main), windows[4].key: .shown(22)]
-        func sample(_ name: String, dark: Bool = false, page: ComputerLibraryModel.Page = .running, query: String = "",
+        func sample(_ name: String, dark: Bool = false, page: DesktopLibraryModel.Page = .running, query: String = "",
                     loaded: Bool = true, _ configure: @escaping @MainActor (inout DeskState) -> Void = { _ in }) -> RenderSample {
             RenderSample(name: name, dark: dark, size: size, inWindow: true) {
                 let s = sampleState()
@@ -523,12 +527,13 @@ enum RenderSamples {
                     configure(&desk)
                     s.desks.desks[computerID] = desk
                 }
-                let model = ComputerLibraryModel()
+                let model = DesktopLibraryModel()
                 model.page = page
                 model.query = query
                 let catalog = AppCatalog(sample: running, installed: installed, spots: spots, loaded: loaded)
-                let actions = ComputerLibraryActions(focus: { _ in }, pull: { _ in }, putBack: { _ in }, open: { _ in }, dismiss: {})
-                return AnyView(ComputerLibraryView(id: computerID, state: s, catalog: catalog, model: model, actions: actions))
+                let actions = DesktopLibraryActions(focus: { _ in }, pull: { _ in }, putBack: { _ in }, open: { _ in },
+                                                     switchToTouch: {}, dismiss: {})
+                return AnyView(DesktopLibraryView(id: computerID, state: s, catalog: catalog, model: model, actions: actions))
             }
         }
         let panels = [false, true].flatMap { dark in
@@ -537,6 +542,7 @@ enum RenderSamples {
             sample("library-search", query: "yu"),
             sample("library-search-empty", query: "xyz"),
             sample("library-working") { $0.work = .placing(windows[1]) },
+            sample("library-switching") { $0.work = .switching(to: .touch) },
             sample("library-notice") { $0.notice = .windowGone(app: "Safari") },
             sample("library-loading", loaded: false),
         ]
@@ -560,9 +566,9 @@ enum RenderSamples {
             configure(&desk)
             s.desks.desks[computerID] = desk
         }
-        let model = ComputerLibraryModel()
+        let model = DesktopLibraryModel()
         model.open = open
-        return ComputerTabView(id: computerID, state: s, model: model, toggle: {})
+        return DesktopTabView(id: computerID, state: s, model: model, toggle: {})
     }
 }
 

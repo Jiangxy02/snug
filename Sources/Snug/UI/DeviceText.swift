@@ -47,7 +47,15 @@ extension ScreenBehavior {
     var symbol: String {
         switch self {
         case .touch: "hand.tap"
-        case .desktop: "menubar.dock.rectangle"
+        case .desktop: "display"
+        }
+    }
+
+    /// 选中这种时怎么用，写在开关旁边
+    var summary: String {
+        switch self {
+        case .touch: "窗口铺满整块屏，放大字号"
+        case .desktop: "和普通显示器一样"
         }
     }
 }

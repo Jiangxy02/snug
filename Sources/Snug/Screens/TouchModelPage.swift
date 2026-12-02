@@ -1,7 +1,7 @@
-// 手机、平板屏上的「型号」页：点首页右上角的设备图标进入，改的是这一块屏的型号。最上面是现在用的那台，下面是分辨率（点进去调，
-// 见 TouchResolutionPage），再下面自己填分辨率或比例，最后按品牌列出机型库（Assets/device-models.json）里的手机和平板
-// （这块屏的类别排前面），顶部能搜型号。选好就回到首页，这块屏当场换成它的比例、分辨率回到默认（换的时候整屏写明「正在调整屏幕」）。
-// 和设置里这块屏的详情是同一份配置
+// 触摸模式屏上的「型号」页：点首页右上角的设备图标进入，改的是这一块屏的型号。最上面是现在用的那台，下面是分辨率（点进去调，
+// 见 TouchResolutionPage）和模式，再下面自己填分辨率或比例，最后按品牌列出机型库（Assets/device-models.json）里这块屏能换的机型
+// （这块屏的类别排前面），顶部能搜型号。选好型号就回到首页，这块屏当场换成它的比例、分辨率回到默认（换的时候整屏写明「正在调整屏幕」）；
+// 选「桌面」也回到首页，整屏写明「正在切换」，放回屏上的窗口后换成桌面模式。和设置里这块屏的详情是同一份配置
 import SnugCore
 import SwiftUI
 
@@ -54,8 +54,11 @@ struct TouchModelPage: View {
         LazyVStack(alignment: .leading, spacing: TouchTokens.Space.xxl) {
             if query.isEmpty {
                 TitledSection("当前 · 这块屏按它调整比例") { CurrentPhone(choice: current, orientation: orientation) }
-                if let config = state.screen(screen), let resolution = config.resolution {
-                    TitledSection("分辨率") { ResolutionRow(config: config, resolution: resolution) { pages.open(.resolution) } }
+                if let config = state.screen(screen) {
+                    if let resolution = config.resolution {
+                        TitledSection("分辨率") { ResolutionRow(config: config, resolution: resolution) { pages.open(.resolution) } }
+                    }
+                    TitledSection("模式") { BehaviorList(current: ScreenPlan.behavior(of: config), choose: use) }
                 }
             }
             if brands.isEmpty {
@@ -84,6 +87,44 @@ struct TouchModelPage: View {
     private func choose(_ device: DeviceChoice) {
         pages.close()
         intents.setDevice(device)
+    }
+
+    private func use(_ behavior: ScreenBehavior) {
+        pages.close()
+        intents.setBehavior(behavior)
+    }
+}
+
+/// 两种模式，选中的打勾：图标、名字、怎么用
+private struct BehaviorList: View {
+    let current: ScreenBehavior
+    let choose: (ScreenBehavior) -> Void
+
+    var body: some View {
+        ListCard(ScreenBehavior.allCases, dividerInset: TouchTokens.Space.margin) { behavior in
+            Button { choose(behavior) } label: {
+                HStack(spacing: TouchTokens.Space.m) {
+                    Image(systemName: behavior.symbol)
+                        .font(TouchTokens.Font.headline.font.weight(.regular))
+                        .foregroundStyle(TouchTokens.Color.tint)
+                        .frame(width: TouchTokens.Size.listIcon)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
+                        Text(behavior.title).font(TouchTokens.Font.body.font)
+                        Text(behavior.summary).font(TouchTokens.Font.label.font).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer(minLength: TouchTokens.Space.s)
+                    if behavior == current {
+                        Image(systemName: "checkmark").font(TouchTokens.Font.body.font.weight(.semibold)).foregroundStyle(TouchTokens.Color.tint)
+                    }
+                }
+                .padding(.horizontal, TouchTokens.Space.margin)
+                .frame(minHeight: TouchTokens.Size.touchTarget + 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityAddTraits(behavior == current ? .isSelected : [])
+        }
     }
 }
 

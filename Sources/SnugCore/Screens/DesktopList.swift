@@ -1,9 +1,9 @@
-// 电脑屏 App 资源库的列表：窗口按相对这块屏在哪分组，点一个 App 做什么。全是纯逻辑，界面在 Snug/Computer。
+// 桌面模式 App 资源库的列表：窗口按相对这块屏在哪分组，点一个 App 做什么。全是纯逻辑，界面在 Snug/Desktop。
 // 分组就是动作：「这块屏」的窗口原地切换，「其他位置」的放过来，「没有窗口」的打开；
 // 没在跑的 App 平时在「全部」网格里，只有搜索时作为「未打开」一组列出来
 import CoreGraphics
 
-public enum ComputerList {
+public enum DesktopList {
     /// 窗口相对这块屏在哪
     public enum Location: Equatable, Sendable {
         /// 露在这块屏上；fullScreen：在这块屏的全屏空间里

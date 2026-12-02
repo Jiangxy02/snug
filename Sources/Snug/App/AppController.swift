@@ -16,9 +16,9 @@ final class AppController: Sendable {
     let state = AppState()
     let updater: Updater
     let desks: DeskSet
-    /// App 资源库的统一数据源（手机、平板屏和电脑屏的资源库共用）。界面碰得到的系统入口只有 desks 和它
+    /// App 资源库的统一数据源（触摸、桌面两种模式的资源库共用）。界面碰得到的系统入口只有 desks 和它
     let catalog: AppCatalog
-    /// 手机、平板屏上的截图（小横条的相机键）
+    /// 触摸模式的屏上的截图（小横条的相机键）
     let screenshots = Screenshots(system: ScreenshotService())
     /// 用户从菜单或设置里点「退出」（由 AppDelegate 接到退出流程上）
     var onQuitRequested: (() -> Void)?

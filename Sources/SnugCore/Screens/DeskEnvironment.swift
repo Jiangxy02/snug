@@ -12,7 +12,7 @@ final class DeskEnvironment {
     let paths: SnugPaths
     /// 设置里的默认字号级数
     var defaultZoom: Int
-    /// 每个 App 在手机、平板屏上记住的字号级数
+    /// 每个 App 在触摸模式的屏上记住的字号级数
     var zoomBook: ZoomBook
     /// 在 Snug 屏上被 Snug 之外关掉的窗口欠下的账（见 LeftBehindLedger）
     let leftBehind: LeftBehindLedger
