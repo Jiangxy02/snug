@@ -152,6 +152,11 @@ figure.frame figcaption b { display: block; color: var(--board-ink); font: var(-
 .foot-line { margin: 0 0 0 var(--mac-space-xs); font: var(--mac-font-callout); color: var(--mac-secondary-label); }
 .help-anchor { position: relative; }
 .foot-link { font: var(--mac-font-callout); color: var(--mac-accent); background: none; border: 0; padding: 0 0 0 var(--mac-space-xxs); cursor: pointer; }
+/* 说明那一列放不下时，链接单独一行、和说明左对齐；气泡从左边展开，不伸出窗口 */
+.help-anchor.own-line { display: block; }
+.help-anchor.own-line .foot-link { padding-left: 0; }
+.popover.from-left { left: -12px; }
+.popover.from-left::before { left: 32px; }
 .sheet-tip { margin: calc(var(--mac-space-xs) * -1) 0 0; display: flex; gap: var(--mac-space-s); align-items: flex-start; font: var(--mac-font-callout); line-height: 17px; color: var(--mac-secondary-label); }
 .sheet-tip .sym { font-size: 15px; color: var(--mac-accent); margin-top: 1px; }
 .popover {
@@ -453,6 +458,16 @@ figure.frame figcaption b { display: block; color: var(--board-ink); font: var(-
 .t-row .tint { color: var(--touch-tint); }
 .t-row.confirm { gap: var(--touch-space-s); padding-right: var(--touch-space-m); }
 .t-foot { margin: var(--touch-space-s) var(--touch-space-s) 0; font: var(--touch-font-label); font-weight: 400; color: var(--touch-secondary-label); }
+.t-foot .link { color: var(--touch-tint); }
+/* 两种模式：每种一张卡，头上是图标和名字，下面四行对照（键都是两个字，自然对齐） */
+.t-mode-info .head { display: flex; align-items: center; gap: var(--touch-space-m); padding: var(--touch-space-l) var(--touch-space-margin); }
+.t-mode-info .head > .sym { width: var(--touch-size-list-icon); font-size: 28px; color: var(--touch-tint); text-align: center; flex: none; }
+.t-mode-info .head b { display: block; font: var(--touch-font-headline); }
+.t-mode-info .head small { font: var(--touch-font-label); font-weight: 400; color: var(--touch-secondary-label); }
+.t-mode-info .kv { display: flex; align-items: baseline; gap: var(--touch-space-l); padding: var(--touch-space-m) var(--touch-space-margin); position: relative; }
+.t-mode-info .kv::before { content: ""; position: absolute; top: 0; right: 0; left: var(--touch-space-margin); border-top: 1px solid var(--touch-separator); }
+.t-mode-info .k { flex: none; font: var(--touch-font-label); color: var(--touch-secondary-label); }
+.t-mode-info .v { font: var(--touch-font-body); }
 /* 宽屏上的设置类页面：内容收在中间一栏 */
 .t-readable { max-width: var(--touch-size-readable-width); margin: 0 auto; }
 .t-current { display: flex; align-items: center; gap: var(--touch-space-l); padding: var(--touch-space-l); }

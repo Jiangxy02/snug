@@ -269,7 +269,20 @@
               <span class="value">横</span>
             </div>
             <div class="row plain">
-              <div class="text">模式<span class="detail">单窗口铺满 · 触控手势 · 字号调节</span></div>
+              <div class="text">模式<span class="detail">单窗口铺满 · 触控手势 · 字号调节<span class="help-anchor own-line"><button class="foot-link" aria-expanded="true">有什么不同？</button>
+                <div class="popover from-left" role="dialog" aria-label="两种模式有什么不同">
+                  <b>两种模式有什么不同</b>
+                  <div class="pop-row">
+                    <i class="sym" data-s="hand.tap"></i>
+                    <div><b>触摸</b><span>单个窗口铺满，转换触控手势，字号自动放大。适合用手指或触控笔操作</span></div>
+                  </div>
+                  <div class="pop-row">
+                    <i class="sym" data-s="macwindow.on.rectangle"></i>
+                    <div><b>桌面</b><span>多个窗口自由排布，点按与拖动按鼠标处理。适合用键盘、鼠标或触控板操作</span></div>
+                  </div>
+                  <p class="pop-foot">手机、平板默认触摸，电脑默认桌面。</p>
+                </div>
+              </span></span></div>
               <span class="segmented">
                 <span aria-selected="true"><i class="sym" data-s="hand.tap"></i>触摸</span>
                 <span><i class="sym" data-s="macwindow.on.rectangle"></i>桌面</span>
@@ -280,7 +293,7 @@
           <div class="actions"><span class="button borderless danger">删除这块屏…</span><span class="spacer"></span><span class="button prominent">完成</span></div>
         </div>
       </div>
-      <figcaption><b>屏幕详情</b>一块屏自己的设置都在这里。删除放在左下、用红字，不和「完成」挨着。「模式」每块屏一个，和型号、方向无关，没选过时手机、平板是触摸、电脑是桌面；标签下写明选中的那种怎么用（桌面：多窗口排布 · 如同外接显示器）。屏在用时换模式，先放回屏上的窗口再换。</figcaption>
+      <figcaption><b>屏幕详情</b>一块屏自己的设置都在这里。删除放在左下、用红字，不和「完成」挨着。「模式」每块屏一个，和型号、方向无关，没选过时手机、平板是触摸、电脑是桌面；标签下写明选中的那种怎么用（桌面：多窗口排布 · 如同外接显示器），下面单独一行「有什么不同？」（和说明挤一行放不下），点开是两种模式的对比和各自适合的用法（这里画的是点开的样子）。屏在用时换模式，先放回屏上的窗口再换。</figcaption>
     </figure>
 
     <!-- 设置 · 触控 -->
@@ -719,7 +732,7 @@
 <!-- ===================================================== 屏幕设置 ===================================================== -->
 <section class="board-section" id="screen-settings">
   <h2>屏幕设置</h2>
-  <p>首页顶栏的「屏幕设置」进来，管这一块屏：最上面是模式，再下面是型号、分辨率，最底下是退出此屏幕（设为主屏时上面多一个取消主屏）。和 Mac 上设置里这块屏的详情是同一份配置。</p>
+  <p>首页顶栏的「屏幕设置」进来，管这一块屏：最上面是模式，再下面是型号、分辨率，最底下是退出此屏幕（设为主屏时上面多一个取消主屏）。和 Mac 上设置里这块屏的详情是同一份配置。模式下面的「两种模式有什么不同？」点进去讲清差别和适用场景。</p>
 
   <div class="frames">
 
@@ -734,6 +747,7 @@
               <div class="t-model"><i class="sym lead" data-s="hand.tap"></i><div class="text"><b>触摸</b><small>单窗口铺满 · 触控手势 · 字号调节</small></div><i class="sym" data-s="checkmark"></i></div>
               <div class="t-model"><i class="sym lead" data-s="macwindow.on.rectangle"></i><div class="text"><b>桌面</b><small>多窗口排布 · 如同外接显示器</small></div></div>
             </div>
+            <div class="t-foot"><span class="link">两种模式有什么不同？</span></div>
             <div class="t-cap">显示</div>
             <div class="t-card">
               <div class="t-row"><span class="label">型号</span><span class="value">iPhone 17 Pro Max</span><i class="sym chev" data-s="chevron.right"></i></div>
@@ -745,7 +759,7 @@
           <div class="t-home"><i></i></div>
         </div>
       </div>
-      <figcaption><b>手机 · 屏幕设置</b>按 iOS 设置的分组排：小标题、卡片、行。模式放最上面，一眼看到现在是哪种，点另一种回到首页，整屏写明「正在切换」，窗口还原后换过去。型号、分辨率两行，右边写现在的值，点进去调。退出此屏幕单独一组、红字，下面一行写明后果，不和别的按钮挨着。</figcaption>
+      <figcaption><b>手机 · 屏幕设置</b>按 iOS 设置的分组排：小标题、卡片、行。模式放最上面，一眼看到现在是哪种，点另一种回到首页，整屏写明「正在切换」，窗口还原后换过去。每种下面一行是最短的概括，拿不准选哪种时点下面的「两种模式有什么不同？」看详细对比。型号、分辨率两行，右边写现在的值，点进去调。退出此屏幕单独一组、红字，下面一行写明后果，不和别的按钮挨着。</figcaption>
     </figure>
 
     <!-- 手机 · 屏幕设置（主屏、确认退出） -->
@@ -759,6 +773,7 @@
               <div class="t-model"><i class="sym lead" data-s="hand.tap"></i><div class="text"><b>触摸</b><small>单窗口铺满 · 触控手势 · 字号调节</small></div><i class="sym" data-s="checkmark"></i></div>
               <div class="t-model"><i class="sym lead" data-s="macwindow.on.rectangle"></i><div class="text"><b>桌面</b><small>多窗口排布 · 如同外接显示器</small></div></div>
             </div>
+            <div class="t-foot"><span class="link">两种模式有什么不同？</span></div>
             <div class="t-cap">显示</div>
             <div class="t-card">
               <div class="t-row"><span class="label">型号</span><span class="value">iPhone 17 Pro Max</span><i class="sym chev" data-s="chevron.right"></i></div>
@@ -773,6 +788,34 @@
         </div>
       </div>
       <figcaption><b>设为主屏 · 确认退出</b>设为主屏的那块屏多一组「取消主屏」，同样写明后果。点「退出此屏幕」不马上退，那一行原地换成「退出此屏幕？」和「取消 / 退出」，再点一下才退；取消主屏同样。离开这一页就作废。</figcaption>
+    </figure>
+
+    <!-- 手机 · 两种模式 -->
+    <figure class="frame">
+      <div class="screen-outer">
+        <div class="touch phone-portrait">
+          <div class="t-nav"><span class="t-nav-btn back"><i class="sym" data-s="chevron.left"></i>屏幕设置</span><b>两种模式</b><span></span></div>
+          <div class="t-pad t-scroll">
+            <div class="t-card t-mode-info">
+              <div class="head"><i class="sym" data-s="hand.tap"></i><div class="text"><b>触摸</b><small>手机、平板默认</small></div></div>
+              <div class="kv"><span class="k">适合</span><span class="v">用手指或触控笔直接操作，一次专注一个 App</span></div>
+              <div class="kv"><span class="k">窗口</span><span class="v">单个窗口铺满整块屏幕</span></div>
+              <div class="kv"><span class="k">操作</span><span class="v">单指滑动滚动 · 长按选择 · 长按松开右键</span></div>
+              <div class="kv"><span class="k">字号</span><span class="v">铺满时自动放大，各 App 可单独调整</span></div>
+            </div>
+            <div class="t-card t-mode-info t-gap">
+              <div class="head"><i class="sym" data-s="macwindow.on.rectangle"></i><div class="text"><b>桌面</b><small>电脑默认</small></div></div>
+              <div class="kv"><span class="k">适合</span><span class="v">使用键盘、鼠标或触控板，同时查看多个窗口</span></div>
+              <div class="kv"><span class="k">窗口</span><span class="v">多个窗口自由排布，保持原有大小</span></div>
+              <div class="kv"><span class="k">操作</span><span class="v">点按与拖动按鼠标处理，不转换手势</span></div>
+              <div class="kv"><span class="k">字号</span><span class="v">保持不变</span></div>
+            </div>
+            <div class="t-foot">可随时切换，即时生效，无需重新连接；切换前，屏幕上的窗口先还原</div>
+          </div>
+          <div class="t-home"><i></i></div>
+        </div>
+      </div>
+      <figcaption><b>手机 · 两种模式</b>从屏幕设置模式下面的「两种模式有什么不同？」进来，左上角返回。两张卡同一种排法、同样四行：先写适合怎么用（手指、触控笔，还是键盘、鼠标），再分别写窗口、操作、字号上的差别，对着看一眼就分得清。最后一行写切换的代价。平板上和屏幕设置一样收在中间一栏。</figcaption>
     </figure>
 
     <!-- 手机 · 型号 -->
@@ -818,6 +861,7 @@
               <div class="t-model"><i class="sym lead" data-s="hand.tap"></i><div class="text"><b>触摸</b><small>单窗口铺满 · 触控手势 · 字号调节</small></div><i class="sym" data-s="checkmark"></i></div>
               <div class="t-model"><i class="sym lead" data-s="macwindow.on.rectangle"></i><div class="text"><b>桌面</b><small>多窗口排布 · 如同外接显示器</small></div></div>
             </div>
+            <div class="t-foot"><span class="link">两种模式有什么不同？</span></div>
             <div class="t-cap">显示</div>
             <div class="t-card">
               <div class="t-row"><span class="label">型号</span><span class="value">iPad（第 10 代）</span><i class="sym chev" data-s="chevron.right"></i></div>
@@ -875,7 +919,7 @@
               <span class="button">调整…</span>
             </div>
             <div class="row plain">
-              <div class="text">模式<span class="detail">单窗口铺满 · 触控手势 · 字号调节</span></div>
+              <div class="text">模式<span class="detail">单窗口铺满 · 触控手势 · 字号调节<span class="help-anchor own-line"><button class="foot-link">有什么不同？</button></span></span></div>
               <span class="segmented">
                 <span aria-selected="true"><i class="sym" data-s="hand.tap"></i>触摸</span>
                 <span><i class="sym" data-s="macwindow.on.rectangle"></i>桌面</span>
