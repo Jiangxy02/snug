@@ -267,12 +267,19 @@
               <div class="text">方向</div>
               <span class="value">横</span>
             </div>
+            <div class="row plain">
+              <div class="text">模式<span class="detail">窗口铺满整块屏，放大字号</span></div>
+              <span class="segmented">
+                <span aria-selected="true"><i class="sym" data-s="hand.tap"></i>触摸</span>
+                <span><i class="sym" data-s="display"></i>桌面</span>
+              </span>
+            </div>
           </div>
-          <p class="group-note">改型号当场换比例，不用重连。方向添加后不能改。</p>
+          <p class="group-note">改型号、模式当场生效，不用重连。方向添加后不能改。</p>
           <div class="actions"><span class="button borderless danger">删除这块屏…</span><span class="spacer"></span><span class="button prominent">完成</span></div>
         </div>
       </div>
-      <figcaption><b>屏幕详情</b>一块屏自己的设置都在这里。删除放在左下、用红字，不和「完成」挨着。</figcaption>
+      <figcaption><b>屏幕详情</b>一块屏自己的设置都在这里。删除放在左下、用红字，不和「完成」挨着。「模式」每块屏一个，和型号、方向无关，没选过时手机、平板是触摸、电脑是桌面；标签下写明选中的那种怎么用（桌面：和普通显示器一样）。屏在用时换模式，先放回屏上的窗口再换。</figcaption>
     </figure>
 
     <!-- 设置 · 触控 -->
@@ -416,9 +423,10 @@
               <div class="item"><img src="assets/apps/mail.png" alt=""><div class="text"><b>邮件</b></div><span class="act">打开</span></div>
             </div>
           </div>
+          <div class="foot"><span class="button borderless"><i class="sym" data-s="hand.tap"></i>换成触摸模式</span></div>
         </div>
       </div>
-      <figcaption><b>运行中</b>按窗口在哪分三组，组名就是点下去会做的事；空的组不显示。整行可点，右边的动作字一直在，不靠悬停提示。没在运行的 App 在「全部」里打开，搜索时也能搜到。</figcaption>
+      <figcaption><b>运行中</b>按窗口在哪分三组，组名就是点下去会做的事；空的组不显示。整行可点，右边的动作字一直在，不靠悬停提示。没在运行的 App 在「全部」里打开，搜索时也能搜到。底部「换成触摸模式」和设置里这块屏的「模式」是同一个开关：点了浮层不收，提示条写「正在换成触摸模式…」，挪过来的窗口都放回原处后换成触摸模式的资源库。</figcaption>
     </figure>
 
     <figure class="frame">
@@ -737,8 +745,15 @@
               <span class="value">默认</span>
               <span class="button">调整…</span>
             </div>
+            <div class="row plain">
+              <div class="text">模式<span class="detail">窗口铺满整块屏，放大字号</span></div>
+              <span class="segmented">
+                <span aria-selected="true"><i class="sym" data-s="hand.tap"></i>触摸</span>
+                <span><i class="sym" data-s="display"></i>桌面</span>
+              </span>
+            </div>
           </div>
-          <p class="group-note">改型号、分辨率当场生效，不用重连。方向添加后不能改。</p>
+          <p class="group-note">改型号、分辨率、模式当场生效，不用重连。方向添加后不能改。</p>
           <div class="actions"><span class="button borderless danger">删除这块屏…</span><span class="spacer"></span><span class="button prominent">完成</span></div>
         </div>
       </div>
@@ -792,6 +807,11 @@
               <div class="text"><b>默认</b><small>540 × 950 点 · 画面略软</small></div>
               <i class="sym" data-s="chevron.right"></i>
             </div>
+            <div class="t-cap">模式</div>
+            <div class="t-card">
+              <div class="t-model"><i class="sym lead" data-s="hand.tap"></i><div class="text"><b>触摸</b><small>窗口铺满整块屏，放大字号</small></div><i class="sym" data-s="checkmark"></i></div>
+              <div class="t-model"><i class="sym lead" data-s="display"></i><div class="text"><b>桌面</b><small>和普通显示器一样</small></div></div>
+            </div>
             <div class="t-cap">自定义</div>
             <div class="t-card t-custom">
               <div class="t-fields"><span class="t-field">宽</span><span class="times">×</span><span class="t-field">高</span><span class="t-pill gray">使用</span></div>
@@ -806,7 +826,7 @@
           <div class="t-home"><i></i></div>
         </div>
       </div>
-      <figcaption><b>手机 · 型号页</b>首页右上角的设备图标进来。「当前」下面多一节「分辨率」，写现在的值和清晰度，点进去调。</figcaption>
+      <figcaption><b>手机 · 型号页</b>首页右上角的设备图标进来。「当前」下面多一节「分辨率」，写现在的值和清晰度，点进去调。再下面是「模式」，和设置里这块屏的「模式」是同一个开关：点「桌面」回到首页，整屏写明「正在切换」，放回屏上的窗口后换成桌面模式（左边缘的小竖条）。</figcaption>
     </figure>
 
     <!-- 手机 · 分辨率页 -->

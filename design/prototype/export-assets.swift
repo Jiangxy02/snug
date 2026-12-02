@@ -16,7 +16,7 @@ let symbols = [
     "iphone.radiowaves.left.and.right", "iphone.slash", "exclamationmark.triangle.fill", "checkmark.circle.fill",
     "rectangle.on.rectangle", "hand.point.up.left", "gearshape", "gearshape.fill", "info.circle", "plus", "minus",
     "chevron.up.chevron.down", "chevron.down", "chevron.right", "square.grid.2x2", "magnifyingglass", "xmark.circle",
-    "rectangle.portrait", "rectangle", "display", "checkmark", "info.circle.fill", "rectangle.portrait.rotate", "arrow.left.arrow.right",
+    "rectangle.portrait", "rectangle", "display", "hand.tap", "checkmark", "info.circle.fill", "rectangle.portrait.rotate", "arrow.left.arrow.right",
     "chevron.compact.right", "chevron.compact.left", "link", "checkmark.circle",
     // Snug 屏上
     "rectangle.portrait.and.arrow.right", "chevron.left", "macwindow.badge.plus", "xmark.square", "xmark.circle.fill",

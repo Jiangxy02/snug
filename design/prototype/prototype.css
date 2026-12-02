@@ -273,6 +273,8 @@ figure.frame figcaption b { display: block; color: var(--board-ink); font: var(-
 .lib-panel .segmented.off { opacity: var(--motion-disabled-opacity); }
 .lib-panel .list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--mac-space-m); overflow: hidden; }
 .lib-panel .list.busy { opacity: var(--motion-disabled-opacity); }
+.lib-panel .foot { border-top: 1px solid var(--mac-separator); padding-top: var(--mac-space-s); }
+.lib-panel .foot .button { font: var(--mac-font-callout); color: var(--mac-secondary-label); gap: var(--mac-space-xs); }
 .lib-panel .sect { display: flex; flex-direction: column; }
 .lib-panel .sect > b { font: var(--mac-font-callout); font-weight: 600; color: var(--mac-secondary-label); padding: 0 var(--mac-space-xs) var(--mac-space-xxs); }
 .lib-panel .item { display: flex; align-items: center; gap: var(--mac-space-s); min-height: var(--mac-size-row-min-height); padding: 0 var(--mac-space-xs); border-radius: var(--mac-radius-control); }
@@ -441,6 +443,7 @@ figure.frame figcaption b { display: block; color: var(--board-ink); font: var(-
 .t-model b { font: var(--touch-font-body); }
 .t-model small { font: var(--touch-font-label); color: var(--touch-secondary-label); }
 .t-model > .sym { font-size: 20px; color: var(--touch-tint); }
+.t-model > .sym.lead { width: var(--touch-size-list-icon); font-size: 24px; }
 
 .t-res-preview { display: table; margin: var(--touch-space-l) auto 0; }
 .t-res-readout { margin-top: var(--touch-space-l); }
