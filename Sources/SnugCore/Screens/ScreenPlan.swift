@@ -58,8 +58,13 @@ public enum ScreenPlan {
         ScreenFit(device: device.screen, kind: device.kind, orientation: orientation, width: width)
     }
 
-    /// 这块屏的模式：拨过开关按开关，没拨过按类别（哪些类别默认触摸见 DeviceKind.isTouch）
+    /// 这块屏的模式：拨过开关按开关，没拨过按类别
     public static func behavior(of screen: ScreenConfig) -> ScreenBehavior {
-        screen.behavior ?? (screen.device.kind.isTouch ? .touch : .desktop)
+        screen.behavior ?? defaultBehavior(for: screen.device.kind)
+    }
+
+    /// 没拨过开关时这一类用哪种：触屏设备触摸，电脑桌面（见 DeviceKind.isTouch）
+    public static func defaultBehavior(for kind: DeviceKind) -> ScreenBehavior {
+        kind.isTouch ? .touch : .desktop
     }
 }

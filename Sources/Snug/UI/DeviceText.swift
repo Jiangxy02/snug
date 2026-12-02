@@ -64,16 +64,48 @@ extension ScreenBehavior {
     var symbol: String {
         switch self {
         case .touch: "hand.tap"
-        case .desktop: "display"
+        case .desktop: "macwindow.on.rectangle"
         }
     }
 
     /// 选中这种时怎么用，写在开关旁边
     var summary: String {
         switch self {
-        case .touch: "窗口铺满整块屏，放大字号"
-        case .desktop: "和普通显示器一样"
+        case .touch: "单窗口铺满 · 触控手势 · 字号调节"
+        case .desktop: "多窗口排布 · 如同外接显示器"
         }
+    }
+
+    /// 没拨过开关时默认用它的设备，如「手机、平板」（按 ScreenPlan.defaultBehavior 算，规则变了跟着变）
+    var defaultKinds: String {
+        DeviceKind.allCases.filter { ScreenPlan.defaultBehavior(for: $0) == self }.map(\.title).joined(separator: "、")
+    }
+
+    /// 「两种模式有什么不同」：先写适合怎么用，再按窗口、操作、字号写差别。手机屏上的对照页一项一行，两种同样几项、对着看
+    var comparison: [(aspect: String, text: String)] {
+        switch self {
+        case .touch: [("适合", "用手指或触控笔直接操作，一次专注一个 App"),
+                      ("窗口", "单个窗口铺满整块屏幕"),
+                      ("操作", "单指滑动滚动 · 长按选择 · 长按松开右键"),
+                      ("字号", "铺满时自动放大，各 App 可单独调整")]
+        case .desktop: [("适合", "使用键盘、鼠标或触控板，同时查看多个窗口"),
+                        ("窗口", "多个窗口自由排布，保持原有大小"),
+                        ("操作", "点按与拖动按鼠标处理，不转换手势"),
+                        ("字号", "保持不变")]
+        }
+    }
+
+    /// 同一件事的一段话版本：Mac 上「有什么不同？」的气泡里一种一段
+    var brief: String {
+        switch self {
+        case .touch: "单个窗口铺满，转换触控手势，字号自动放大。适合用手指或触控笔操作"
+        case .desktop: "多个窗口自由排布，点按与拖动按鼠标处理。适合用键盘、鼠标或触控板操作"
+        }
+    }
+
+    /// 各类设备默认用哪种：「手机、平板默认触摸，电脑默认桌面。」
+    static var defaultsText: String {
+        allCases.map { "\($0.defaultKinds)默认\($0.title)" }.joined(separator: "，") + "。"
     }
 }
 

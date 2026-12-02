@@ -1,7 +1,7 @@
-// 触摸模式屏上的「型号」页：点首页右上角的设备图标进入，改的是这一块屏的型号。最上面是现在用的那台，下面是分辨率（点进去调，
-// 见 TouchResolutionPage）和模式，再下面自己填分辨率或比例，最后按品牌列出机型库（Assets/device-models.json）里这块屏能换的机型
-// （这块屏的类别排前面），顶部能搜型号。选好型号就回到首页，这块屏当场换成它的比例、分辨率回到默认（换的时候整屏写明「正在调整屏幕」）；
-// 选「桌面」也回到首页，整屏写明「正在切换」，放回屏上的窗口后换成桌面模式。和设置里这块屏的详情是同一份配置
+// 触摸模式屏上的「型号」页：屏幕设置里点「型号」进来（见 TouchScreenPage），左上角回到屏幕设置；改的是这一块屏的型号。
+// 只管选型号：顶部搜索，最上面是现在用的那台，下面自己填分辨率或比例，最后按品牌列出机型库（Assets/device-models.json）里
+// 这块屏能换的机型（这块屏的类别排前面）。选好型号就回到首页，这块屏当场换成它的比例、分辨率回到默认（换的时候整屏写明「正在调整屏幕」）。
+// 和设置里这块屏的详情是同一份配置
 import SnugCore
 import SwiftUI
 
@@ -10,7 +10,6 @@ struct TouchModelPage: View {
     let state: AppState
     @Bindable var pages: TouchPages
     let intents: any TouchIntents
-    @Environment(\.topTrailingClear) private var topTrailingClear
 
     private var query: String { pages.trimmedQuery }
     private var current: DeviceChoice { state.screen(screen)?.device ?? .standard }
@@ -18,18 +17,7 @@ struct TouchModelPage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // 和 iOS 的导航栏一样：标题居中，右边「完成」。只有「完成」让开右上角，标题仍在整块屏的正中
-            ZStack {
-                Text("型号").font(TouchTokens.Font.headline.font)
-                HStack {
-                    Spacer()
-                    BarButton(title: "完成", bold: true) { pages.close() }
-                }
-                .padding(.trailing, topTrailingClear)
-            }
-            .frame(height: TouchTokens.Size.touchTarget)
-            .padding(.horizontal, TouchTokens.Space.margin)
-            .padding(.top, TouchTokens.Space.m)
+            NavBar(title: "型号", leading: { BarButton(title: "屏幕设置", back: true) { pages.open(.screen) } })
             ScrollView {
                 VStack(alignment: .leading, spacing: TouchTokens.Space.xxl) {
                     SearchBar {
@@ -53,13 +41,7 @@ struct TouchModelPage: View {
         let brands = found.filter { $0.kind == current.kind } + found.filter { $0.kind != current.kind }
         LazyVStack(alignment: .leading, spacing: TouchTokens.Space.xxl) {
             if query.isEmpty {
-                TitledSection("当前 · 这块屏按它调整比例") { CurrentPhone(choice: current, orientation: orientation) }
-                if let config = state.screen(screen) {
-                    if let resolution = config.resolution {
-                        TitledSection("分辨率") { ResolutionRow(config: config, resolution: resolution) { pages.open(.resolution) } }
-                    }
-                    TitledSection("模式") { BehaviorList(current: ScreenPlan.behavior(of: config), choose: use) }
-                }
+                TitledSection("当前型号") { CurrentPhone(choice: current, orientation: orientation) }
             }
             if brands.isEmpty {
                 if query.isEmpty {
@@ -88,44 +70,6 @@ struct TouchModelPage: View {
         pages.close()
         intents.setDevice(device)
     }
-
-    private func use(_ behavior: ScreenBehavior) {
-        pages.close()
-        intents.setBehavior(behavior)
-    }
-}
-
-/// 两种模式，选中的打勾：图标、名字、怎么用
-private struct BehaviorList: View {
-    let current: ScreenBehavior
-    let choose: (ScreenBehavior) -> Void
-
-    var body: some View {
-        ListCard(ScreenBehavior.allCases, dividerInset: TouchTokens.Space.margin) { behavior in
-            Button { choose(behavior) } label: {
-                HStack(spacing: TouchTokens.Space.m) {
-                    Image(systemName: behavior.symbol)
-                        .font(TouchTokens.Font.headline.font.weight(.regular))
-                        .foregroundStyle(TouchTokens.Color.tint)
-                        .frame(width: TouchTokens.Size.listIcon)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
-                        Text(behavior.title).font(TouchTokens.Font.body.font)
-                        Text(behavior.summary).font(TouchTokens.Font.label.font).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                    Spacer(minLength: TouchTokens.Space.s)
-                    if behavior == current {
-                        Image(systemName: "checkmark").font(TouchTokens.Font.body.font.weight(.semibold)).foregroundStyle(TouchTokens.Color.tint)
-                    }
-                }
-                .padding(.horizontal, TouchTokens.Space.margin)
-                .frame(minHeight: TouchTokens.Size.touchTarget + 12)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(PressableStyle())
-            .accessibilityAddTraits(behavior == current ? .isSelected : [])
-        }
-    }
 }
 
 /// 现在用的那台：名字、分辨率
@@ -148,35 +92,6 @@ private struct CurrentPhone: View {
         }
         .padding(TouchTokens.Space.l)
         .card()
-    }
-}
-
-/// 分辨率现在的值和清晰度，点进分辨率页：「默认 / 540 × 950 点 · 画面略软」「660 × 1161 点 / 最清晰」
-private struct ResolutionRow: View {
-    let config: ScreenConfig
-    let resolution: ScreenResolution
-    let action: () -> Void
-
-    var body: some View {
-        let clarity = resolution.clarity(at: resolution.width(stored: config.baseWidth))
-        let detail = ((config.usesDefaultResolution ? [config.sizeText] : []) + [clarity?.short].compactMap { $0 }).joined(separator: " · ")
-        Button(action: action) {
-            HStack(spacing: TouchTokens.Space.m) {
-                VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
-                    Text(config.resolutionText).font(TouchTokens.Font.headline.font).lineLimit(1)
-                    if !detail.isEmpty {
-                        Text(detail).font(TouchTokens.Font.body.font).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                }
-                Spacer(minLength: TouchTokens.Space.s)
-                Image(systemName: "chevron.right").font(TouchTokens.Font.body.font.weight(.semibold)).foregroundStyle(.tertiary)
-            }
-            .padding(TouchTokens.Space.l)
-            .frame(minHeight: TouchTokens.Size.touchTarget)
-            .contentShape(Rectangle())
-            .card()
-        }
-        .buttonStyle(PressableStyle())
     }
 }
 

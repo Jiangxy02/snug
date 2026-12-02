@@ -370,14 +370,20 @@ enum RenderSamples {
             panel("phone-quitting") { s, _ in s.desks.quitting = [2] },
             panel("phone-confirm-quit", confirming: .quit(2)) { _, _ in },
             panel("phone-confirm-close", confirming: .close(windows[4].key)) { s, _ in s.desks.desks[.phone]?.placed = placed },
-            panel("phone-confirm-dismiss", confirming: .dismissScreen) { s, _ in s.desks.desks[.phone]?.placed = placed },
-            panel("phone-confirm-dismiss-kept", confirming: .dismissScreen) { s, _ in
-                s.desks.desks[.phone]?.placed = placed
+            panel("phone-kept-on-dismiss") { s, _ in s.desks.desks[.phone]?.notice = .keptOnDismiss },
+            panel("phone-screen") { _, pages in pages.open(.screen) },
+            panel("phone-screen-dark", dark: true, width: 660) { _, pages in pages.open(.screen) },
+            panel("phone-screen-main") { s, pages in
+                s.config.mainScreen = .phone
+                pages.open(.screen)
+            },
+            panel("phone-modes") { _, pages in pages.open(.modes) },
+            panel("phone-modes-dark", dark: true) { _, pages in pages.open(.modes) },
+            screenPage("phone-screen-confirm-dismiss", confirming: .dismiss) { _ in },
+            screenPage("phone-screen-confirm-dismiss-kept-dark", dark: true, confirming: .dismiss) { s in
                 s.desks.desks[.phone]?.staysOnDismiss = true
             },
-            panel("phone-kept-on-dismiss") { s, _ in s.desks.desks[.phone]?.notice = .keptOnDismiss },
-            panel("phone-main") { s, _ in s.config.mainScreen = .phone },
-            panel("phone-confirm-cancel-main", confirming: .cancelMain) { s, _ in s.config.mainScreen = .phone },
+            screenPage("phone-screen-confirm-cancel-main", confirming: .cancelMain) { s in s.config.mainScreen = .phone },
             panel("phone-dismissing-dark", dark: true) { s, _ in s.desks.desks[.phone]?.work = .dismissing },
             panel("phone-closing-dark", dark: true) { s, _ in
                 s.desks.desks[.phone]?.placed = placed
@@ -431,12 +437,20 @@ enum RenderSamples {
             panel("phone-landscape-placed-dark", on: landscapeID, dark: true) { s, _ in s.desks.desks[landscapeID]?.placed = placed },
             panel("phone-landscape-all", on: landscapeID, tab: .all) { _, _ in },
             panel("phone-landscape-resolution", on: landscapeID, width: 1203) { _, pages in pages.open(.resolution) },
+            panel("phone-landscape-screen", on: landscapeID) { _, pages in pages.open(.screen) },
             panel("tablet-landscape", on: tabletID, tab: .all, selected: 3) { _, _ in },
             panel("tablet-landscape-placed", on: tabletID) { s, _ in s.desks.desks[tabletID]?.placed = placed },
             panel("tablet-landscape-dark", on: tabletID, dark: true) { _, _ in },
+            panel("tablet-landscape-screen", on: tabletID) { _, pages in pages.open(.screen) },
+            panel("tablet-landscape-modes", on: tabletID) { _, pages in pages.open(.modes) },
             panel("tablet-landscape-model", on: tabletID) { _, pages in pages.open(.model) },
             panel("tablet-landscape-resolution", on: tabletID) { _, pages in pages.open(.resolution) },
             panel("tablet-portrait", on: tabletPortraitID) { s, _ in s.desks.desks[tabletPortraitID]?.placed = placed },
+            // 电脑屏用触摸模式：没有分辨率那一行
+            panel("computer-touch-screen", on: computerID) { s, pages in
+                s.config.screens[0].behavior = .touch
+                pages.open(.screen)
+            },
         ]
         return portrait + others + screenshot
     }
@@ -486,22 +500,40 @@ enum RenderSamples {
     private static func panel(_ name: String, on id: ScreenID = .phone, dark: Bool = false, tab: TouchHomeView.Tab = .running,
                               confirming: TouchHomeView.Confirm? = nil, selected: Int32? = nil, running list: [RunningApp] = running,
                               loaded: Bool = true, width: Int? = nil, _ configure: @escaping @MainActor (AppState, TouchPages) -> Void) -> RenderSample {
+        screenSample(name, on: id, dark: dark, width: width) { s in
+            let pages = TouchPages()
+            configure(s, pages)
+            let catalog = AppCatalog(sample: list, installed: installed, loaded: loaded)
+            return AnyView(TouchHomeView(screen: id, state: s, catalog: catalog, pages: pages, intents: stub, tab: tab,
+                                         confirming: confirming, selected: selected))
+        }
+    }
+
+    /// 屏幕设置页在等再点一下确认（那个状态在页面自己身上，从首页进去带不过去）
+    private static func screenPage(_ name: String, dark: Bool = false, confirming: TouchScreenPage.Confirm,
+                                   _ configure: @escaping @MainActor (AppState) -> Void) -> RenderSample {
+        screenSample(name, on: .phone, dark: dark, width: nil) { s in
+            configure(s)
+            let pages = TouchPages()
+            pages.open(.screen)
+            return AnyView(TouchScreenPage(screen: .phone, state: s, pages: pages, intents: stub, confirming: confirming)
+                .background(TouchTokens.Color.background))
+        }
+    }
+
+    /// 一块屏上的面板：只有这一块屏（建好、在看），型号页、换档跟着它走；width 是调过的基准宽度，面板按它画
+    private static func screenSample(_ name: String, on id: ScreenID, dark: Bool, width: Int?,
+                                     _ content: @escaping @MainActor (AppState) -> AnyView) -> RenderSample {
         var config = allScreens.first { $0.id == id }!
         config.enabled = true
-        // 调过分辨率的屏：面板按调过的基准宽度画
         config.baseWidth = width
         let fit = ScreenPlan.fit(of: config)
         let size = fit.size(width: fit.baseWidth)
         return RenderSample(name: name, dark: dark, size: size) {
             let s = sampleState()
-            // 只有这一块屏（建好、在看），型号页、换档跟着它走
             s.config.screens = [config]
             connected(s)
-            let pages = TouchPages()
-            configure(s, pages)
-            let catalog = AppCatalog(sample: list, installed: installed, loaded: loaded)
-            return AnyView(TouchHomeView(screen: id, state: s, catalog: catalog, pages: pages, intents: stub, tab: tab,
-                                         confirming: confirming, selected: selected)
+            return AnyView(content(s)
                 .frame(width: size.width, height: size.height)
                 .screenPanel(id, state: s))
         }

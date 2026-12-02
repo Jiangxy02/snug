@@ -1,26 +1,16 @@
-// 「运行中」页的一张 App 卡片：头上是 App（点它同点 Dock 图标；右边新建窗口、退出），下面是它的各个窗口
-// （点一下放上这块屏，右边关掉）。放在这块屏上的那个窗口排第一、写明在这块屏上，紧跟一行字号和还原。
-// 退出、关窗口都要再点一下确认，同一时刻只有一处在等确认（见 TouchHomeView.Confirm）
+// 「运行中」页的一张 App 卡片：头上是 App（点它同点 Dock 图标；右边「新窗口」「退出」），下面是它的各个窗口
+// （点一下放上这块屏，右边关掉）。放在这块屏上的那个窗口排第一、标「正在显示」，紧跟一行字号和还原。
+// 退出、关窗口都要再点一下确认，「取消 / 退出」原地换掉原来的键、不跳；同一时刻只有一处在等确认（见 TouchHomeView.Confirm）
 import AppKit
 import SnugCore
 import SwiftUI
-
-/// 放在这块屏上的那个窗口怎么标：图标跟着屏的类别和方向，字样竖屏手机沿用「在手机屏上」（和 2.5 一样）
-struct OnScreen {
-    let text: String
-    let symbol: String
-
-    init(_ screen: ScreenConfig?) {
-        text = screen.map { $0.device.kind == .phone && $0.orientation == .portrait } == true ? "在手机屏上" : "在这块屏上"
-        symbol = screen?.symbol ?? "iphone"
-    }
-}
 
 struct AppCard: View {
     /// 窗口按要显示的顺序（放在这块屏上的排第一，见 AppCatalog.app(of:)）
     let app: RunningApp
     let panel: PanelState
-    let onScreen: OnScreen
+    /// 放在这块屏上的那个窗口的图标：跟着屏的类别和方向
+    let screenSymbol: String
     @Binding var confirming: TouchHomeView.Confirm?
     let icon: NSImage
     let intents: any TouchIntents
@@ -36,7 +26,7 @@ struct AppCard: View {
             ForEach(app.windows) { window in
                 let isPlaced = window.key == placed?.window.key
                 Divider().padding(.leading, AppRowLabel.textInset)
-                WindowRow(window: window, isPlaced: isPlaced, onScreen: onScreen, closing: panel.closing.contains(window.key),
+                WindowRow(window: window, isPlaced: isPlaced, screenSymbol: screenSymbol, closing: panel.closing.contains(window.key),
                           confirming: $confirming, intents: intents)
                 if isPlaced, let placed {
                     PlacedControls(placed: placed, work: panel.work, intents: intents)
@@ -74,9 +64,9 @@ struct AppCard: View {
             ConfirmButtons(title: "退出", confirming: $confirming) { intents.quit(app) }
         } else {
             HStack(spacing: TouchTokens.Space.s) {
-                RoundButton(symbol: "macwindow.badge.plus", label: "新建窗口") { intents.newWindow(app) }
+                PillButton(title: "新窗口") { intents.newWindow(app) }
                 if AppList.canQuit(app.app) {
-                    RoundButton(symbol: "xmark.app", label: "退出") { confirming = .quit(app.pid) }
+                    PillButton(title: "退出") { confirming = .quit(app.pid) }
                 }
             }
         }
@@ -87,7 +77,7 @@ struct AppCard: View {
 private struct WindowRow: View {
     let window: WindowInfo
     let isPlaced: Bool
-    let onScreen: OnScreen
+    let screenSymbol: String
     let closing: Bool
     @Binding var confirming: TouchHomeView.Confirm?
     let intents: any TouchIntents
@@ -98,7 +88,7 @@ private struct WindowRow: View {
         HStack(spacing: TouchTokens.Space.s) {
             Button { isPlaced ? intents.returnToPlaced() : intents.pull(window) } label: {
                 HStack(spacing: TouchTokens.Space.l) {
-                    Image(systemName: isPlaced ? onScreen.symbol : "macwindow")
+                    Image(systemName: isPlaced ? screenSymbol : "macwindow")
                         .font(TouchTokens.Font.headline.font.weight(.regular))
                         .foregroundStyle(isPlaced ? TouchTokens.Color.tint : .secondary)
                         .frame(width: TouchTokens.Size.listIcon)
@@ -108,7 +98,7 @@ private struct WindowRow: View {
                         .lineLimit(1)
                     Spacer(minLength: 0)
                     if !askingClose {
-                        if isPlaced { Tag(text: onScreen.text, color: TouchTokens.Color.tint) }
+                        if isPlaced { Tag(text: "正在显示", color: TouchTokens.Color.tint) }
                         if window.minimized { Tag(text: "已最小化", color: .secondary) }
                     }
                 }
@@ -145,7 +135,7 @@ private struct WindowRow: View {
     }
 }
 
-/// 窗口行右边的小标签：在这块屏上、已最小化
+/// 窗口行右边的小标签：正在显示、已最小化
 private struct Tag: View {
     let text: String
     let color: Color
