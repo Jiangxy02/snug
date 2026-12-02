@@ -3,6 +3,7 @@
 // 运行中按窗口在哪分三组，组名就是点下去会做的事（分组见 DesktopList）：「此屏幕」切换（移过来的另有「还原」），
 // 「其他位置」移到此屏幕（每行写明位于哪里），「无窗口」打开；空的组连组名一起不显示。全部是本机 App 的图标网格。
 // 搜索时结果不分页，多一组「未打开」，第一条高亮、回车执行。整行可点，动作字一直显示，不靠悬停提示。
+// 底部一行写明桌面模式不调字号、自己怎么调。
 // 这块屏做事时列表变淡、点不了，免得连着点出两件事。用 Mac 的字号和控件；说法和手机屏上的资源库一致
 import SnugCore
 import SnugSystem
@@ -74,6 +75,14 @@ struct DesktopLibraryView: View {
             .opacity(busy ? MotionTokens.disabledOpacity : 1)
             .disabled(busy)
             .id(model.session)
+            Divider()
+            HStack(spacing: MacTokens.Space.xs) {
+                Image(systemName: "textformat.size").accessibilityHidden(true)
+                Text("\(ScreenBehavior.desktop.title)模式不调整字号，可在 App 中按 ⌘+ / ⌘− 缩放")
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, MacTokens.Space.xs)
         }
         .padding(MacTokens.Space.m)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

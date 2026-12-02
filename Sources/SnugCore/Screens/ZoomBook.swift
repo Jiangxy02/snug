@@ -20,7 +20,8 @@ public enum ZoomScope: Sendable {
 }
 
 public struct ZoomBook: Equatable, Sendable {
-    /// 支持 ⌘+ / ⌘- 调字号的 App，和它们的字号存在哪。不在名单里的不发按键：⌘= 在别的 App 里可能是别的意思
+    /// 支持 ⌘+ / ⌘- 调字号的 App，和它们的字号存在哪。不在名单里的不发按键：⌘= 在别的 App 里可能是别的意思。
+    /// 界面上把这几类写作「终端与代码编辑器」（ZoomBook.appKinds，见 Snug/UI/DeviceText），加了别类 App 要一起改
     public static let zoomableApps: [String: ZoomScope] = [
         "com.mitchellh.ghostty": .liveWindow,
         "com.apple.Terminal": .restoredWindow, "com.googlecode.iterm2": .restoredWindow,

@@ -53,6 +53,12 @@ extension ZoomGroup {
     }
 }
 
+extension ZoomBook {
+    /// 字号名单里是哪几类 App：界面上凡说到字号调整的范围都用它（「手机上默认放大」对应 ZoomSteps 的默认值）。
+    /// 名单（zoomableApps）加了别类 App 要一起改
+    static let appKinds = "终端与代码编辑器"
+}
+
 extension ScreenBehavior {
     var title: String {
         switch self {
@@ -87,19 +93,19 @@ extension ScreenBehavior {
         case .touch: [("适合", "用手指或触控笔直接操作，一次专注一个 App"),
                       ("窗口", "单个窗口铺满整块屏幕"),
                       ("操作", "单指滑动滚动 · 长按选择 · 长按松开右键"),
-                      ("字号", "铺满时自动放大，各 App 可单独调整")]
+                      ("字号", "\(ZoomBook.appKinds)可单独调整，手机上默认放大")]
         case .desktop: [("适合", "使用键盘、鼠标或触控板，同时查看多个窗口"),
                         ("窗口", "多个窗口自由排布，保持原有大小"),
                         ("操作", "点按与拖动按鼠标处理，不转换手势"),
-                        ("字号", "保持不变")]
+                        ("字号", "不调整，可在 App 中按 ⌘+ / ⌘− 缩放")]
         }
     }
 
     /// 同一件事的一段话版本：Mac 上「有什么不同？」的气泡里一种一段
     var brief: String {
         switch self {
-        case .touch: "单个窗口铺满，转换触控手势，字号自动放大。适合用手指或触控笔操作"
-        case .desktop: "多个窗口自由排布，点按与拖动按鼠标处理。适合用键盘、鼠标或触控板操作"
+        case .touch: "单个窗口铺满，转换触控手势，\(ZoomBook.appKinds)可调整字号。适合用手指或触控笔操作"
+        case .desktop: "多个窗口自由排布，点按与拖动按鼠标处理，不调整字号。适合用键盘、鼠标或触控板操作"
         }
     }
 

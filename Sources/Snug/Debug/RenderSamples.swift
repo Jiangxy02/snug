@@ -380,6 +380,10 @@ enum RenderSamples {
             },
             panel("phone-modes") { _, pages in pages.open(.modes) },
             panel("phone-modes-dark", dark: true) { _, pages in pages.open(.modes) },
+            panel("phone-placed-unzoomable") { s, _ in s.desks.desks[.phone]?.placed = DeskState.Placed(window: windows[1], zoom: 0) },
+            panel("phone-placed-unzoomable-dark", dark: true) { s, _ in s.desks.desks[.phone]?.placed = DeskState.Placed(window: windows[1], zoom: 0) },
+            panel("phone-zoom") { _, pages in pages.open(.zoom) },
+            panel("phone-zoom-dark", dark: true) { _, pages in pages.open(.zoom) },
             screenPage("phone-screen-confirm-dismiss", confirming: .dismiss) { _ in },
             screenPage("phone-screen-confirm-dismiss-kept-dark", dark: true, confirming: .dismiss) { s in
                 s.desks.desks[.phone]?.staysOnDismiss = true
@@ -441,6 +445,8 @@ enum RenderSamples {
             panel("phone-landscape-screen", on: landscapeID) { _, pages in pages.open(.screen) },
             panel("tablet-landscape", on: tabletID, tab: .all, selected: 3) { _, _ in },
             panel("tablet-landscape-placed", on: tabletID) { s, _ in s.desks.desks[tabletID]?.placed = placed },
+            panel("tablet-landscape-placed-unzoomable", on: tabletID) { s, _ in s.desks.desks[tabletID]?.placed = DeskState.Placed(window: windows[1], zoom: 0) },
+            panel("tablet-landscape-zoom", on: tabletID) { _, pages in pages.open(.zoom) },
             panel("tablet-landscape-dark", on: tabletID, dark: true) { _, _ in },
             panel("tablet-landscape-screen", on: tabletID) { _, pages in pages.open(.screen) },
             panel("tablet-landscape-modes", on: tabletID) { _, pages in pages.open(.modes) },

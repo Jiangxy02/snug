@@ -327,7 +327,7 @@ struct TouchPage: View {
             } header: {
                 Text("字号放大")
             } footer: {
-                SectionNote("窗口铺满时的默认级数，各 App 调整后单独记住")
+                SectionNote("\(ZoomBook.appKinds)铺满时的默认级数，各 App 调整后单独记住")
             }
         }
         .formStyle(.grouped)

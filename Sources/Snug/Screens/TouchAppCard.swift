@@ -1,5 +1,6 @@
 // 「运行中」页的一张 App 卡片：头上是 App（点它同点 Dock 图标；右边「新窗口」「退出」），下面是它的各个窗口
-// （点一下放上这块屏，右边关掉）。放在这块屏上的那个窗口排第一、标「正在显示」，紧跟一行字号和还原。
+// （点一下放上这块屏，右边关掉）。放在这块屏上的那个窗口排第一、标「正在显示」，紧跟一行字号和还原；
+// 调不了字号的 App 那里写明原因和自己怎么调，点进「调整字号」页（TouchZoomPage）。
 // 退出、关窗口都要再点一下确认，「取消 / 退出」原地换掉原来的键、不跳；同一时刻只有一处在等确认（见 TouchHomeView.Confirm）
 import AppKit
 import SnugCore
@@ -14,6 +15,8 @@ struct AppCard: View {
     @Binding var confirming: TouchHomeView.Confirm?
     let icon: NSImage
     let intents: any TouchIntents
+    /// 调不了字号的 App：点那两行说明，进「调整字号」页
+    let explainZoom: () -> Void
 
     private var quitting: Bool { panel.quitting.contains(app.pid) }
     private var askingQuit: Bool { confirming == .quit(app.pid) }
@@ -29,7 +32,7 @@ struct AppCard: View {
                 WindowRow(window: window, isPlaced: isPlaced, screenSymbol: screenSymbol, closing: panel.closing.contains(window.key),
                           confirming: $confirming, intents: intents)
                 if isPlaced, let placed {
-                    PlacedControls(placed: placed, work: panel.work, intents: intents)
+                    PlacedControls(placed: placed, work: panel.work, intents: intents, explainZoom: explainZoom)
                 }
             }
             .disabled(quitting)
@@ -150,11 +153,12 @@ private struct Tag: View {
     }
 }
 
-/// 放在这块屏上那个窗口的字号和还原，排在它下面一行、和标题对齐。这个 App 调不了字号时只有还原
+/// 放在这块屏上那个窗口的字号和还原，排在它下面一行、和标题对齐。这个 App 调不了字号时，字号的位置写明原因和自己怎么调
 private struct PlacedControls: View {
     let placed: DeskState.Placed
     let work: DeskWork?
     let intents: any TouchIntents
+    let explainZoom: () -> Void
 
     var body: some View {
         HStack(spacing: TouchTokens.Space.m) {
@@ -168,6 +172,19 @@ private struct PlacedControls: View {
                     .contentTransition(.numericText())
                 RoundButton(symbol: "textformat.size.larger", label: "放大字号") { intents.zoom(by: 1) }
                     .disabled(placed.zoom >= ZoomBook.range.upperBound)
+            } else {
+                // 两行整块可点（点中的高度不小于 touchTarget），末尾的「为什么？」是提示
+                Button(action: explainZoom) {
+                    VStack(alignment: .leading, spacing: TouchTokens.Space.xxs) {
+                        Text("字号调整仅支持\(ZoomBook.appKinds)")
+                        Text("可在 App 中按 ⌘+ / ⌘− 缩放 ") + Text("为什么？").foregroundStyle(TouchTokens.Color.tint)
+                    }
+                    .font(TouchTokens.Font.label.font.weight(.regular))
+                    .foregroundStyle(.secondary)
+                    .frame(minHeight: TouchTokens.Size.touchTarget)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableStyle())
             }
             Spacer(minLength: TouchTokens.Space.s)
             Button { intents.putBack() } label: {

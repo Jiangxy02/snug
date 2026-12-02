@@ -22,7 +22,7 @@ import SwiftUI
 @Observable
 final class TouchPages {
     enum Page {
-        case search, screen, modes, model, resolution
+        case search, screen, modes, zoom, model, resolution
     }
 
     private(set) var page: Page?
@@ -95,6 +95,7 @@ struct TouchHomeView: View {
                 case .search: SearchPage(catalog: catalog, search: pages, panel: panel, intents: intents)
                 case .screen: TouchScreenPage(screen: screen, state: state, pages: pages, intents: intents)
                 case .modes: TouchModesPage(pages: pages)
+                case .zoom: TouchZoomPage(pages: pages)
                 case .model: TouchModelPage(screen: screen, state: state, pages: pages, intents: intents)
                 case .resolution: TouchResolutionPage(screen: screen, state: state, pages: pages, intents: intents)
                 case nil:
@@ -209,7 +210,8 @@ struct TouchHomeView: View {
     }
 
     private func appCard(_ app: RunningApp) -> some View {
-        AppCard(app: app, panel: panel, screenSymbol: config?.symbol ?? "iphone", confirming: $confirming, icon: catalog.icon(for: app.app), intents: intents)
+        AppCard(app: app, panel: panel, screenSymbol: config?.symbol ?? "iphone", confirming: $confirming, icon: catalog.icon(for: app.app), intents: intents,
+                explainZoom: { pages.open(.zoom) })
     }
 
     // MARK: 横屏两栏
