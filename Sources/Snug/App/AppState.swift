@@ -65,7 +65,7 @@ final class AppState {
 
     /// 这块屏上的面板看到的状态
     func panel(_ id: ScreenID) -> PanelState {
-        PanelState(desk: desks.desks[id] ?? Desk.State(), quitting: desks.quitting, closing: desks.closing)
+        PanelState(desk: desks.desks[id] ?? DeskState(), quitting: desks.quitting, closing: desks.closing)
     }
 
     /// Snug 的屏有没有人在用：远程中（含等重连），或预览自测。常驻的主屏没人远程时也在，这时面板不为它干活
@@ -103,14 +103,16 @@ enum LoginItemIssue: Equatable {
     case failed
 }
 
-/// 一块屏上的面板看到的状态：这块屏自己的，加上全局的「正在退出 / 正在关闭」
+/// 触摸模式的屏上的面板看到的状态：这块屏自己的（含触摸模式那部分），加上全局的「正在退出 / 正在关闭」
 @dynamicMemberLookup
 struct PanelState: Equatable {
-    var desk: Desk.State
+    var desk: DeskState
     var quitting: Set<Int32> = []
     var closing: Set<WindowKey> = []
 
-    subscript<T>(dynamicMember keyPath: KeyPath<Desk.State, T>) -> T { desk[keyPath: keyPath] }
+    subscript<T>(dynamicMember keyPath: KeyPath<DeskState, T>) -> T { desk[keyPath: keyPath] }
+    /// 面板只建在触摸模式的屏上；换模式的那一拍还没拆时按空的看
+    subscript<T>(dynamicMember keyPath: KeyPath<DeskState.Touch, T>) -> T { (desk.touch ?? DeskState.Touch())[keyPath: keyPath] }
 }
 
 /// 设置窗口、菜单栏能发起的意图。AppController 是唯一实现（渲染 PNG 时用一个什么都不做的替身）。

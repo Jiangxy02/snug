@@ -424,7 +424,7 @@ private struct BackButton: View {
 
 /// 出了什么事、怎么办；没退出的 App 给「稍后 / 强制退出」
 private struct NoticeBanner: View {
-    let notice: Desk.Notice
+    let notice: DeskNotice
     let intents: any TouchIntents
 
     var body: some View {
@@ -520,7 +520,7 @@ private struct BusyView: View {
         let status: String
 
         @MainActor
-        init?(_ work: Desk.Work?, catalog: AppCatalog, screen: ScreenConfig?) {
+        init?(_ work: DeskWork?, catalog: AppCatalog, screen: ScreenConfig?) {
             switch work {
             case .opening(let app):
                 (art, title, subtitle, status) = (.icon(catalog.icon(for: app)), app.name, nil, "正在打开")
@@ -530,6 +530,8 @@ private struct BusyView: View {
             case .reshaping:
                 (art, title, subtitle, status) = (.symbol(screen?.symbol ?? "iphone"), screen?.device.displayName ?? "",
                                                   screen?.sizeText, "正在调整屏幕")
+            case .switching(let behavior):
+                (art, title, subtitle, status) = (.symbol(behavior.symbol), "\(behavior.title)模式", screen?.name, "正在切换")
             case .dismissing:
                 (art, title, subtitle, status) = (.symbol(TouchHomeView.dismissSymbol), screen?.name ?? "", nil, "正在退出")
             default:

@@ -1,6 +1,7 @@
 // 屏幕列表里的一项：用户自己增删，每一项是一块虚拟屏（docs/how-it-works.md「屏幕列表」）。
 // 方向添加时定、之后不改；型号随时能改（在线换比例，不撤屏）；名字显示在「显示器」设置和远控的屏幕列表里。
 // 分辨率（基准宽度）手机、平板能调，同样在线换；换型号时回到默认（见 ScreenResolution）。
+// 模式（触摸、桌面）每块屏一个开关，换型号时不变。
 // 身份（序列号）添加时分配、写进配置、永不复用：系统按身份记住一块屏的设置、排布和 ICC 文件
 import CoreGraphics
 import Foundation
@@ -15,6 +16,8 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
     public var serials: [UInt32]
     /// 分辨率：用户选的基准宽度（点）；nil 用默认。没调过不写进配置，旧版读到的和以前一样
     public var baseWidth: Int?
+    /// 模式：nil 按类别（见 ScreenPlan.behavior）。没拨过不写进配置；旧版不认这一项，照类别用（降级后再写盘会丢掉它）
+    public var behavior: ScreenBehavior?
 
     public init(id: ScreenID, orientation: Orientation, device: DeviceChoice, enabled: Bool = true, name: String, serials: [UInt32],
                 baseWidth: Int? = nil) {

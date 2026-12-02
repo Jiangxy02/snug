@@ -28,7 +28,7 @@ struct AppCard: View {
     private var quitting: Bool { panel.quitting.contains(app.pid) }
     private var askingQuit: Bool { confirming == .quit(app.pid) }
     /// 这个 App 放在这块屏上的窗口
-    private var placed: Desk.Placed? { panel.placed.flatMap { $0.window.key.pid == app.pid ? $0 : nil } }
+    private var placed: DeskState.Placed? { panel.placed.flatMap { $0.window.key.pid == app.pid ? $0 : nil } }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -162,8 +162,8 @@ private struct Tag: View {
 
 /// 放在这块屏上那个窗口的字号和还原，排在它下面一行、和标题对齐。这个 App 调不了字号时只有还原
 private struct PlacedControls: View {
-    let placed: Desk.Placed
-    let work: Desk.Work?
+    let placed: DeskState.Placed
+    let work: DeskWork?
     let intents: any TouchIntents
 
     var body: some View {

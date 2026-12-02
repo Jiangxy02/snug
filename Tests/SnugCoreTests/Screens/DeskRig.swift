@@ -76,10 +76,10 @@ let phoneSpec = ScreenPlan.spec(of: ScreenConfig.legacyPhone(.standard, enabled:
 final class OneScreen {
     struct State: Equatable {
         var screen = ScreenSet.State.off
-        var placed: Desk.Placed?
+        var placed: DeskState.Placed?
         var listVisible = true
-        var work: Desk.Work?
-        var notice: Desk.Notice?
+        var work: DeskWork?
+        var notice: DeskNotice?
         var quitting: Set<Int32> = []
         var closing: Set<WindowKey> = []
         var dismissed = false
@@ -116,12 +116,13 @@ final class OneScreen {
 
     var state: State {
         let s = desks.state
-        let d = s.desks[id] ?? Desk.State()
-        return State(screen: d.screen, placed: d.placed, listVisible: d.listVisible, work: d.work, notice: d.notice,
-                     quitting: s.quitting, closing: s.closing, dismissed: s.dismissed.contains(id), closeButton: d.closeButton)
+        let d = s.desks[id] ?? DeskState()
+        let touch = d.touch ?? DeskState.Touch()
+        return State(screen: d.screen, placed: touch.placed, listVisible: touch.listVisible, work: d.work, notice: d.notice,
+                     quitting: s.quitting, closing: s.closing, dismissed: s.dismissed.contains(id), closeButton: touch.closeButton)
     }
 
-    var wish: ScreenWish { ScreenWish(id: id, spec: phoneSpec, fit: fit, behavior: .touchScreen) }
+    var wish: ScreenWish { ScreenWish(id: id, spec: phoneSpec, fit: fit, behavior: .touch) }
 
     func setWanted(_ on: Bool) {
         wanted = on

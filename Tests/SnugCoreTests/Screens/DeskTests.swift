@@ -93,7 +93,7 @@ struct DeskTests {
     func workDuringPull() async throws {
         let rig = try Rig()
         await rig.ready()
-        var works: [Desk.Work?] = []
+        var works: [DeskWork?] = []
         rig.desk.onChange = { state in
             if works.last != .some(state.work) { works.append(state.work) }
         }
@@ -110,7 +110,7 @@ struct DeskTests {
         rig.windows.blockMoves()
         rig.desk.putBack()
         await rig.desk.idle()
-        #expect(rig.desk.state.placed == Desk.Placed(window: ghostty, zoom: 0))
+        #expect(rig.desk.state.placed == DeskState.Placed(window: ghostty, zoom: 0))
         #expect(rig.desk.state.notice == .windowUnresponsive(app: "Ghostty"))
         #expect(rig.desk.state.listVisible)
         #expect(rig.record?.zoom == 0)
@@ -189,7 +189,7 @@ struct DeskTests {
         rig.desk.putBack()
         await rig.desk.idle()
         #expect(rig.journal.all.isEmpty)
-        #expect(rig.desk.state.placed == Desk.Placed(window: ghostty, zoom: 2))
+        #expect(rig.desk.state.placed == DeskState.Placed(window: ghostty, zoom: 2))
         #expect(rig.desk.state.notice == .windowUnresponsive(app: "Ghostty"))
         #expect(rig.record?.zoom == 2)
     }
@@ -203,7 +203,7 @@ struct DeskTests {
         rig.journal.clear()
         await rig.pull(finder)
         #expect(rig.journal.all.isEmpty)
-        #expect(rig.desk.state.placed == Desk.Placed(window: ghostty, zoom: 2))
+        #expect(rig.desk.state.placed == DeskState.Placed(window: ghostty, zoom: 2))
         #expect(rig.desk.state.notice == .windowGone(app: "Finder"))
     }
 
@@ -244,7 +244,7 @@ struct DeskTests {
         await rig.desk.idle()
         #expect(rig.desk.state.placed?.zoom == ZoomBook.range.upperBound)
         rig.journal.clear()
-        var works: [Desk.Work?] = []
+        var works: [DeskWork?] = []
         rig.desk.onChange = { works.append($0.work) }
         rig.desk.zoom(by: 1)
         await rig.desk.idle()
@@ -784,7 +784,7 @@ struct DeskTests {
         await rig.pull(finder)
         rig.desk.showList()
         await rig.desk.idle()
-        var works: [Desk.Work?] = []
+        var works: [DeskWork?] = []
         rig.desk.onChange = { state in
             if works.last != .some(state.work) { works.append(state.work) }
         }

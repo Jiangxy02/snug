@@ -256,9 +256,9 @@ final class AppController: Sendable {
     func syncGestures() {
         let cropping = state.screenshotOverlay?.isCropping == true ? state.screenshotScreen : nil
         let covered: [(id: ScreenID, region: TouchRegion)] = store.config.gestures ? state.desks.desks.compactMap { id, desk in
-            guard id != cropping, desk.behavior.touch, let display = desk.display else { return nil }
+            guard id != cropping, let touch = desk.touch, let display = desk.display else { return nil }
             // 窗口露着时才拦它的关闭按钮：列表盖着时那个位置是列表
-            return (id, TouchRegion(screen: CGDisplayBounds(display), closeButton: desk.listVisible ? nil : desk.closeButton))
+            return (id, TouchRegion(screen: CGDisplayBounds(display), closeButton: touch.listVisible ? nil : touch.closeButton))
         } : []
         let ids = Set(covered.map(\.id))
         if ids != gestureScreens {

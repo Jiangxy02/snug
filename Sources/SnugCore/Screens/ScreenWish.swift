@@ -39,24 +39,11 @@ public struct ScreenSpec: Equatable, Sendable {
     }
 }
 
-/// 一块屏上的行为，ScreenPlan 按型号的类别给；下游只认它，不认类别
-public struct ScreenBehavior: Equatable, Sendable {
-    /// 触屏用的屏（手机、平板）：屏上有 App 资源库和小横条，翻译手势（设置里开着时），放上来的窗口铺满整块屏、
-    /// 按窗口换档、放大字号。电脑屏的 App 资源库是左边缘的小竖条加浮层，窗口只挪过来，大小、字号不动
-    public var touch: Bool
-
-    public init(touch: Bool) {
-        self.touch = touch
-    }
-
-    public static let touchScreen = ScreenBehavior(touch: true)
-    public static let computer = ScreenBehavior(touch: false)
-}
-
 public struct ScreenWish: Equatable, Sendable {
     public let id: ScreenID
     public var spec: ScreenSpec
     public var fit: ScreenFit
+    /// 屏幕模式，ScreenPlan 按开关给（没拨过按类别）；下游只认它，不认类别
     public var behavior: ScreenBehavior
     /// 建好后设为主屏、撤之前设回原来的主屏（最多一块，见 docs/how-it-works.md「设为主屏」）
     public var main: Bool

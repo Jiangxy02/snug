@@ -7,29 +7,29 @@ import Testing
 private let second = ScreenID("second")
 private let secondSpec = ScreenSpec(name: "Snug 第二块", productID: ScreenSpec.portraitProductID,
                                     serials: [200_100_000, 200_100_001, 200_100_002], maxPixels: ScreenFit.portraitPixels)
-private let computer = ScreenBehavior.computer
+private let computer = ScreenBehavior.desktop
 
 @MainActor
 private extension Rig {
-    func secondWish(_ behavior: ScreenBehavior = .touchScreen) -> ScreenWish {
+    func secondWish(_ behavior: ScreenBehavior = .touch) -> ScreenWish {
         ScreenWish(id: second, spec: secondSpec, fit: .standard, behavior: behavior)
     }
 
     /// 两块屏都建好，流水账清空
-    func readyTwo(_ behavior: ScreenBehavior = .touchScreen) async {
+    func readyTwo(_ behavior: ScreenBehavior = .touch) async {
         set.setWishes([desk.wish, secondWish(behavior)])
         await set.idle()
         journal.clear()
     }
 
-    func placed(on id: ScreenID) -> WindowInfo? { set.state.desks[id]?.placed?.window }
+    func placed(on id: ScreenID) -> WindowInfo? { set.state.desks[id]?.touch?.placed?.window }
     func record(of id: ScreenID) -> PlacedRecord? { RestoreRecord<PlacedRecord>(url: paths.placedRecord(for: id)).pending() }
     /// 电脑屏上挪过来的这个窗口的那份账
     func brought(_ w: WindowInfo, on id: ScreenID) -> PlacedRecord? {
         RestoreRecord<PlacedRecord>(url: paths.broughtRecord(for: id, window: w.key)).pending()
     }
     /// 电脑屏上挪过来、能还原的窗口
-    func broughtKeys(on id: ScreenID) -> Set<WindowKey>? { set.state.desks[id]?.brought }
+    func broughtKeys(on id: ScreenID) -> Set<WindowKey>? { set.state.desks[id]?.desktop?.brought }
     /// 电脑屏的可放区域里居中（挪过来的样子）
     func centeredOnSecond(_ size: CGSize) throws -> CGRect {
         try #require(displays.windowArea(102, withHomeBar: false)).centered(size)
@@ -77,7 +77,7 @@ struct DeskSetTests {
         rig.set.pull(ghostty, on: second)
         await rig.set.idle()
         #expect(rig.placed(on: .phone) == nil)
-        #expect(rig.set.state.desks[.phone]?.listVisible == true)
+        #expect(rig.set.state.desks[.phone]?.touch?.listVisible == true)
         #expect(rig.placed(on: second) == ghostty)
         #expect(rig.windows.window(ghostty.key)?.frame == rig.secondArea)
         #expect(!rig.journal.all.contains("move 7 \(ghosttyHome.short)"))
@@ -103,7 +103,7 @@ struct DeskSetTests {
         rig.set.pull(ghostty, on: second)
         await rig.set.idle()
         #expect(rig.placed(on: .phone) == ghostty)
-        #expect(rig.set.state.desks[.phone]?.listVisible == false)
+        #expect(rig.set.state.desks[.phone]?.touch?.listVisible == false)
         #expect(rig.windows.window(ghostty.key)?.frame == phoneArea)
         #expect(rig.record(of: .phone) == before)
         #expect(rig.set.state.desks[second]?.notice == .windowUnresponsive(app: finder.app))

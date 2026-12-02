@@ -1,4 +1,4 @@
-// 设备和屏幕列表的显示文案：类别、方向、型号、分辨率怎么写，类别用哪个图标。设置窗口和屏上的型号页共用
+// 设备和屏幕列表的显示文案：类别、方向、型号、分辨率、模式怎么写，类别、模式用哪个图标。设置窗口和屏上的界面共用
 import SnugCore
 
 extension DeviceChoice {
@@ -32,6 +32,22 @@ extension DeviceKind {
         case (.tablet, .portrait): "ipad"
         case (.tablet, .landscape): "ipad.landscape"
         case (.computer, _): "laptopcomputer"
+        }
+    }
+}
+
+extension ScreenBehavior {
+    var title: String {
+        switch self {
+        case .touch: "触摸"
+        case .desktop: "桌面"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .touch: "hand.tap"
+        case .desktop: "menubar.dock.rectangle"
         }
     }
 }

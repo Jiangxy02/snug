@@ -82,7 +82,7 @@ enum RenderSamples {
         s.remoteName = Remotes.all.first?.identity.displayName
         s.controllers = ["iPhone 17 Pro Max"]
         for (i, screen) in s.config.screens.enumerated() {
-            var desk = Desk.State()
+            var desk = DeskState(mode: ScreenPlan.behavior(of: screen) == .touch ? .touch(DeskState.Touch()) : .desktop(DeskState.Desktop()))
             desk.screen = .ready(DisplayID(20 + i))
             s.desks.desks[screen.id] = desk
         }
@@ -97,7 +97,7 @@ enum RenderSamples {
             page("settings-screens-remote") { s in connected(s) },
             page("settings-screens-remote-dark", dark: true) { s in
                 connected(s)
-                s.desks.desks[.phone]?.placed = Desk.Placed(window: windows[0], zoom: 2)
+                s.desks.desks[.phone]?.placed = DeskState.Placed(window: windows[0], zoom: 2)
             },
             page("settings-screens-main") { s in s.config.mainScreen = computerID },
             page("settings-screens-unseen") { s in
@@ -357,7 +357,7 @@ enum RenderSamples {
 
     /// 每种屏：竖屏手机全套状态，横屏手机、平板横竖挑几种
     private static var screens: [RenderSample] {
-        let placed = Desk.Placed(window: windows[0], zoom: 2)
+        let placed = DeskState.Placed(window: windows[0], zoom: 2)
         let portrait = [
             panel("phone-list") { _, _ in },
             panel("phone-placed") { s, _ in s.desks.desks[.phone]?.placed = placed },
@@ -513,7 +513,7 @@ enum RenderSamples {
         let spots: [WindowKey: WindowSpot] = [windows[0].key: .shown(main), windows[1].key: .fullScreen(22),
                                               windows[3].key: .shown(main), windows[4].key: .shown(22)]
         func sample(_ name: String, dark: Bool = false, page: ComputerLibraryModel.Page = .running, query: String = "",
-                    loaded: Bool = true, _ configure: @escaping @MainActor (inout Desk.State) -> Void = { _ in }) -> RenderSample {
+                    loaded: Bool = true, _ configure: @escaping @MainActor (inout DeskState) -> Void = { _ in }) -> RenderSample {
             RenderSample(name: name, dark: dark, size: size, inWindow: true) {
                 let s = sampleState()
                 s.config.screens[2].enabled = true
@@ -552,7 +552,7 @@ enum RenderSamples {
         return panels + [tabs]
     }
 
-    private static func tab(open: Bool, _ configure: @MainActor (inout Desk.State) -> Void) -> some View {
+    private static func tab(open: Bool, _ configure: @MainActor (inout DeskState) -> Void) -> some View {
         let s = sampleState()
         s.config.screens[2].enabled = true
         connected(s)
@@ -563,5 +563,22 @@ enum RenderSamples {
         let model = ComputerLibraryModel()
         model.open = open
         return ComputerTabView(id: computerID, state: s, model: model, toggle: {})
+    }
+}
+
+/// 样例里直接摆两种模式各自的那部分
+private extension DeskState {
+    var placed: Placed? {
+        get { touch?.placed }
+        set {
+            var touch = touch ?? Touch()
+            touch.placed = newValue
+            mode = .touch(touch)
+        }
+    }
+
+    var brought: Set<WindowKey> {
+        get { desktop?.brought ?? [] }
+        set { mode = .desktop(Desktop(brought: newValue)) }
     }
 }

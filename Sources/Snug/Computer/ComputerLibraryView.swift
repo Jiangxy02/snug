@@ -44,7 +44,7 @@ struct ComputerLibraryView: View {
     let actions: ComputerLibraryActions
     @FocusState private var searching: Bool
 
-    private var desk: Desk.State? { state.desks.desks[id] }
+    private var desk: DeskState? { state.desks.desks[id] }
     private var query: String { model.query.trimmingCharacters(in: .whitespaces) }
     private var busy: Bool { desk?.work != nil }
 
@@ -224,7 +224,7 @@ struct ComputerLibraryView: View {
 
     private func hereRow(_ window: WindowInfo, highlighted: Bool) -> some View {
         let fullScreen = display.map { ComputerList.location(of: window, spot: catalog.spots[window.key], on: $0) == .here(fullScreen: true) } == true
-        let restorable = desk?.brought.contains(window.key) == true
+        let restorable = desk?.desktop?.brought.contains(window.key) == true
         return ComputerRow(icon: catalog.icon(for: window), title: window.displayTitle,
                            subtitle: status(of: window) ?? (fullScreen ? "\(window.app) · 全屏" : window.app),
                            action: "切换", highlighted: highlighted, disabled: status(of: window) != nil,
@@ -381,14 +381,15 @@ private extension View {
     }
 }
 
-extension Desk.Work {
-    /// 电脑屏资源库的进度：电脑屏只有打开 App、挪过来、还原、换比例几件事
+extension DeskWork {
+    /// 桌面模式资源库的进度：只有打开 App、挪过来、还原、换比例、换模式几件事
     var computerText: String {
         switch self {
         case .opening(let app): "正在打开 \(app.name)…"
         case .placing(let window): "正在把 \(window.app) 挪过来…"
         case .puttingBack: "正在还原…"
         case .reshaping: "正在调整屏幕比例…"
+        case .switching(let behavior): "正在换成\(behavior.title)模式…"
         case .zooming, .dismissing: "请稍候…"
         }
     }

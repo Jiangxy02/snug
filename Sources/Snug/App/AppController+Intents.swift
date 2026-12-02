@@ -235,7 +235,7 @@ final class ScreenIntents: TouchIntents {
     func cancelMain() { app.setMainScreen(nil) }
 
     func takeScreenshot() {
-        guard let window = app.state.desks.desks[id]?.placed?.window else { return }
+        guard let window = app.state.desks.desks[id]?.touch?.placed?.window else { return }
         Task { await app.screenshots.take(window, on: id) }
     }
 

@@ -168,7 +168,7 @@ struct DeviceCatalogTests {
 
         // Then 两块屏都保留触屏行为，横置内屏可输出 2670 × 1878，外屏仍按普通手机避让工具栏。
         #expect(wishes.map(\.id) == config.screens.map(\.id))
-        #expect(wishes.map(\.behavior.touch) == [true, true])
+        #expect(wishes.map(\.behavior) == [.touch, .touch])
         #expect(innerFit.baseWidth == 1335)
         let innerSize = innerFit.size(width: innerFit.baseWidth)
         let computerSize = computerFit.size(width: computerFit.baseWidth)
@@ -243,7 +243,7 @@ struct DeviceCatalogTests {
 
 @Suite("设备类别 DeviceKind")
 struct DeviceKindTests {
-    @Test("触屏的是手机、平板，电脑不是（ScreenPlan.behavior 按它给行为）")
+    @Test("触屏设备是手机、平板，电脑不是（没拨过开关时 ScreenPlan.behavior 按它给触摸模式）")
     func isTouch() {
         #expect(DeviceKind.allCases.filter(\.isTouch) == [.phone, .tablet])
     }

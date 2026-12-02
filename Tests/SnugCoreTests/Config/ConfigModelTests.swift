@@ -237,6 +237,20 @@ struct ConfigModelTests {
         #expect(old.screens[0].baseWidth == nil)
     }
 
+    @Test("模式：没拨过的不写进配置，拨过的原样读回；旧配置没有这一项读成没拨过；换型号不动它")
+    func behavior() throws {
+        var c = AppConfig()
+        c.screens[0].behavior = .desktop
+        let data = try JSONEncoder().encode(c)
+        #expect(try JSONDecoder().decode(AppConfig.self, from: data).screens[0].behavior == .desktop)
+        c.screens[0].setDevice(DeviceChoice(model: "华为 Mate 70 Pro", screen: DeviceScreen(width: 1260, height: 2832)))
+        #expect(c.screens[0].behavior == .desktop)
+        c.screens[0].behavior = nil
+        #expect(!String(decoding: try JSONEncoder().encode(c), as: UTF8.self).contains("behavior"))
+        let old = try decode(#"{"screens":[{"id":"phone","orientation":"portrait","device":{"model":"Apple iPhone 17 Pro Max","screen":{"width":1320,"height":2868,"points":440},"kind":"phone"},"enabled":true,"name":"Snug 手机屏","serials":[200000108]}]}"#)
+        #expect(old.screens[0].behavior == nil)
+    }
+
     @Test("换型号：分辨率回到默认（范围和最清晰那一格都跟着型号变）")
     func changingDeviceResetsResolution() {
         var screen = ScreenConfig.legacyPhone(.standard, enabled: true)

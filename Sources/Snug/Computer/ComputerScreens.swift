@@ -42,7 +42,7 @@ final class ComputerScreens {
 
     /// 每块就绪的电脑屏都挂，不管远控此刻在推哪块：没被推的屏谁都看不见，挂着无害；在远控里切过去时它已经在了
     private func update() {
-        let ready = state.screensInUse ? Set(state.desks.desks.filter { $0.value.display != nil && !$0.value.behavior.touch }.keys) : []
+        let ready = state.screensInUse ? Set(state.desks.desks.filter { $0.value.display != nil && $0.value.behavior == .desktop }.keys) : []
         for id in libraries.keys where !ready.contains(id) {
             libraries.removeValue(forKey: id)?.close()
         }
