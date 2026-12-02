@@ -68,6 +68,18 @@ struct DeskSwitchTests {
         #expect(rig.deskState?.touch?.placed?.window == ghostty)
     }
 
+    @Test("桌面模式下用户在「显示器」设置里换了档，再换回触摸：屏回到基准档，露着的资源库照常大小")
+    func backToTouchResetsWidth() async throws {
+        let rig = try Rig()
+        rig.switchTo(.desktop)
+        await rig.set.idle()
+        await rig.displays.setWidth(101, 740)
+        rig.switchTo(.touch)
+        await rig.set.idle()
+        #expect(rig.displays.widths[101] == ScreenFit.standard.baseWidth)
+        #expect(rig.deskState?.touch?.listVisible == true)
+    }
+
     @Test("拨过去又马上拨回来（还没轮到换）：不换，屏上的窗口照旧放着，「正在切换」收掉")
     func switchBackBeforeRun() async throws {
         let rig = try Rig()

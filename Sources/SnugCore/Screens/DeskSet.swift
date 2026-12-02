@@ -221,12 +221,13 @@ public final class DeskSet {
     }
 
     /// 换模式：先放回窗口（和撤屏一样：放不回去的账留着，下次启动再放），屏回到基准档，再换成另一种模式的 Desk。
+    /// 两种模式都从基准档开始：桌面模式不管档位，期间用户可能在「显示器」设置里换过。
     /// 屏上用户自己开的窗口不动，屏还在。换的途中又拨回去了就留着这块（窗口已放回），不换
     private func switchMode(_ desk: any Desk, to behavior: ScreenBehavior) async {
         if let ticket = switchTickets.removeValue(forKey: desk.id) { desk.start(ticket) } else { desk.start(.switching(to: behavior)) }
         Log.info("屏（\(desk.id)）换成 \(behavior.rawValue) 模式：先放回窗口")
         await desk.vacate()
-        await desk.matchWidth()
+        if let fit = screens.fit(desk.id) { await screens.setWidth(desk.id, fit.baseWidth) }
         desk.end()
         guard let wish = wishes.first(where: { $0.id == desk.id }), wish.behavior != desk.behavior else {
             return Log.info("屏（\(desk.id)）换模式的途中又换回了 \(desk.behavior.rawValue)，不换")
