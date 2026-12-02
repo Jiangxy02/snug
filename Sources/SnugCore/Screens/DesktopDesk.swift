@@ -42,7 +42,7 @@ final class DesktopDesk: Desk {
     /// zoom 不认：桌面模式不调字号，在问用户的窗口也照样挪过来
     func place(_ window: WindowInfo, zoom: Bool, from handover: Handover?) async {
         guard let area = screens.windowArea(id, withHomeBar: false) else { return setNotice(.screenNotReady) }
-        guard var look = await windows.look(window.key) else { return setNotice(await env.unreachable(window)) }
+        guard var look = await core.reach(window) else { return }
         let kept = handover?.record ?? brought[window.key]
         var record = kept ?? PlacedRecord(
             window: window.key, app: window.app, label: window.label, original: env.originalFrame(look.frame),
@@ -98,9 +98,7 @@ final class DesktopDesk: Desk {
     /// 关了的 putBack 自己销账。这时不按位置判断是不是被用户挪走了：撤之前先设回原主屏，系统会把新主屏上的窗口整体搬回原主屏，
     /// 看上去像挪走了；用户自己挪走的，定期核对时已经销了
     func vacate() async {
-        for key in brought.keys.sorted(by: Self.order) {
-            if let record = brought[key] { await core.putBack(record, from: ledger(for: key)) }
-        }
+        await returnAll()
         brought = [:]
         setNotice(nil)
     }

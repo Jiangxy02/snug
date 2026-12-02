@@ -295,7 +295,7 @@ final class TouchDesk: Desk {
     }
 
     func vacate() async {
-        if let p = placement { await core.putBack(p.record, from: ledger) }
+        await returnAll()
         placement = nil
         view.listVisible = true
         setNotice(nil)
