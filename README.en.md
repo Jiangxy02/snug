@@ -147,6 +147,10 @@ Optional, off by default; at the bottom of the Screens page in Settings. The cho
 
 Why the screen stays in place: [How It Works](docs/how-it-works.md#设为主屏) (in Chinese).
 
+### Dock Stays on Your Mac
+
+Optional, off by default; at the bottom of the Screens page in Settings. In macOS, the Dock moves to whichever display the pointer rests on at the bottom edge; with 「程序坞不移入 Snug 屏幕」 (Keep the Dock off Snug screens) turned on, the pointer reaching the bottom of a Snug screen during a session leaves the Dock on the Mac's own display. The screen set as main display is the exception: the Dock stays there as usual.
+
 <br>
 
 <h1 id="modes">🔀 Two Modes</h1>

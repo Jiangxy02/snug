@@ -147,6 +147,10 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 常駐する理由：[仕組み](docs/how-it-works.md#设为主屏)（中国語）
 
+### Dock を本体に残す
+
+任意、既定ではオフ。設定の「画面」ページの下部にあります。macOS ではポインタが画面の下端に留まると、Dock がその画面へ移動します。「程序坞不移入 Snug 屏幕」（Dock を Snug 画面に移動させない）をオンにすると、セッション中にポインタが Snug 画面の下端に触れても、Dock は Mac 本体の画面に残ります。メインディスプレイに設定した画面は例外で、Dock は通常どおりそこに表示されます。
+
 <br>
 
 <h1 id="modes">🔀 2 つのモード</h1>

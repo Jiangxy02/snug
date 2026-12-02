@@ -149,6 +149,10 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 常驻的原因参见 [工作原理](docs/how-it-works.md#设为主屏)。
 
+### 程序坞留在本机
+
+可选，默认不启用；位于设置「屏幕」页底部。macOS 中指针停在哪块屏幕的底边，程序坞便移至哪块；开启「程序坞不移入 Snug 屏幕」后，远程时指针碰到 Snug 屏幕底边，程序坞仍留在本机屏幕。设为主屏的屏幕除外，程序坞照常位于其上。
+
 <br>
 
 <h1 id="modes">🔀 两种模式</h1>
