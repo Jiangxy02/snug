@@ -43,12 +43,16 @@ final class AppController: Sendable {
 
     init(paths: SnugPaths, preview: Bool = false) {
         self.preview = preview
-        store = ConfigStore(url: paths.config)
+        let store = ConfigStore(url: paths.config)
+        self.store = store
         let devices = Self.loadDevices()
         let helper = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])
         let windows = WindowService()
         let apps = AppService()
-        desks = DeskSet(displays: VirtualDisplayService(helper: helper), windows: windows, apps: apps,
+        let displays = VirtualDisplayService(helper: helper, keepSideDockOff: {
+            store.config.keepDockOff && store.config.mainScreen == nil
+        })
+        desks = DeskSet(displays: displays, windows: windows, apps: apps,
                         arrangement: DisplayArrangementService(), paths: paths, defaultZoom: store.config.zoomSteps)
         catalog = AppCatalog(apps: apps, windows: windows, excluding: Set(remotes.flatMap(\.identity.bundleIDs)))
         touch = TouchTap(remotes: remotes.map(\.identity))

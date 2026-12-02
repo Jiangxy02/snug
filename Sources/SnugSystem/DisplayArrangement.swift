@@ -29,6 +29,22 @@ public final class DisplayArrangementService: DisplayArrangement {
         return error == .success
     }
 
+    /// 只摆新建的屏。设主屏的流程仍在 ScreenSet 里统一处理。
+    static func placeAwayFromDock(_ id: DisplayID, snug: Set<DisplayID>, dock: SideDockPlacement) async {
+        let result = await Task.detached { () -> (CGPoint, CGError)? in
+            guard CGDisplayIsInMirrorSet(id) == 0, let ids = Screens.standalone() else { return nil }
+            let bounds = Dictionary(uniqueKeysWithValues: ids.filter { CGDisplayIsActive($0) != 0 }.map { ($0, CGDisplayBounds($0)) })
+            guard let origin = dock.origin(for: id, screens: bounds, snug: snug, main: CGMainDisplayID()) else { return nil }
+            return (origin, configure([id: origin]))
+        }.value
+        guard let (origin, error) = result else { return }
+        if error == .success {
+            Log.info("侧边程序坞避让：把 Snug 屏 #\(id) 排到 (\(Int(origin.x)), \(Int(origin.y)))")
+        } else {
+            Log.error("侧边程序坞避让失败（Snug 屏 #\(id)，CGError=\(error.rawValue)）")
+        }
+    }
+
     /// 每块在线屏此刻的原点（全局坐标，左上原点）。不含镜像组里的从属屏（见 Screens.standalone）：设主屏、摆回时
     /// 设了它的原点会把它踢出镜像组；它和主控屏原点相同，留着还会让「原点在 (0, 0) 的那块」认成它
     nonisolated static func origins() -> [DisplayID: CGPoint] {

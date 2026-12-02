@@ -151,6 +151,8 @@ Why the screen stays in place: [How It Works](docs/how-it-works.md#设为主屏)
 
 Optional, off by default; at the bottom of the Screens page in Settings. In macOS, the Dock moves to whichever display the pointer rests on at the bottom edge; with 「程序坞不移入 Snug 屏幕」 (Keep the Dock off Snug screens) turned on, the pointer reaching the bottom of a Snug screen during a session leaves the Dock on the Mac's own display. The screen set as main display is the exception: the Dock stays there as usual.
 
+When the Dock is on the left or right, Snug places newly created virtual screens on the opposite side to keep the Dock edge clear on the Mac’s display. Existing virtual screens need to be recreated. The existing layout is used on a headless Mac or when a Snug screen is set as the main display.
+
 <br>
 
 <h1 id="modes">🔀 Two Modes</h1>

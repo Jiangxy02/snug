@@ -153,6 +153,8 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 可选，默认不启用；位于设置「屏幕」页底部。macOS 中指针停在哪块屏幕的底边，程序坞便移至哪块；开启「程序坞不移入 Snug 屏幕」后，远程时指针碰到 Snug 屏幕底边，程序坞仍留在本机屏幕。设为主屏的屏幕除外，程序坞照常位于其上。
 
+Dock 放在左侧或右侧时，Snug 会把新建的虚拟屏排到相反的一侧，留出本机屏幕上放 Dock 的边缘。已建的屏需重建后生效。无实体屏或将 Snug 屏设为主屏时，沿用原有排布。
+
 <br>
 
 <h1 id="modes">🔀 两种模式</h1>
