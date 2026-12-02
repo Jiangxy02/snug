@@ -16,7 +16,8 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
     public var serials: [UInt32]
     /// 分辨率：用户选的基准宽度（点）；nil 用默认。没调过不写进配置，旧版读到的和以前一样
     public var baseWidth: Int?
-    /// 模式：nil 按类别（见 ScreenPlan.behavior）。没拨过不写进配置；旧版不认这一项，照类别用（降级后再写盘会丢掉它）
+    /// 模式：nil 按类别（见 ScreenPlan.behavior）。没拨过不写进配置；旧版不认这一项，照类别用（降级后再写盘会丢掉它）；
+    /// 不认识的值（更新的版本加的）也按没拨过读，屏照旧留着
     public var behavior: ScreenBehavior?
 
     public init(id: ScreenID, orientation: Orientation, device: DeviceChoice, enabled: Bool = true, name: String, serials: [UInt32],
@@ -28,6 +29,19 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
         self.name = name
         self.serials = serials
         self.baseWidth = baseWidth
+    }
+
+    /// 只有 behavior 宽松解：合成的解码遇到不认识的值会抛错，AppConfig 就把这一整块屏丢掉（型号、名字、身份都没了）
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(ScreenID.self, forKey: .id)
+        orientation = try c.decode(Orientation.self, forKey: .orientation)
+        device = try c.decode(DeviceChoice.self, forKey: .device)
+        enabled = try c.decode(Bool.self, forKey: .enabled)
+        name = try c.decode(String.self, forKey: .name)
+        serials = try c.decode([UInt32].self, forKey: .serials)
+        baseWidth = try c.decodeIfPresent(Int.self, forKey: .baseWidth)
+        behavior = try? c.decodeIfPresent(ScreenBehavior.self, forKey: .behavior)
     }
 
     /// 换型号：分辨率回到默认。范围和最清晰那一格都跟着型号变，原来选的点数放到新型号上不一定合适。
