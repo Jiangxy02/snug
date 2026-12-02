@@ -23,7 +23,7 @@
 - [产品思维](feedback-product-thinking.md) — 用户无感、可选不强制、隔离干净；不为了做而做；能根治不打补丁、能通用不为单个 App 适配；先锚定要解决的问题、守住 scope
 - [模拟器闭环](feedback-emulator-loop.md) — 调试远控默认用安卓模拟器当控制端自己闭环（docs/end-to-end.md），主人只做登录、授权、真手机复核
 - [手势是核心](feedback-gestures-core.md) — 接任何远控都必须做原生手势翻译，不能以「远控自己处理」为由放弃
-- [界面规范](feedback-ui-style.md) — 图标只用 SF Symbols；文字短词、书面、克制；每个状态讲清楚
+- [界面规范](feedback-ui-style.md) — 图标只用 SF Symbols；文字短词、书面、克制；每个状态讲清楚；做不到的写明为什么、怎么办
 - [远控并列](feedback-remotes-interchangeable.md) — 界面上各家远控并列可换，名字从登记处取，特有说法按能力点名
 - [对外文案](feedback-doc-writing.md) — 书面语、短语式、简短干练；提炼不照抄；第三方只陈述事实；打码只糊一小块
 - [回复 issue](feedback-issue-replies.md) — 主人第一人称；修好发版的 bug、做完发版的需求都回复后关掉，有问题请对方另开新 issue；婉拒讲清定位、语气平和；做不到的要把实测和论证讲闭环；主人说发就不再审
