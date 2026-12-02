@@ -57,6 +57,14 @@ struct ZoomBookTests {
         #expect(book.steps(for: "com.google.Chrome", in: .phone, default: 2) == 0)
     }
 
+    @Test("名单钉住：界面上把这几个 App 写作「终端与代码编辑器」，名单一变就提醒去改界面上的说法")
+    func zoomableAppsPinned() {
+        let apps: Set = ["com.mitchellh.ghostty", "com.apple.Terminal", "com.googlecode.iterm2",
+                         "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92", "dev.zed.Zed"]
+        #expect(Set(ZoomBook.zoomableApps.keys) == apps,
+                "字号名单变了：加了别类 App 的话同步改 Snug/UI/DeviceText 的 ZoomBook.appKinds 和调整字号页（TouchZoomPage）的说明，再改这里")
+    }
+
     @Test("手机、平板各记一份：一档记的不影响另一档；清一档只清它，清空的一档返回 false")
     func perGroup() {
         var book = ZoomBook()
