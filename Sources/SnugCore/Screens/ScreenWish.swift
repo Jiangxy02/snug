@@ -1,6 +1,6 @@
 // 一块屏此刻该在，以及它该是什么样：ScreenPlan 按配置和会话算出来交给 DeskSet，
-// ScreenSet 按身份和比例建撤、在线换比例，Desk 按行为参数放窗口。
-// 谁也不认手机、平板、电脑：类别到行为的映射只在 ScreenPlan 里（见 docs/development.md「代码结构」）
+// ScreenSet 按身份和比例建撤、在线换比例，DeskSet 按模式建 TouchDesk 或 DesktopDesk。
+// 谁也不认手机、平板、电脑：类别到模式、字号档的映射在 ScreenPlan（字号档见 DeviceKind.zoomGroup，见 docs/development.md「代码结构」）
 import CoreGraphics
 import Foundation
 

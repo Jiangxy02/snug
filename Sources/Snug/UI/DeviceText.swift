@@ -24,7 +24,7 @@ extension DeviceKind {
         }
     }
 
-    /// 类别的图标（设置里的图标块、屏上的「型号」按钮）
+    /// 类别的图标（设置里的图标块、屏上顶栏的「屏幕设置」）
     func symbol(_ orientation: Orientation) -> String {
         switch (self, orientation) {
         case (.phone, .portrait): "iphone"

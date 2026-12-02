@@ -9,7 +9,7 @@ import SnugCore
 protocol DesktopIntents: AnyObject {
     /// 这块屏上的窗口原地提到前面；已经离开这块屏就放过来（见 DeskSet.focus）
     func focus(_ window: WindowInfo)
-    /// 放到这块屏：挪过来居中，不铺满、不调字号，记账、可还原
+    /// 移到此屏幕：挪过来居中，不铺满、不调字号，记账、可还原
     func pull(_ window: WindowInfo)
     /// 打开 App（启动或唤回），新窗口放到这块屏
     func open(_ app: AppInfo)

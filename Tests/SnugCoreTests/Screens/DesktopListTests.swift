@@ -38,7 +38,7 @@ struct DesktopListTests {
         #expect(groups.unopened.isEmpty)
     }
 
-    @Test("搜索：只有标题对上的只列那个窗口；App 名对上的列它全部窗口，没窗口进「没有窗口」，没在跑进「未打开」")
+    @Test("搜索：只有标题对上的只列那个窗口；App 名对上的列它全部窗口，没窗口进「无窗口」，没在跑进「未打开」")
     func search() {
         let byTitle = DesktopList.groups(on: 9, query: "构建", running: apps, installed: [notesApp, code], spots: spots)
         #expect(byTitle.here.isEmpty && byTitle.elsewhere == [elsewhere])

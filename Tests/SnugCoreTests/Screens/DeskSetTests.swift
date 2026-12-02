@@ -409,7 +409,7 @@ struct DeskSetTests {
         #expect(rig.brought(safari, on: second) == nil)
     }
 
-    @Test("「切换」时窗口已经离开这块屏（被挪走、最小化了）：照「放到这块屏」放过来、记账，不是点了没反应")
+    @Test("「切换」时窗口已经离开这块屏（被挪走、最小化了）：照「移到此屏幕」移过来、记账，不是点了没反应")
     func focusFallsBackToPull() async throws {
         let rig = try Rig()
         await rig.readyTwo(.desktop)

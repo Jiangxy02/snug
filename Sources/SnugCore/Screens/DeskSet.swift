@@ -262,7 +262,7 @@ public final class DeskSet {
     // MARK: 屏上的意图
 
     /// 桌面模式资源库里的「切换」：这块屏上的窗口原地提到前面（见 DesktopDesk.focus）。点下去时窗口已经离开这块屏，
-    /// 就照「放到这块屏」放过来（记账、可还原），不让点了没反应。和别的动作一样，开始时清掉上一条提示
+    /// 就照「移到此屏幕」移过来（记账、可还原），不让点了没反应。和别的动作一样，开始时清掉上一条提示
     public func focus(_ window: WindowInfo, on id: ScreenID) {
         guard !state.quitting.contains(window.key.pid), !state.closing.contains(window.key) else {
             return Log.info("\(window.app) 正在退出或关窗口，不切换到 \(window.label)")

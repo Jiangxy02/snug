@@ -16,7 +16,7 @@ import AppKit
 import SnugCore
 import SwiftUI
 
-/// 盖在首页上的页面：搜索、屏幕设置，两种模式的对照、型号和分辨率（从屏幕设置进）。搜索、型号页有输入框，打开着时列表面板临时接收键盘（见 ScreenWindows），
+/// 盖在首页上的页面：搜索、屏幕设置，两种模式的对照、型号和分辨率（从屏幕设置进），调整字号（从 App 卡片进）。搜索、型号页有输入框，打开着时列表面板临时接收键盘（见 ScreenWindows），
 /// query 是打开着的那一页的搜索词
 @MainActor
 @Observable
@@ -422,9 +422,9 @@ private struct AllApps: View {
     }
 }
 
-// MARK: 正在打开、正在放、正在调整屏幕、正在退出
+// MARK: 正在打开、正在放、正在调整屏幕、正在切换模式、正在退出
 
-/// 整屏讲明正在打开哪个 App、放哪个窗口、按哪台设备调整屏幕（换型号、改分辨率）、在退出这块屏。窗口挪好列表就收起，失败了回到列表、顶部写明原因
+/// 整屏讲明正在打开哪个 App、放哪个窗口、按哪台设备调整屏幕（换型号、改分辨率）、正在切换模式、正在退出此屏幕。窗口挪好列表就收起，失败了回到列表、顶部写明原因
 private struct BusyView: View {
     struct Content: Equatable {
         enum Art: Equatable {

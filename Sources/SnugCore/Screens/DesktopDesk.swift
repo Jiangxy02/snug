@@ -23,7 +23,7 @@ final class DesktopDesk: Desk {
     var held: Set<WindowKey> { Set(brought.keys) }
 
     /// 「切换」：窗口还在这块屏上（露着，或在这块屏的全屏空间里）就原地提到前面，不挪、不改大小、不退出全屏。
-    /// 返回 false：窗口已经不在这块屏上（被挪走、最小化了），交给调用方照「放到这块屏」放过来。
+    /// 返回 false：窗口已经不在这块屏上（被挪走、最小化了），交给调用方照「移到此屏幕」移过来。
     /// 屏没好、读不到窗口（关了、App 没响应）写好提示，返回 true
     func focus(_ window: WindowInfo) async -> Bool {
         guard readyDisplay(for: "切换到 \(window.label)") != nil, let bounds = screens.bounds(id) else {

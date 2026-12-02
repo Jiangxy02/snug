@@ -1,9 +1,9 @@
 // 一块桌面模式的屏的 App 资源库：可见区左边缘竖直居中的小竖条，点开贴在它右边的浮层（DesktopLibraryView）。
 // 两样都是不激活 Snug 的面板（ScreenPanel），所有桌面和全屏空间里都在；层级 .floating：盖住普通窗口，让着程序坞和菜单。
 // 浮层什么时候收：
-// - 点「切换」马上收；点「放到这块屏」「打开」等这块屏做完，没出提示才收，出了提示留着、重新拿回键盘
+// - 点「切换」马上收；点「移到此屏幕」「打开」等这块屏做完，没出提示才收，出了提示留着、重新拿回键盘
 //   （做事时目标 App 会被激活、拿走焦点，这时不能因为失焦就收）；点「还原」不收，看着那一行回到「其他位置」；
-//   点「换成触摸模式」不收，看着提示条换完（换完这块屏不再是桌面模式，资源库跟着拆掉）
+//   点「切换到触摸模式」不收，看着提示条换完（换完这块屏不再是桌面模式，资源库跟着拆掉）
 // - 按 Esc（有搜索词先清空）、再点小竖条、点浮层以外的地方（失焦；做事中失焦的同样等做完再按上一条收）；远控切去看别的屏、屏没了
 // 浮层收起时还显示着的提示跟着清掉；收起后才出的进度和提示由小竖条接住（转圈、橙色三角）。
 // 开着、远控在看这块屏时才要资源库的数据（带窗口在哪块屏），收起就不要
@@ -22,7 +22,7 @@ final class DesktopLibrary: NSObject, NSWindowDelegate {
     private let tab: ScreenPanel
     private let panel: ScreenPanel
     private var panelFrame = NSRect.zero
-    /// 点了「放到这块屏」「打开」，或做事中失了焦：这块屏做完就收（没出提示的话）
+    /// 点了「移到此屏幕」「打开」，或做事中失了焦：这块屏做完就收（没出提示的话）
     private var closeWhenDone = false
     private var screenObserver: (any NSObjectProtocol)?
     private var closed = false
@@ -62,11 +62,11 @@ final class DesktopLibrary: NSObject, NSWindowDelegate {
         follow()
     }
 
-    /// 屏没了、远程结束：拆掉，不再跟
+    /// 屏没了、换成了触摸模式、远程结束：拆掉，不再跟
     func close() {
         closed = true
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
-        dismiss(because: "屏撤掉了")
+        dismiss(because: "屏撤掉了，或换成了触摸模式")
         tab.close()
         panel.close()
     }
