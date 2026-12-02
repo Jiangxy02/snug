@@ -518,3 +518,11 @@ figure.frame figcaption b { display: block; color: var(--board-ink); font: var(-
 /* 桌面模式资源库底部一行：桌面模式不调字号、自己怎么调 */
 .lib-foot { display: flex; align-items: center; gap: var(--mac-space-xs); padding: var(--mac-space-s) var(--mac-space-xs) 0; border-top: 1px solid var(--mac-separator); font: var(--mac-font-callout); color: var(--mac-secondary-label); }
 .lib-foot .sym { font-size: 12px; }
+.t-zoom .note .link { color: var(--touch-tint); }
+/* 「调整字号」页：一种 App 一行，和屏幕设置里模式那几行同一种排法 */
+.t-reasons .row { display: flex; align-items: center; gap: var(--touch-space-m); min-height: calc(var(--touch-size-touch-target) + var(--touch-space-m)); padding: var(--touch-space-m) var(--touch-space-margin); position: relative; }
+.t-reasons .row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: calc(var(--touch-space-margin) + var(--touch-size-list-icon) + var(--touch-space-m)); border-top: 1px solid var(--touch-separator); }
+.t-reasons .row > .sym { width: var(--touch-size-list-icon); font-size: 24px; color: var(--touch-tint); text-align: center; flex: none; }
+.t-reasons .text { display: flex; flex-direction: column; gap: var(--touch-space-xs); min-width: 0; }
+.t-reasons .text b { font: var(--touch-font-body); font-weight: 600; }
+.t-reasons .text span { font: var(--touch-font-label); font-weight: 400; color: var(--touch-secondary-label); }
