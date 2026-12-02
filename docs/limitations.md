@@ -1,5 +1,7 @@
 # 已知限制
 
+**简体中文** · [English](limitations.en.md) · [日本語](limitations.ja.md)
+
 Snug 的已知限制与对应办法，按通用与各远控分列。各项的技术成因参见 [工作原理](how-it-works.md#已知限制的技术原因)。
 
 ## 通用

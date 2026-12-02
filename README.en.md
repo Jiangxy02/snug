@@ -8,7 +8,7 @@
 
 **Make Your Remote Mac Native on Any Device**
 
-Display and touch enhancements for remote Macs<br>A dedicated screen for every device · Native touch gestures · App Library
+Display and input enhancements for remote Macs<br>A dedicated screen for every device · Touch and desktop modes · App Library
 
 <p>Works with<br><a href="https://uuyc.163.com/"><img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="40" align="absmiddle" alt=""> <b>UU Remote</b></a>&emsp;&emsp;<a href="https://github.com/kunkundi/crossdesk"><img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="40" align="absmiddle" alt=""> <b>CrossDesk</b></a>&emsp;&emsp;<a href="https://www.asklink.com"><img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="40" align="absmiddle" alt=""> <b>AskLink</b></a>&emsp;&emsp;<a href="https://github.com/skyvense/snug-sunlogin"><img src="https://dl.zephyrxiang.com/snug/media/remote-sunlogin.2d91a469.png" width="40" align="absmiddle" alt=""> <b>Sunlogin</b></a></p>
 
@@ -20,7 +20,7 @@ Display and touch enhancements for remote Macs<br>A dedicated screen for every d
   <a href="https://trendshift.io/repositories/355549?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-355549" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/355549/daily" alt="Trendshift #21 Repository Of The Day" width="250" height="55"></a>
 </p>
 
-[Download](#-download) · [Quick Start](#-quick-start) · [Native Experience](#-native-on-every-device) · [Every Device](#-one-mac-every-device) · [App Library](#-app-library) · [Screenshots](#-screenshots) · [Comparison](#-compared-with-alternatives) · [Installation](#-installation) · [Usage](#-usage) · [Limitations](#-known-limitations) · [Development](#-development)
+[Download](#download) · [Quick Start](#quick-start) · [Dedicated Screens](#screens) · [Two Modes](#modes) · [Touch Mode](#touch) · [Desktop Mode](#desktop) · [Comparison](#compare) · [Limitations](#limits) · [Development](#development)
 
 <br>
 
@@ -33,15 +33,16 @@ Display and touch enhancements for remote Macs<br>A dedicated screen for every d
 
 | Date | Announcement |
 | :--- | :--- |
-| **2026‑11‑30** | 🆕 **New: AskLink**: [AskLink](https://www.asklink.com) (连连控) is now supported, with the same screens and App Library as UU Remote. AskLink uses a one-finger drag to pan its view, so scrolling becomes hold, then drag; see [Native Gestures](#native-gestures). First-time setup: [Quick Start](#-quick-start). |
-| **2026‑11‑26** | 🆕 **New: Sunlogin**: [Snug for Sunlogin](https://github.com/skyvense/snug-sunlogin), the official port by Sunlogin, is now available for macOS and Windows hosts. It is developed and maintained independently by Sunlogin; download it and report issues in that repository (see [Community Ports](#-community-ports)). Our sincere thanks to Sunlogin for the port. |
-| **2026‑11‑23** | 🆕 **New: CrossDesk**: [CrossDesk](https://github.com/kunkundi/crossdesk), a free and open-source remote desktop app, is now supported, with the same screens, native gestures, and App Library as UU Remote. First-time setup: [Quick Start](#-quick-start). |
+| **2026‑12‑02** | ✨ **Touch and desktop modes**: each screen can use touch or desktop mode, independent of the device; desktop mode suits an iPad with a Magic Keyboard or a phone with a keyboard and mouse, filling the screen with no black bars and arranging multiple windows freely; see [Two Modes](#modes). |
+| **2026‑11‑30** | 🆕 **New: AskLink**: [AskLink](https://www.asklink.com) (连连控) is now supported, with the same screens and App Library as UU Remote. AskLink uses a one-finger drag to pan its view, so scrolling becomes hold, then drag; see [Native Gestures](#native-gestures). First-time setup: [Quick Start](#quick-start). |
+| **2026‑11‑26** | 🆕 **New: Sunlogin**: [Snug for Sunlogin](https://github.com/skyvense/snug-sunlogin), the official port by Sunlogin, is now available for macOS and Windows hosts. It is developed and maintained independently by Sunlogin; download it and report issues in that repository (see [Community Ports](#ports)). Our sincere thanks to Sunlogin for the port. |
+| **2026‑11‑23** | 🆕 **New: CrossDesk**: [CrossDesk](https://github.com/kunkundi/crossdesk), a free and open-source remote desktop app, is now supported, with the same screens, native gestures, and App Library as UU Remote. First-time setup: [Quick Start](#quick-start). |
 | **2026‑11‑18** | 💎 **For UU Remote VIP members**: from December 1, 2026, UU Remote moves multi-display and virtual display features to VIP. Snug is built on virtual displays; if you happen to be a UU Remote VIP member, give it a try. |
-| **2026‑11‑18** | 🤝 **Our position**: Snug is an independent community project with no commercial ties to UU Remote. Whether to subscribe is a decision about UU Remote itself; there is no need to subscribe just for Snug. The remote desktop integration is a swappable adapter layer, so pull requests adding other apps are welcome, as are forks (see [Development](#-development)). |
+| **2026‑11‑18** | 🤝 **Our position**: Snug is an independent community project with no commercial ties to UU Remote. Whether to subscribe is a decision about UU Remote itself; there is no need to subscribe just for Snug. The remote desktop integration is a swappable adapter layer, so pull requests adding other apps are welcome, as are forks (see [Development](#development)). |
 
-> Continued from [aoyamashou/UUyc-companion](https://github.com/aoyamashou/UUyc-companion) (UU Remote Companion by AoyamaShou, MIT License), with the original copyright notices and commit history fully preserved. Redesigned around the phone screen in 2.0; extended to tablets and computers in 2.6.
+> Continued from [aoyamashou/UUyc-companion](https://github.com/aoyamashou/UUyc-companion) (UU Remote Companion by AoyamaShou, MIT License), with the original copyright notices and commit history fully preserved. Redesigned around the phone screen in 2.0; extended to tablets and computers in 2.6; touch or desktop mode selectable per screen from 2.12.
 
-## 📥 Download
+<h1 id="download">📥 Download</h1>
 
 <img src="Assets/AppIcon/AppIcon-1024.png" width="88" align="left" alt="Snug icon">
 
@@ -54,238 +55,11 @@ Display and touch enhancements for remote Macs<br>A dedicated screen for every d
 | **China mirror** | Tencent Cloud CDN; recommended in mainland China | [Snug.dmg](https://dl.zephyrxiang.com/snug/latest/Snug.dmg) |
 | **GitHub Releases** | Release notes, checksums, and previous versions | [Go to Releases](https://github.com/zephyr4123/snug/releases/latest) |
 
-Identical packages from both sources. Snug runs only on the Mac being controlled; the controlling device, an Android phone, iPhone, tablet, or computer, needs only UU Remote, CrossDesk, or AskLink, with no Snug app to install.
-
-> Sunlogin users: see the official port [Snug for Sunlogin](https://github.com/skyvense/snug-sunlogin), available for macOS and Windows.
->
-> Windows hosts: see [Community Ports](#-community-ports).
-
-## 🚀 Quick Start
-
-Follow the column for your remote desktop app; after the first setup, just connect as usual.
-
-| Step | <img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="20" align="absmiddle" alt=""> UU Remote | <img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="20" align="absmiddle" alt=""> CrossDesk | <img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="20" align="absmiddle" alt=""> AskLink |
-| :--- | :--- | :--- | :--- |
-| 1. Remote app | Install [UU Remote](https://uuyc.163.com/) on the Mac and the phone | Install [CrossDesk](https://github.com/kunkundi/crossdesk) on the Mac and the phone | Install [AskLink](https://www.asklink.com) on the Mac and the phone |
-| 2. Snug | Install and open Snug on the Mac; grant Accessibility permission as the welcome screen guides | Same | Same |
-| 3. Screens | Nothing to do; created on connection | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online; then quit and reopen CrossDesk on the Mac | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online |
-| 4. Phone | Nothing to do | Set the mouse mode to absolute (relative by default) | After each connection, set the input mode to touch (cursor by default) |
-| 5. Connect | Connect to the Mac and choose "Snug 手机屏" in the screen list | Connect to the Mac and choose "Snug 手机屏" from the displays in the floating menu | Connect to the Mac, switch displays in the control panel, and choose the last one (the list shows no screen names) |
-| 6. Use | The phone screen shows the App Library; tap an app or window to fill the screen | Same | Same; scroll by holding for about half a second, then dragging; see [Native Gestures](#native-gestures) |
-
-- **Tablet, computer, or landscape phone**: add the screen on the Screens page of Settings first, then choose it after connecting
-- **When to restart CrossDesk again**: only when the menu bar shows 「重启 CrossDesk 以识别新屏幕」 (restart CrossDesk to detect new screens), such as after adding a screen, or when CrossDesk starts before Snug after the Mac restarts
-- **AskLink without 「提前准备虚拟屏」**: Snug creates its screen after the connection is made, so this connection's display list leaves it out, and the menu bar shows 「重新连接 连连控 以识别新屏幕」 (reconnect AskLink to detect new screens); reconnect within 15 seconds of disconnecting to choose it
-- More in [Usage](#-usage); CrossDesk details in the [CrossDesk guide](docs/remotes/crossdesk.md) (in Chinese)
-
-## ✨ Native on Every Device
-
-Remote desktop apps scale the entire desktop to fit the controlling device, leaving black bars when proportions differ and shrinking text and controls. Snug adds a screen with matching proportions for each device: full-screen windows at a mobile scale with touch-first controls on phones and tablets; the device's own resolution with no black bars on computers.
-
-### Phone: Portrait · Landscape
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/compare-uu-original.cf4158d1.png" width="36%" alt="UU Remote alone: the whole desktop shrunk onto the phone"> <img src="https://dl.zephyrxiang.com/snug/media/phone-claude-code.93e21d9d.png" width="36%" alt="Snug: the window fills the screen with larger text"><br><sub>Same content · Left: UU Remote alone · Right: Snug</sub></p>
-
-- **Portrait and landscape**: proportions calculated per model, clear of UU Remote's toolbar, 2x HiDPI; landscape for code, terminals, and wide pages
-- **Full-screen windows**: the selected window occupies the entire screen
-- **Larger text**: automatic in Ghostty, Terminal, iTerm2, VS Code, Cursor, and Zed, remembered per app
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-web.a1670af8.png" width="72%" alt="iPhone in landscape: a web page shown in full, with UU Remote's toolbar on the right"><br><sub>Landscape: wide pages in full</sub></p>
-
-### Native Gestures
-
-Remote desktop mobile clients mostly follow trackpad gesture conventions. On phone and tablet screens, Snug remaps them to touchscreen conventions.
-
-| Touch | UU Remote alone | Snug · UU Remote, CrossDesk | Snug · AskLink |
-| :--- | :--- | :--- | :--- |
-| One-finger swipe | Mouse drag, prone to accidental text selection | Scrolling, with momentum | Unavailable: AskLink uses it to pan its view |
-| Long-press, then drag | Mouse drag | Text selection | Scrolling, with momentum |
-| Long-press, then release | Regular click | Context menu | Context menu (hold for about 1 second) |
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-demo.2cee4e81.webp" width="30%" alt="Live demo: opening a window, typing commands on the pop-up keyboard, resuming a session, one-finger scrolling, returning to the list"> <img src="https://dl.zephyrxiang.com/snug/media/phone-context-menu.997dd70f.png" width="30%" alt="Long-press context menu"><br><sub>One-finger scrolling · Long-press context menu</sub></p>
-
-- Limited to phone and tablet screens; other displays and the Mac's own trackpad and mouse are unaffected
-- **CrossDesk**: absolute mouse mode required on the phone; in relative mouse mode, a one-finger drag only moves the pointer and Snug does not translate it
-- **AskLink**: touch input mode required on the phone. Scroll by holding for about half a second, then dragging, which follows the finger and keeps momentum the same way; hold for about 1 second to right-click; drag-selecting text is unavailable. Why a one-finger drag cannot scroll: the AskLink phone app handles it locally to pan its view and never sends it to the Mac (verified on a real phone); Snug runs on the Mac and cannot convert input it never receives, so only AskLink can change this
-
-### Tablet: Full Screen · Native Gestures
-
-Controlling a Mac from a tablet has typically required an external keyboard and trackpad. Snug's tablet screen fills the display per model, ready for touch.
-
-- **Landscape and portrait**: proportions calculated per model, edge to edge
-- **Native gestures**: as on the phone; scrolling, right-clicking, and text selection by touch, no external trackpad required
-- **Comfortable text size**: slightly larger than the tablet's native size, suited to long sessions
-- **Two columns**: apps and windows side by side in landscape; see [App Library](#-app-library)
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/ipad-landscape-vscode.7524622f.png" width="56%" alt="iPad in landscape: VS Code fills the screen with larger text"> <img src="https://dl.zephyrxiang.com/snug/media/ipad-portrait-safari.22fa3ccc.png" width="27%" alt="iPad in portrait: Safari fills the screen"><br><sub>iPad · Landscape · Portrait</sub></p>
-
-### Computer: Full Screen · No Black Bars
-
-Snug's computer screen is created at the controlling computer's resolution, matching what the computer shows natively.
-
-> Black-bar removal for computers originates from Snug's predecessor, [UUyc-companion](https://github.com/aoyamashou/UUyc-companion) (UU Remote Companion by AoyamaShou). Snug carries it forward as an added screen: existing displays remain as they are, and the main display is unchanged by default.
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/macbook-uu-original.4c593493.png" width="46%" alt="UU Remote alone on a MacBook Air: the 4K display with black bars above and below, and smaller text"> <img src="https://dl.zephyrxiang.com/snug/media/macbook-snug.32bf15ab.png" width="46%" alt="Snug computer screen on a MacBook Air: the same window fills the screen, with text at native size"><br><sub>Same window · Left: UU Remote alone · Right: Snug computer screen</sub></p>
-
-- **Native resolution**: default resolutions for the entire Mac lineup and common computer resolutions built in, Windows PCs included; custom sizes supported, see [Custom Screens](#custom-screens)
-- **Pixel for pixel**: the notch area on MacBooks left clear, no scaling
-- **Computer controls preserved**: no gesture remapping or text enlargement; mouse and trackpad unchanged
-- **Set as main display** (optional, off by default): every connection lands directly on this screen, along with the menu bar, the Dock, and the windows from the original main display, for seamless continuity; see [Set as Main Display](#set-as-main-display)
-- **App Library**: opened from a slim tab on the screen's left edge; switches between this screen's windows and moves windows from other screens to this one, with one-click restore; see [App Library](#-app-library)
-
-## 🧩 One Mac, Every Device
-
-### Custom Screens
-
-Device, model, orientation, and name configurable per screen; up to 4 screens, each switched on or off independently.
-
-| Setting | Details |
-| :--- | :--- |
-| Device | Phone, tablet, or computer; proportions and on-screen features follow the type, see the table below |
-| Model | From the model library, or custom: an aspect ratio for phones and tablets (e.g. 9×20), a resolution for computers (e.g. 1920×1080); changes take effect immediately, no reconnection required |
-| Resolution | Adjustable for phones and tablets: same aspect ratio, more content per screen when raised; see [Resolution](#resolution) |
-| Orientation | Portrait or landscape, chosen when the screen is added |
-| Name | Shown in the remote desktop app's screen list for easy identification |
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-add-screen.eed74389.png" width="46%" alt="Add Screen: device, orientation, model, and name"><br><sub>Add Screen: device · orientation · model · name</sub></p>
-
-| Screen | Proportions and size | On screen |
-| :--- | :--- | :--- |
-| Phone · portrait / landscape | Calculated per model, clear of UU Remote's toolbar | App Library, home indicator, native gestures, larger text |
-| Tablet · landscape / portrait | Calculated per model, text slightly larger than native | Same as above; two columns in landscape |
-| Computer · landscape | The controlling computer's resolution; notch area on MacBooks left clear, pixel for pixel | Nothing added, as with an ordinary display |
-
-- **Both orientations**: one portrait and one landscape screen for the same phone or tablet (add the other orientation from its screen details); switch in the remote desktop app when you rotate
-- **Multiple phones**: one screen per phone or tablet, each with its own model
-- **Across devices**: one screen each for a phone, a tablet, and a computer, selected per device in use
-
-### Resolution
-
-Phone and tablet screens default to a width sized for mobile text; to fit more on one screen, raise the resolution while keeping the aspect ratio.
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-resolution.be2521a8.png" width="56%" alt="Adjust Resolution window: full-screen preview, size and clarity, slider"> <img src="https://dl.zephyrxiang.com/snug/media/phone-resolution.bbc18904.png" width="25%" alt="Resolution page on the phone screen: preview, size and clarity, slider"><br><sub>Left: the adjustment window in Settings (iPad, landscape) · Right: the Resolution page on the phone screen</sub></p>
-
-- **Preview first, then apply**: dragging the slider changes only the preview; "应用" (Apply) takes effect in about 0.5 s, the screen stays connected, no reconnection required
-- **Sharpest**: the slider marks "最清晰" (Sharpest), the step where the streamed pixels match the controlling device's screen (660 pt on an iPhone 17 Pro Max in portrait); below it the picture is slightly soft, above it only content is added
-- **Two entry points**: "分辨率 · 调整…" (Resolution · Adjust…) in a screen's details in Settings; the model page at the top right of the App Library on phone and tablet screens
-- **Saved separately**: each screen and orientation keeps its own setting; changing the model restores the default
-
-### Screen List
-
-All screens managed on the Screens page of Settings; the screen in use selected from the remote desktop app's screen list during a session.
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-screens-remote.4475b8da.png" width="43%" alt="The Screens page of Snug's settings during a session: the screen list and Set as main display"> <img src="https://dl.zephyrxiang.com/snug/media/uu-screen-list.a161e201.png" width="46%" alt="UU Remote's screen menu listing four Snug screens"><br><sub>Left: the screen list in Snug's settings · Right: the screen list in UU Remote during a session</sub></p>
-
-- **On demand**: unused screens can be switched off and are not created during sessions
-- **Set as main display** (optional, off by default): available for any Snug screen, which then stays in place and receives every connection; see [Set as Main Display](#set-as-main-display)
-- **Mac mini and Mac Studio without a display**: Snug's screen replaces the system's default screen, providing a full desktop at the controlling device's resolution
-- **Model library**: 785 phones and 46 tablets across 19 brands (every iPhone from iPhone 8 onward; mainstream Android models from Huawei, Xiaomi, OPPO, vivo, Samsung, and others; inner and outer screens of foldables listed separately), plus 13 Macs and 9 common computer resolutions
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-models.391e818d.png" width="36%" alt="Model page: the current model, a custom aspect ratio, and models by brand"><br><sub>Models: listed by brand, with custom aspect ratios</sub></p>
-
-### Set as Main Display
-
-Optional, off by default; at the bottom of the Screens page in Settings. The chosen screen stays in place as the Mac's main display, and UU Remote and AskLink land on it with every connection, along with the menu bar, the Dock, and the windows from the original main display.
-
-- **Why it stays**: UU Remote picks the main display at the moment a connection is made and does not follow later changes. Snug uses no UU Remote interface and can detect a connection only from the windows and stream logs UU Remote leaves on the Mac, by which time the picture is already streaming. The chosen screen must therefore exist and be the main display before the connection, the only approach available under these conditions
-- **Trade-offs**: the Dock, new windows, system alerts, and the lock-screen login prompt all appear on this screen, invisible at the Mac itself; when the Mac locks during a session, it can be unlocked from the controlling device. Intended for Macs without a display or used mainly remotely; confirmation required before enabling
-- **Turning it off**: set it back to "不改" (No change) in Settings; "取消设为主屏" (Cancel Main Display) in the menu bar; or "取消主屏" (Cancel Main) at the top right of the App Library on phone and tablet screens. Turn it off before working at the Mac again; if the Mac is already locked, connect remotely and turn it off on this screen
-- **When a session ends**: the screen and the windows on it stay as they are, ready for the next connection; turning the setting off or quitting Snug returns the windows and restores the main display and arrangement
-
-## 🗂 App Library
-
-The home page of phone and tablet screens (「App 资源库」), for managing the Mac's apps from a mobile device: find, open, switch, create, close, and quit, all without returning to the desk. On computer screens, opened from a slim tab on the left edge.
-
-- **Running** (「运行中」): one card per running app, with its windows listed beneath; every window included, on any display or Space, full-screen or minimized
-- **All** (「全部」): a grid of every app on the Mac, sorted by name; tapping an app that isn't running launches it
-- **Search**: app names and window titles, in Chinese, English, full pinyin, or pinyin initials; "bwl" finds Notes (「备忘录」)
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-app-library.865fc506.png" width="30%" alt="Running: the app whose window is on the phone screen listed first"> <img src="https://dl.zephyrxiang.com/snug/media/phone-all-apps.7d4ada60.png" width="30%" alt="All: a grid of every app on the Mac"> <img src="https://dl.zephyrxiang.com/snug/media/phone-search.d365e194.png" width="30%" alt="Search: bwl finds Notes"><br><sub>Running · All · Pinyin-initial search</sub></p>
-
-- **Two columns**: on landscape phones and tablets, apps on the left, the selected app's windows on the right
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.30220d6f.png" width="54%" alt="iPhone in landscape: apps on the left, the selected app's windows on the right"> <img src="https://dl.zephyrxiang.com/snug/media/ipad-landscape-library.b0f8b829.png" width="39%" alt="iPad in landscape: apps on the left, the selected app's windows on the right"><br><sub>Two columns · Landscape phone · Tablet</sub></p>
-
-- **Computer screens**: during a session, a slim tab sits on the screen's left edge; tap it to open the App Library. Windows are grouped by where they are, 「这块屏」 (This screen), 「其他位置」 (Elsewhere), and 「没有窗口」 (No windows), for one-click switching, moving to this screen, and opening; moved windows restore with one click. Essential when the remote side cannot see other screens or drag windows across
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/mac-library-panel.686cc617.png" width="38%" alt="The App Library on a computer screen: opened from the left-edge tab, windows grouped by location, one click to switch, move over, or restore"><br><sub>Computer screen: the App Library from the left-edge tab</sub></p>
-
-| Action | How |
-| :--- | :--- |
-| Open a window | Tap a window to fill the screen; tap an app to open its most recently used window |
-| New window | Tap "New Window" on the app's card; opens at the screen's width |
-| Close a window | Tap the close button next to the window, then tap again to confirm |
-| Quit an app | Tap "Quit" on the app's card, then tap again to confirm; force quit available after 10 seconds |
-| Save unsaved changes | The save prompt on closing or quitting appears on the current screen, answerable from the mobile device |
-| Exit this screen | Tap "Exit This Screen" at the top right and confirm: windows returned, screen removed for the rest of the session, restored next session (reconnecting within 15 seconds counts as the same session). During a CrossDesk session, windows are returned and the screen stays; switch displays in CrossDesk. During an AskLink session, the view freezes after exiting; switch displays in the control panel |
-| Cancel main display | On the screen set as main, tap "Cancel Main" at the top right and confirm: the main display returns to the Mac, and this screen is removed when the session ends |
-
-### Works Like an iPhone
-
-| iPhone | Snug phone and tablet screens |
-| :--- | :--- |
-| App Library | Home page: find, open, and manage the Mac's apps |
-| Home indicator | Bottom indicator bar, returning to the App Library |
-| "‹ Back" in the top-left corner | "‹ App name" in the top-left corner, returning to the current window |
-
-### Works with Any App
-
-Snug presents the Mac's own windows, so any app works, with no tie to a particular AI vendor: Claude Code in a terminal and Codex in the ChatGPT desktop app behave exactly as they do at the desk.
-
-Some apps enforce a minimum width narrower screens cannot accommodate. Snug fits the window to the screen's width first; when the app refuses to shrink further, the screen switches to a resolution just wide enough, and the window fills it again.
-
-- Every window shown in full, never cut off
-- Proportional scaling without distortion; taps land precisely
-- Slightly smaller text in such windows; pinch to zoom on the mobile device
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-chatgpt.a28ef053.png" width="36%" alt="Codex in the ChatGPT desktop app, filling the Snug phone screen"> <img src="https://dl.zephyrxiang.com/snug/media/phone-fit-settings.4e526ad6.png" width="36%" alt="System Settings, which enforces a minimum width, filling the phone screen completely"><br><sub>Left: Codex in the ChatGPT desktop app (file links redacted) · Right: System Settings, despite its minimum width, filling the screen</sub></p>
-
-## 📸 Screenshots
-
-Available on phone and tablet screens. With Screenshot (「截图」) turned on in the Touch page (「触控」) of Settings, a camera button appears to the left of the bottom indicator bar; one tap captures the full-screen window to the Mac's clipboard, ready to paste into any app. Captures use the window's native pixels, free of remote compression.
-
-- **Crop**: a thumbnail appears in the bottom-left corner after each capture; tap to crop. Full image selected by default; drag a corner or edge to narrow the selection, then tap Done (「完成」) to replace the clipboard image
-- **Permission**: requires the separate Screen & System Audio Recording permission (Screen Recording on macOS 14): click Authorize… (「授权…」) on the General page (「通用」) of Settings and reopen Snug when prompted; independent of the Accessibility permission
-- **Off by default**: no camera button and no recording permission needed while off
-
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-screenshot-thumbnail.3dfb4e94.png" width="30%" alt="A thumbnail in the bottom-left corner after a capture"> <img src="https://dl.zephyrxiang.com/snug/media/phone-screenshot-crop.0bd33902.png" width="30%" alt="Cropping: drag a corner or edge to narrow the selection"><br><sub>Left: thumbnail after a capture · Right: cropping</sub></p>
-
-## 🆚 Compared with Alternatives
-
-| Approach | Limitation | Snug |
-| :--- | :--- | :--- |
-| **Remote control in AI assistants** | Limited to the vendor's own AI sessions | Any terminal or app; see [Works with Any App](#works-with-any-app) |
-| **UU Remote's built-in terminal** | Separate from local terminals; processes persist after disconnecting | The Mac's existing terminal windows |
-| **Display emulators and virtual display tools** | One set of proportions, so black bars return with each device switch; no touch gestures or window management | A dedicated screen for every device; native gestures and the App Library on phones and tablets |
-
-- **Remote control in AI assistants**: e.g. Claude Remote Control and Codex in ChatGPT, each tied to a single product
-- **UU Remote's built-in terminal**: runs in UU Remote's own tmux, unable to resume work in progress on the Mac (such as Claude Code in a terminal)
-
-## 📦 Installation
-
-> **Requirements**: macOS 14 or later on the Mac being controlled; [UU Remote](https://uuyc.163.com/), [CrossDesk](https://github.com/kunkundi/crossdesk), or [AskLink](https://www.asklink.com) on both devices; for Sunlogin, see [Snug for Sunlogin](https://github.com/skyvense/snug-sunlogin).
-
-**Download and install (recommended)**
-
-1. Download the installer from [Download](#-download) (the China mirror is recommended in mainland China)
-2. Drag Snug into Applications and open it
-3. Grant the Accessibility permission when the welcome window prompts (renamed in macOS 27)
-
-Snug then stays in the menu bar with no further setup; reopening Snug shows Settings.
-
-**Updates**: checked at launch and installed with one click, keeping settings and permissions; manual checks and update source on the General page (「通用」) of Settings. Versions before 2.1.0 require manual replacement.
-
-<div align="center">
-<img src="https://dl.zephyrxiang.com/snug/media/welcome.d538a8c3.png" width="30%" alt="Welcome window: how it works and the Accessibility permission"> <img src="https://dl.zephyrxiang.com/snug/media/settings-screens.694e6c80.png" width="30%" alt="The Screens page of Settings: the screen list and Set as main display"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.4e8bfc2c.png" width="30%" alt="The General page of Settings: launch at login, permissions, and software update">
-<p><sub>Welcome window · Settings: Screens · Settings: General</sub></p>
-</div>
-
-**Build from source** (Xcode and Swift 6 required)
-
-```bash
-git clone https://github.com/zephyr4123/snug.git
-cd snug && ./snug dev install
-```
+Identical packages from both sources. Snug runs only on the Mac being controlled; the controlling device uses UU Remote, CrossDesk, or AskLink.
+
+- **Updates**: checked at launch and installed with one click, keeping settings and permissions; manual checks and update source on the General page (「通用」) of Settings. Versions before 2.1.0 require manual replacement
+- **Sunlogin**: see the official port [Snug for Sunlogin](https://github.com/skyvense/snug-sunlogin), available for macOS and Windows
+- **Windows hosts**: see [Community Ports](#ports)
 
 <details>
 <summary>Migrating from UU Remote Companion</summary>
@@ -299,45 +73,231 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 </details>
 
-## 🧭 Usage
+<br>
 
-1. **Add screens** (as needed): a single portrait screen, "Snug 手机屏" (Snug Phone Screen), by default; tablet, computer, or landscape phone screens added on the Screens page of Settings, each with its model
-2. **Switch screens**: once connected, choose the matching screen in the remote desktop app's screen list
-3. **Pick an app or window**: on phone and tablet screens, tap an app or window in the App Library to fill the screen; on computer screens, tap the slim tab on the left edge to open the App Library
-4. **Switch windows**: tap the bottom indicator bar to return to the App Library; choosing another window returns the previous one to its place
-5. **End the session**: windows returned, text sizes restored, Snug's screens removed, except the one set as main display, which keeps its windows, and screens kept ready in advance
+<h1 id="quick-start">🚀 Quick Start</h1>
 
-> 💡 Set UU Remote's picture quality to the highest: lower settings blur the picture, especially on tablets; if a tablet still looks soft, set the resolution to "最清晰" (Sharpest), see [Resolution](#resolution).
+Follow the column for your remote desktop app; after the first setup, connect as usual.
 
-## 🔒 Isolation and Restoration
+| Step | <img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="20" align="absmiddle" alt=""> UU Remote | <img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="20" align="absmiddle" alt=""> CrossDesk | <img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="20" align="absmiddle" alt=""> AskLink |
+| :--- | :--- | :--- | :--- |
+| 1. Remote app | Install [UU Remote](https://uuyc.163.com/) on the Mac and the phone | Install [CrossDesk](https://github.com/kunkundi/crossdesk) on the Mac and the phone | Install [AskLink](https://www.asklink.com) on the Mac and the phone |
+| 2. Snug | Install and open Snug on the Mac; grant the Accessibility permission as the welcome window guides (renamed in macOS 27) | Same | Same |
+| 3. Screens | Nothing to do; created on connection | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online; then quit and reopen CrossDesk on the Mac | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online |
+| 4. Phone | Nothing to do | Set the mouse mode to absolute (relative by default) | After each connection, set the input mode to touch (cursor by default) |
+| 5. Connect | Connect to the Mac and choose "Snug 手机屏" in the screen list | Connect to the Mac and choose "Snug 手机屏" from the displays in the floating menu | Connect to the Mac, switch displays in the control panel, and choose the last one (the list shows no screen names) |
+| 6. Use | The phone screen shows the App Library; tap an app or window to fill the screen | Same | Same; scroll by holding for about half a second, then dragging; see [Native Gestures](#native-gestures) |
 
-- **Only Snug's screens affected**: no display turned off, no other window touched; outside Snug's screens, the remote desktop app behaves exactly as before. The main display changes only with "Set as main display" on, which keeps the chosen screen as main until the setting is turned off or Snug quits
-- **Cleared before removal**: windows opened directly on a Snug screen moved to the main display before the screen is removed, never pushed into a corner
-- **Record first, then change**: original window positions and text sizes recorded in advance, restorable even if Snug quits unexpectedly
-- **Restored even after a direct close**: a window closed directly on the mobile device returns to its place, with its text size restored, the next time the app opens it at the Snug screen's size
-- **Unresponsive apps left as they are**: no forced window moves while an app is unresponsive, with the reason shown on screen
-- **No data collection**: no server connections beyond update checks, no data collected; screenshots go only to the Mac's clipboard and are not kept
+- **Tablet, computer, or landscape phone**: add the screen on the Screens page of Settings first, then choose it after connecting
+- **Keyboard and mouse**: switch the screen to desktop mode; see [Two Modes](#modes)
+- **Picture quality**: set the remote app's picture quality to the highest; if a tablet still looks soft, set the resolution to 「最清晰」 (Sharpest); see [Resolution](#resolution)
+- **CrossDesk and AskLink**: when to restart or reconnect, see [Known Limitations](docs/limitations.en.md)
 
-## 🚧 Known Limitations
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="Welcome window: how it works and the Accessibility permission"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="The General page of Settings: launch at login, permissions, and software update"><br><sub>Welcome window · Settings: General</sub></p>
 
-| Limitation | Details |
+<br>
+
+<h1 id="screens">📐 A Dedicated Screen for Every Device</h1>
+
+Remote desktop apps scale the entire desktop to fit the controlling device: mismatched proportions leave black bars and shrink text and controls. Snug adds a screen with matching proportions for each controlling device, sized per model; how the screen is operated depends on its [mode](#modes), independent of the device.
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/compare-uu-original.cf4158d1.png" width="36%" alt="UU Remote alone: the whole desktop shrunk onto the phone"> <img src="https://dl.zephyrxiang.com/snug/media/phone-claude-code.93e21d9d.png" width="36%" alt="Snug: the window fills the screen with larger text"><br><sub>Same content · Left: UU Remote alone · Right: Snug</sub></p>
+
+| Screen | Proportions and size | Default mode |
+| :--- | :--- | :--- |
+| Phone · portrait / landscape | Calculated per model, clear of the remote app's toolbar, 2x HiDPI | Touch |
+| Tablet · landscape / portrait | Calculated per model, text slightly larger than native | Touch |
+| Computer · landscape | The controlling computer's resolution; notch area on MacBooks left clear, pixel for pixel | Desktop |
+
+### Adding Screens
+
+Up to 4 screens, each switched on or off independently; screens switched off are not created during sessions. Once connected, choose the screen in the remote app's screen list.
+
+| Setting | Details |
 | :--- | :--- |
-| Relies on undocumented macOS APIs | May break after a major macOS update |
-| UU Remote allows only one controlling device at a time | Screens used in turn; simultaneous sessions from several devices not supported |
-| UU Remote and AskLink start every connection on the main display | One manual selection in the screen list; with "Set as main display", every connection lands on that screen; see [Set as Main Display](#set-as-main-display) |
-| UU Remote on a Mac lists at most 5 screens | The Mac's own displays included; when controlling from a Mac, switch off unused Snug screens first |
-| CrossDesk detects displays only at launch | 「提前准备虚拟屏」 (Prepare virtual screens in advance) required, keeping screens in place; restart CrossDesk after adding a screen. Exiting a screen during a session returns its windows and keeps the screen |
-| AskLink detects displays only when connecting | A screen created after connecting can be chosen only after reconnecting (within 15 seconds of disconnecting); with 「提前准备虚拟屏」, it can be chosen right on connection |
-| AskLink sends no one-finger drag to the Mac | The phone app handles a one-finger drag locally (panning the view), so the Mac receives no events and Snug cannot convert it; scroll by holding, then dragging; drag-selecting text is unavailable |
-| No automatic portrait–landscape rotation | One screen per orientation, switched in the remote desktop app when rotating |
-| Not an official product | Unaffiliated with UU Remote, CrossDesk, AskLink, or their developers; their updates may affect some features |
-| A Snug screen may occasionally remain after a session | Occurs when the system log misses the end of the stream, with the menu bar still showing the session as active (「远程中」); switch off the active screens in Settings to restore |
-| VS Code and Cursor may keep the enlarged text size after a window is closed on the mobile device with a shortcut or menu | If the text appears too large after the session, press ⌘- to restore it (the number of steps is shown on screen at closing); unaffected when closing via the window's own close button with gestures on, or from the App Library |
-| No return to the original screen on a Mac without a display | macOS provides a default screen only when no display is connected, and removes it once a Snug screen appears; exit the screen from the top right of the App Library, or switch it off in Settings, to restore the original screen; during a CrossDesk session, exiting returns windows and keeps the screen |
+| Device | Phone, tablet, or computer; determines proportions and the default mode |
+| Model | 785 phones and 46 tablets across 19 brands built in, plus 13 Macs and 9 common computer resolutions; custom aspect ratios (e.g. 9×20) or resolutions (e.g. 1920×1080) also supported. Changes take effect immediately, no reconnection required |
+| Orientation | Portrait or landscape, chosen when the screen is added; for both orientations, one screen each, with the other orientation added in one click from the screen's details |
+| Name | Shown in the remote app's screen list for easy identification |
+| Mode | Touch or desktop, switchable at any time; see [Two Modes](#modes) |
 
-Technical background for each limitation: [How It Works](docs/how-it-works.md#已知限制的技术原因) (in Chinese).
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-add-screen.f8d1c63d.png" width="46%" alt="Add Screen: device, orientation, model, and name"> <img src="https://dl.zephyrxiang.com/snug/media/phone-models.5507b361.png" width="30%" alt="Model page: the current model, a custom aspect ratio, and models by brand"><br><sub>Left: Add Screen · Right: models listed by brand, with custom aspect ratios</sub></p>
 
-## 🔧 Development
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-screens-remote.2478d370.png" width="43%" alt="The Screens page of Snug's settings during a session: the screen list and Set as main display"> <img src="https://dl.zephyrxiang.com/snug/media/uu-screen-list.a161e201.png" width="46%" alt="UU Remote's screen menu listing four Snug screens"><br><sub>Left: the screen list in Snug's settings · Right: the screen list in UU Remote during a session</sub></p>
+
+> Mac mini and Mac Studio without a display: Snug's screen replaces the system's default screen, providing a full desktop at the controlling device's resolution.
+
+### Resolution
+
+Phone and tablet screens default to a width sized for mobile text; to fit more on one screen, raise the resolution while keeping the aspect ratio.
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-resolution.7d1a561b.png" width="56%" alt="Adjust Resolution window: full-screen preview, size and clarity, slider"> <img src="https://dl.zephyrxiang.com/snug/media/phone-resolution.f16f53e9.png" width="25%" alt="Resolution page on the phone screen: preview, size and clarity, slider"><br><sub>Left: the adjustment window in Settings (iPad, landscape) · Right: the Resolution page on the phone screen</sub></p>
+
+- **Preview first, then apply**: dragging the slider changes only the preview; 「应用」 (Apply) takes effect in about 0.5 s, the screen stays connected
+- **Sharpest**: the slider marks the step where the streamed pixels match the controlling device's screen; below it the picture is slightly soft, above it only content is added
+- **Entry points**: 「分辨率 · 调整…」 (Resolution · Adjust…) in a screen's details in Settings, or 「屏幕设置」 (Screen Settings) on a touch-mode screen; saved separately per screen and orientation, restored to the default when the model changes
+
+### Set as Main Display
+
+Optional, off by default; at the bottom of the Screens page in Settings. The chosen screen stays in place as the Mac's main display, and UU Remote and AskLink land on it with every connection, along with the menu bar, the Dock, and the windows from the original main display.
+
+- **Trade-offs**: the Dock, new windows, system alerts, and the lock-screen login prompt all appear on this screen, invisible at the Mac itself; when the Mac locks during a session, it can be unlocked from the controlling device. Intended for Macs without a display or used mainly remotely
+- **Turning it off**: 「不改」 (No change) in Settings, 「取消设为主屏」 (Cancel Main Display) in the menu bar, or 「取消主屏」 (Cancel Main) in this screen's Screen Settings; turn it off before working at the Mac again
+- **When a session ends**: the screen and the windows on it stay as they are, ready for the next connection; turning the setting off or quitting Snug returns the windows and restores the main display and arrangement
+
+Why the screen stays in place: [How It Works](docs/how-it-works.md#设为主屏) (in Chinese).
+
+<br>
+
+<h1 id="modes">🔀 Two Modes</h1>
+
+Each screen can use 「触摸」 (Touch) or 「桌面」 (Desktop) mode, independent of the device: touch mode is built for fingers, desktop mode for a keyboard, mouse, and trackpad.
+
+| | ✋ Touch | 🖥 Desktop |
+| :--- | :--- | :--- |
+| Use cases | Phones held in portrait or landscape; tablets operated by finger or stylus | Remote control from a computer; an iPad with a Magic Keyboard; phones and tablets with a keyboard and mouse |
+| Windows | One window fills the entire screen | Fills the screen with no black bars; multiple windows arranged freely at their original size |
+| Input | One-finger swipe to scroll · long-press to select · long-press and release to right-click | Taps and drags handled as mouse input, no gesture translation |
+| Text size | Adjustable for terminals and code editors; enlarged by default on phones | Unchanged; zoom within the app with ⌘+ / ⌘− |
+| App Library | The screen's home page | Opened from a slim tab on the left edge |
+| Screenshots | Supported | Not supported |
+| Default for | Phones, tablets | Computers |
+
+- **Switched by use**: without a choice, the mode follows the device type; the same iPad uses touch mode by finger and desktop mode once a Magic Keyboard is attached
+- **Three places, immediate effect**: a screen's details in Settings, Screen Settings on a touch-mode screen, and the top of the App Library on a desktop-mode screen; no reconnection required, and windows on the screen are restored before switching
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-screen-settings.9617ffca.png" width="30%" alt="Screen Settings: mode, model, resolution, and Exit This Screen"> <img src="https://dl.zephyrxiang.com/snug/media/settings-screen-detail.00631a7c.png" width="46%" alt="A screen's details in Settings: model, orientation, resolution, and mode"><br><sub>Left: Screen Settings on a touch-mode screen · Right: a screen's details in Settings</sub></p>
+
+<br>
+
+<h1 id="touch">✋ Touch Mode</h1>
+
+One window fills the screen, with touch input translated into iPhone gestures; the App Library is the screen's home page.
+
+**Use cases**: phones held in portrait or landscape; tablets operated by finger or stylus; away from the desk without a keyboard and mouse.
+
+### App Library
+
+The Mac's apps managed from a mobile device: find, open, switch, create, close, and quit, without returning to the desk.
+
+- **Running** (「运行中」): one card per running app, with its windows listed beneath; every window found here, on any display or Space, full-screen or minimized
+- **All** (「全部」): a grid of every app on the Mac; tapping an app that isn't running launches it
+- **Search**: app names and window titles, in Chinese, English, full pinyin, or pinyin initials; "bwl" finds Notes (「备忘录」)
+- **Two columns**: on landscape phones and tablets, apps on the left, the selected app's windows on the right
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.222fe1ef.png" width="30%" alt="Running: one card per app, with its windows beneath"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="All: a grid of every app on the Mac"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="Search: bwl finds Notes"><br><sub>Running · All · Pinyin-initial search</sub></p>
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.6c891790.png" width="52%" alt="Landscape phone: apps on the left, the selected app's windows on the right"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dabd1b2a.png" width="41%" alt="Tablet in landscape: apps on the left, the selected app's windows on the right"><br><sub>Two columns · Landscape phone · Tablet</sub></p>
+
+| Action | How |
+| :--- | :--- |
+| Open | Tap a window to fill the screen; tap an app to open its most recently used window |
+| New | Tap 「新窗口」 (New Window) on the app's card; opens at the screen's width |
+| Close, quit | The close button next to a window, or 「退出」 (Quit) on the app's card, then tap again to confirm; force quit available after 10 seconds; the save prompt appears on the current screen |
+| Back | The bottom indicator bar returns to the App Library; "‹ App name" in the top-left corner returns to the current window |
+| Screen Settings | Screen Settings at the top right: mode, model, resolution; 「退出此屏幕」 (Exit This Screen) at the bottom returns the windows and removes the screen, restored next session |
+
+### Full-Screen Windows
+
+The selected window fills the entire screen; choosing another returns the previous window to its place. Works with any app, with no tie to a particular AI: Claude Code in a terminal and Codex in the ChatGPT desktop app behave exactly as they do at the desk.
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/ipad-landscape-vscode.7524622f.png" width="56%" alt="iPad in landscape: VS Code fills the screen with larger text"> <img src="https://dl.zephyrxiang.com/snug/media/ipad-portrait-safari.22fa3ccc.png" width="27%" alt="iPad in portrait: Safari fills the screen"><br><sub>iPad · Landscape · Portrait</sub></p>
+
+**Apps with a minimum width**: fitted to the screen's width first; when the app refuses to shrink further, the screen switches to a resolution just wide enough, scaled proportionally and shown in full, with taps landing precisely. Text in such windows is slightly smaller; pinch to zoom.
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-chatgpt.a28ef053.png" width="36%" alt="Codex in the ChatGPT desktop app, filling the Snug phone screen"> <img src="https://dl.zephyrxiang.com/snug/media/phone-fit-settings.4e526ad6.png" width="36%" alt="System Settings, which enforces a minimum width, filling the phone screen completely"><br><sub>Left: Codex in the ChatGPT desktop app (file links redacted) · Right: System Settings, despite its minimum width, filling the screen</sub></p>
+
+### Native Gestures
+
+Remote desktop mobile clients mostly follow trackpad gesture conventions; on touch-mode screens, Snug remaps them to touchscreen conventions, leaving the Mac's own trackpad and mouse unaffected.
+
+| Touch | UU Remote alone | Snug · UU Remote, CrossDesk | Snug · AskLink |
+| :--- | :--- | :--- | :--- |
+| One-finger swipe | Mouse drag, prone to accidental text selection | Scrolling, with momentum | Unavailable: AskLink uses it to pan its view |
+| Long-press, then drag | Mouse drag | Text selection | Scrolling, with momentum |
+| Long-press, then release | Regular click | Context menu | Context menu (hold for about 1 second) |
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-demo.2cee4e81.webp" width="30%" alt="Live demo: opening a window, typing commands on the pop-up keyboard, resuming a session, one-finger scrolling, returning to the list"> <img src="https://dl.zephyrxiang.com/snug/media/phone-context-menu.997dd70f.png" width="30%" alt="Long-press context menu"><br><sub>One-finger scrolling · Long-press context menu</sub></p>
+
+Required phone settings: absolute mouse mode in CrossDesk, touch input mode in AskLink; see [Quick Start](#quick-start).
+
+### Text Enlargement
+
+- **Automatic**: Ghostty, Terminal, iTerm2, VS Code, Cursor, and Zed enlarged when filling the screen, remembered per app; A− / A+ on the window card for adjustment at any time
+- **Phone and tablet tiers**: enlarged 2 steps by default on phones, not enlarged on tablets; computer screens in touch mode count as tablets. Default steps set on the Touch page (「触控」) of Settings
+- **Other apps**: not adjusted by Snug; the reason and how to zoom manually shown in place
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8949968f.png" width="30%" alt="An app whose text size cannot be adjusted: the reason and how to zoom manually, shown in place"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="Text size: why each kind of app is or is not adjusted"><br><sub>Left: the reason and method shown when text cannot be adjusted · Right: 「为什么？」 (Why?) explained by app type</sub></p>
+
+### Screenshots
+
+Once turned on in the Touch page of Settings, a camera button appears to the left of the bottom indicator bar: one tap captures the full-screen window at native pixels to the Mac's clipboard, free of remote compression; tap the thumbnail in the bottom-left corner to crop. Off by default; requires the separate Screen & System Audio Recording permission (Screen Recording on macOS 14).
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-screenshot-thumbnail.3dfb4e94.png" width="30%" alt="A thumbnail in the bottom-left corner after a capture"> <img src="https://dl.zephyrxiang.com/snug/media/phone-screenshot-crop.0bd33902.png" width="30%" alt="Cropping: drag a corner or edge to narrow the selection"><br><sub>Left: thumbnail after a capture · Right: tap to crop</sub></p>
+
+<br>
+
+<h1 id="desktop">🖥 Desktop Mode</h1>
+
+Fills the controlling device's screen, removing the black bars above, below, or beside the remote picture; multiple windows arranged freely, with keyboard, mouse, and trackpad working as usual.
+
+**Use cases**: remote control from a computer; an iPad with a Magic Keyboard; phones and tablets with a Bluetooth keyboard and mouse.
+
+### No Black Bars
+
+The screen is created at the controlling device's resolution and filled edge to edge, with no black bars; the notch area on MacBooks is left clear, pixel for pixel, with text at native size.
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/macbook-uu-original.4c593493.png" width="46%" alt="UU Remote alone on a MacBook Air: the 4K display with black bars above and below, and smaller text"> <img src="https://dl.zephyrxiang.com/snug/media/macbook-snug.32bf15ab.png" width="46%" alt="Snug in desktop mode on a MacBook Air: the same window fills the screen, with text at native size"><br><sub>Same window · Left: UU Remote alone · Right: Snug in desktop mode</sub></p>
+
+> Black-bar removal for computers originates from Snug's predecessor, [UUyc-companion](https://github.com/aoyamashou/UUyc-companion) (UU Remote Companion by AoyamaShou). Snug carries it forward as an added screen: existing displays remain as they are, and the main display is unchanged by default.
+
+### App Library
+
+A slim tab on the screen's left edge, opened with a tap; for switching and moving windows in when the remote side cannot see other screens or drag windows across.
+
+- **Grouped by location**: running windows in three groups, 「此屏幕」 (This Screen), 「其他位置」 (Elsewhere), and 「无窗口」 (No Windows), each named for its action: switch, move to this screen, open; windows elsewhere labeled with their screen
+- **One-click restore**: windows moved in restored to their original place from the This Screen group
+- **Top**: the screen's name and mode, with one-click switching to touch mode; All and Search as in touch mode
+
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.e3156ec6.png" width="38%" alt="The App Library in desktop mode: opened from the left-edge tab, windows grouped by location, one click to switch, move over, or restore"><br><sub>Desktop mode: the App Library from the left-edge tab</sub></p>
+
+<br>
+
+<h1 id="compare">🆚 Compared with Alternatives</h1>
+
+| Approach | Limitation | Snug |
+| :--- | :--- | :--- |
+| **Remote control in AI assistants** | E.g. Claude Remote Control and Codex in ChatGPT; limited to the vendor's own AI sessions | Any terminal or app; see [Full-Screen Windows](#full-screen-windows) |
+| **UU Remote's built-in terminal** | Runs in UU Remote's own tmux, separate from local terminals, unable to resume work in progress on the Mac | The Mac's existing terminal windows |
+| **Display emulators and virtual display tools** | One set of proportions, so black bars return with each device switch; no touch gestures or window management | A dedicated screen for every device; native gestures in touch mode, the App Library in both modes |
+
+<br>
+
+<h1 id="isolation">🔒 Isolation and Restoration</h1>
+
+- **Restored when a session ends**: windows returned, text sizes restored, Snug's screens removed; the screen set as main display and screens kept ready in advance remain
+- **Only Snug's screens affected**: no display turned off, no other window touched; outside Snug's screens, the remote desktop app behaves exactly as before; the main display unchanged by default
+- **Record first, then change**: original window positions and text sizes recorded in advance, restorable even if Snug quits unexpectedly; a window closed directly on the mobile device returns to its place, with its text size restored, the next time the app opens it at the Snug screen's size
+- **Cleared before removal**: windows opened directly on a Snug screen moved to the main display before the screen is removed
+- **Unresponsive apps left as they are**: no forced window moves while an app is unresponsive, with the reason shown on screen
+- **No data collection**: no server connections beyond update checks; screenshots go only to the Mac's clipboard and are not kept
+
+<br>
+
+<h1 id="limits">🚧 Known Limitations</h1>
+
+Relies on undocumented macOS APIs and may break after a major macOS update. Snug is not an official product and is unaffiliated with UU Remote, CrossDesk, AskLink, or their developers; their updates may affect some features. Other limitations, such as how each remote app detects screens and differences in gestures, along with workarounds: [Known Limitations](docs/limitations.en.md).
+
+<br>
+
+<h1 id="development">🔧 Development</h1>
+
+**Build from source** (Xcode and Swift 6 required)
+
+```bash
+git clone https://github.com/zephyr4123/snug.git
+cd snug && ./snug dev install
+```
 
 One command-line tool, `snug`, handles development, releases, and operations. Commands are organized into groups, each with its own help, and everything it generates is kept in `.snug/`, outside version control.
 
@@ -363,14 +323,18 @@ snug release ship          # release: gate → notarize → GitHub Release and C
 
 **Supporting other remote-control apps**: the architecture is ready. The core depends on no particular remote app; adding one means adding only its own adapter. Pull requests that add another remote app are welcome, or fork and add your own: [Adding a remote app](docs/remotes/README.md)
 
-## 🧹 Uninstall
+<br>
+
+<h1 id="uninstall">🧹 Uninstall</h1>
 
 1. Quit Snug from the menu bar (windows are restored first)
 2. Move Snug from Applications to the Trash
 3. Optional: remove settings and logs with `rm -rf ~/Library/Application\ Support/Snug ~/Library/Logs/Snug.log*`
 4. Optional: remove Snug from Accessibility in System Settings, and from Screen & System Audio Recording if Screenshot was used
 
-## 🌐 Community Ports
+<br>
+
+<h1 id="ports">🌐 Community Ports</h1>
 
 Ports come from two kinds of developers:
 
@@ -393,13 +357,17 @@ Ports come from two kinds of developers:
 
 All ports are developed, released, and maintained independently by their developers. This repository develops and tests only the macOS version and has not tested these ports; please report issues to the respective repositories.
 
-## ☕ Sponsor
+<br>
+
+<h1 id="sponsor">☕ Sponsor</h1>
 
 Snug is free and open source. If it helps you, you're welcome to buy me a coffee to support ongoing development and maintenance.
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/sponsor-wechat.e4a93cbc.jpg" width="30%" alt="WeChat Pay QR code"> <img src="https://dl.zephyrxiang.com/snug/media/sponsor-alipay.bd597066.jpg" width="27%" alt="Alipay QR code"><br><sub>WeChat Pay · Alipay</sub></p>
 
-## 🙏 Acknowledgments
+<br>
+
+<h1 id="thanks">🙏 Acknowledgments</h1>
 
 First and foremost, we extend our sincere respect to **[UU Remote](https://uuyc.163.com/)**.
 
@@ -420,10 +388,14 @@ We are equally grateful to the following projects and contributors:
 - Community PR authors: bubble, gencheng liu, and Rongzheng Liu (#10, reading UU Remote windows in full-screen Spaces); yupeng (#26, routing cross-display windows through the main display); 李小双 (#30, #36, ending a session immediately after disconnecting and moving the pointer off a screen before removal and while waiting to reconnect); LI Long (#31, investigating multi-display window restoration and menu bar placement); 11ze (#39, reducing background scanning and Accessibility read overhead); eltociear (#40, Japanese README); Nexmoe (#58, initial CrossDesk adapter); rangerTao (#57, pinpointing false disconnects when switching screens in UU Remote, and the fix approach; #61, the idea and first version of the side switcher on computer screens)
 - The virtual display implementation draws on [DeskPad](https://github.com/Stengo/DeskPad), [Side Screen](https://github.com/tranvuongquocdat/SideScreen), and Chromium
 
-## ⭐ Star History
+<br>
+
+<h1 id="stars">⭐ Star History</h1>
 
 <p align="center"><a href="https://www.star-history.com/#zephyr4123/snug&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=zephyr4123/snug&type=Date&theme=dark"><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=zephyr4123/snug&type=Date"><img src="https://api.star-history.com/svg?repos=zephyr4123/snug&type=Date" width="80%" alt="Snug's GitHub stars over time"></picture></a></p>
 
-## 📄 License
+<br>
+
+<h1 id="license">📄 License</h1>
 
 [MIT](LICENSE) © 2026 AoyamaShou, © 2026 zephyr4123
