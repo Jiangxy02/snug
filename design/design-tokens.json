@@ -162,6 +162,8 @@
       "listIcon": 48,
       "gridIcon": 58,
       "circleButton": 56,
+      "capsule": 44,
+      "readableWidth": 600,
       "homeIndicator": { "width": 160, "height": 6, "hitHeight": 34 },
       "slider": { "track": 6, "thumb": 28, "note": "屏上的滑块（分辨率）：手指够得着的粗细" }
     },
