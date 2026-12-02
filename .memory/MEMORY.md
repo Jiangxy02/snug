@@ -4,8 +4,8 @@
 - [通用 skill 路由](skill-routing-general.md) — 密钥、多仓、云运维、Multica、编排、长任务、去 AI 腔用哪个 skill
 - [iOS skill 路由](skill-routing-ios.md) — SwiftUI 视图、iOS 验证闭环用哪个 skill
 - [项目定位](project-positioning.md) — 承接的自有项目，保留原作者版权与致谢；2.0.0 已发布，本地数据格式变更要带迁移
-- [产品](project-product.md) — 目标与已拍板的取舍：设主屏可选且常驻、一块屏不换方向、资源库、截图、按机型定比例、边界扩到电脑；移植和 macOS 13 不合进来
-- [实测坑](project-phone-screen.md) — 远控更新先跑 remote-check <家>（UU 4.49.1 已出、本机没核对）；UU 推流规律、系统按组记模式、真机自测只从访达重开正式版、ColorSync、App 实测；窗口在不在只能按编号查（#63）、收起来的窗口辅助功能够不着；辅助功能要关沙箱、合成事件进不了面板
+- [产品](project-product.md) — 目标与已拍板的取舍：设主屏可选且常驻、屏幕模式与设备解耦（每块屏一个开关，没做）、一块屏不换方向、资源库、截图、按机型定比例、边界扩到电脑；移植和 macOS 13 不合进来
+- [实测坑](project-phone-screen.md) — 远控更新先跑 remote-check <家>（UU 4.49.1 已出、本机没核对）；UU 推流规律、系统按组记模式、真机自测只从访达重开正式版、ColorSync、App 实测；窗口在不在只能按编号查（#63）、收起来的窗口辅助功能够不着；辅助功能要关沙箱、合成事件进不了面板；UU 断开会自动锁屏，抢焦点的实测要主人在场
 - [命令行](project-cli.md) — snug <分组> <命令>（dev、release、ops、self）；新步骤加成分组命令、不另起脚本；生成的都在 .snug/；self link 只放软链
 - [发版](project-release.md) — 只走 snug release；个人 Developer ID（29898YBGWD）公证；gh 绑定 zephyr4123 并写明 -R；版本号与更新日志口径；发版后不替主人装；比较日期别用 <=、>=（27.2 测试版会崩）
 - [国内源与 README](project-domestic-mirror.md) — dl.zephyrxiang.com/snug/；看下载量（snug ops stats 自己同步日志）；证书 2027-01-12 到期；README 结构、截图规格、camo 的坑；GitHub 简介随 README 同步改
@@ -20,7 +20,7 @@
 - [连连控（AskLink）](project-asklink.md) — 随 2.11.0 发布；按住再拖成滚动、每次连接时认屏（15 秒内重连）；「提前准备」不替人打开、靠开关说明讲清；手机弹粘贴提示是连连控读剪贴板
 - [向日葵官方适配](project-sunlogin-port.md) — skyvense/snug-sunlogin，主人定称「向日葵官方适配」、答应放醒目位置；与个人社区移植分开写
 - [界面原型与令牌](project-ui-redesign.md) — 界面以 design/prototype 为准、令牌在 design/design-tokens.json；先改原型再改代码
-- [产品思维](feedback-product-thinking.md) — 用户无感、可选不强制、隔离干净；不为了做而做；能根治不打补丁、能通用不为单个 App 适配
+- [产品思维](feedback-product-thinking.md) — 用户无感、可选不强制、隔离干净；不为了做而做；能根治不打补丁、能通用不为单个 App 适配；先锚定要解决的问题、守住 scope
 - [模拟器闭环](feedback-emulator-loop.md) — 调试远控默认用安卓模拟器当控制端自己闭环（docs/end-to-end.md），主人只做登录、授权、真手机复核
 - [手势是核心](feedback-gestures-core.md) — 接任何远控都必须做原生手势翻译，不能以「远控自己处理」为由放弃
 - [界面规范](feedback-ui-style.md) — 图标只用 SF Symbols；文字短词、书面、克制；每个状态讲清楚
