@@ -187,7 +187,7 @@ struct ScreenDetailSheet: View {
                         } else if other == .limitReached {
                             Text("已达到 \(ScreenConfig.limit) 块屏幕上限，腾出位置后可添加另一方向。")
                         }
-                        Text("\(screen.resolution == nil ? "型号与模式" : "型号、分辨率与模式")即时生效，无需重新连接；名称下次远程连接时生效，方向添加后不可更改。")
+                        Text("\(screen.resolution == nil ? "型号与模式" : "型号、分辨率与模式")即时生效，无需重新连接；名字下次远程连接时生效，方向添加后不可更改。")
                     }
                     .font(.callout).foregroundStyle(.secondary)
                     // 折成两行时表单的脚注默认居中，这里和上面的行左对齐
