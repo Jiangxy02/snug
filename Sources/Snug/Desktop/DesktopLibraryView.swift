@@ -1,8 +1,8 @@
-// 桌面模式资源库浮层里的内容：搜索框、「运行中 | 全部」、有事才出现的提示条、列表。
-// 运行中按窗口在哪分三组，组名就是点下去会做的事（分组见 DesktopList）：「这块屏」切换（挪过来的另有「还原」），
-// 「其他位置」放到这块屏（每行写明在哪），「没有窗口」打开；空的组连组名一起不显示。全部是本机 App 的图标网格。
+// 桌面模式资源库浮层里的内容：最上面一行写明是哪块屏、什么模式，右边「切换到触摸模式」（和设置里这块屏的「模式」是同一个开关）；
+// 下面搜索框、「运行中 | 全部」、有事才出现的提示条、列表。
+// 运行中按窗口在哪分三组，组名就是点下去会做的事（分组见 DesktopList）：「此屏幕」切换（移过来的另有「还原」），
+// 「其他位置」移到此屏幕（每行写明位于哪里），「无窗口」打开；空的组连组名一起不显示。全部是本机 App 的图标网格。
 // 搜索时结果不分页，多一组「未打开」，第一条高亮、回车执行。整行可点，动作字一直显示，不靠悬停提示。
-// 底部「换成触摸模式」和设置里这块屏的「模式」是同一个开关。
 // 这块屏做事时列表变淡、点不了，免得连着点出两件事。用 Mac 的字号和控件；说法和手机屏上的资源库一致
 import SnugCore
 import SnugSystem
@@ -52,6 +52,7 @@ struct DesktopLibraryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MacTokens.Space.s) {
+            header
             searchField
             Picker("", selection: $model.page) {
                 Text("运行中").tag(DesktopLibraryModel.Page.running)
@@ -73,14 +74,6 @@ struct DesktopLibraryView: View {
             .opacity(busy ? MotionTokens.disabledOpacity : 1)
             .disabled(busy)
             .id(model.session)
-            Divider()
-            Button(action: actions.switchToTouch) {
-                Label("换成\(ScreenBehavior.touch.title)模式", systemImage: ScreenBehavior.touch.symbol)
-            }
-            .buttonStyle(.borderless)
-            .font(.callout)
-            .foregroundStyle(.secondary)
-            .disabled(busy)
         }
         .padding(MacTokens.Space.m)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -93,6 +86,24 @@ struct DesktopLibraryView: View {
     }
 
     // MARK: 顶部
+
+    /// 哪块屏、什么模式，右边换成触摸模式。点了浮层不收，提示条写明正在切换
+    private var header: some View {
+        HStack(spacing: MacTokens.Space.s) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(state.screen(id)?.name ?? "").font(.headline).lineLimit(1)
+                Text("\(ScreenBehavior.desktop.title)模式").font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: MacTokens.Space.s)
+            Button(action: actions.switchToTouch) {
+                Label("切换到\(ScreenBehavior.touch.title)模式", systemImage: ScreenBehavior.touch.symbol)
+            }
+            .font(.callout)
+            .disabled(busy)
+        }
+        .padding(.horizontal, MacTokens.Space.xxs)
+        .padding(.bottom, MacTokens.Space.xxs)
+    }
 
     private var searchField: some View {
         HStack(spacing: MacTokens.Space.xs) {
@@ -199,9 +210,9 @@ struct DesktopLibraryView: View {
         let first = highlightFirst ? firstUsable(in: g) : nil
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: MacTokens.Space.m) {
-                section("这块屏", g.here) { window in hereRow(window, highlighted: first == .here(window)) }
+                section("此屏幕", g.here) { window in hereRow(window, highlighted: first == .here(window)) }
                 section("其他位置", g.elsewhere) { window in elsewhereRow(window, highlighted: first == .elsewhere(window)) }
-                section("没有窗口", g.windowless) { app in appRow(app, highlighted: first == .app(app)) }
+                section("无窗口", g.windowless) { app in appRow(app, highlighted: first == .app(app)) }
                 section("未打开", g.unopened) { app in appRow(app, highlighted: first == .app(app)) }
                 if reading {
                     HStack(spacing: MacTokens.Space.s) {
@@ -252,7 +263,7 @@ struct DesktopLibraryView: View {
     private func elsewhereRow(_ window: WindowInfo, highlighted: Bool) -> some View {
         DesktopRow(icon: catalog.icon(for: window), title: window.displayTitle,
                     subtitle: status(of: window) ?? "\(window.app) · \(whereText(window))",
-                    action: "放到这块屏", highlighted: highlighted, disabled: status(of: window) != nil,
+                    action: "移到此屏幕", highlighted: highlighted, disabled: status(of: window) != nil,
                     run: { actions.pull(window) }) { EmptyView() }
     }
 
@@ -274,14 +285,14 @@ struct DesktopLibraryView: View {
         catalog.running(app).map { state.desks.quitting.contains($0.pid) } == true
     }
 
-    /// 别处的窗口在哪：最小化、别的 Snug 屏（写名字）、内建屏、外接屏（写屏名），别的桌面和全屏空间远端看不见，写「不在当前桌面」
+    /// 别处的窗口位于哪里：最小化、别的 Snug 屏（写名字）、内建屏幕、外接屏（写屏名），别的桌面和全屏空间远端看不见，写「不在当前桌面」
     private func whereText(_ window: WindowInfo) -> String {
         guard let display else { return "不在当前桌面" }
         switch DesktopList.location(of: window, spot: catalog.spots[window.key], on: display) {
         case .minimized: return "已最小化"
         case .shown(let other):
-            if let name = state.screenID(on: other).flatMap({ state.screen($0)?.name }) { return "在「\(name)」" }
-            return CGDisplayIsBuiltin(other) != 0 ? "在内建屏" : "在「\(Screens.name(of: other))」"
+            if let name = state.screenID(on: other).flatMap({ state.screen($0)?.name }) { return "位于「\(name)」" }
+            return CGDisplayIsBuiltin(other) != 0 ? "位于内建屏幕" : "位于「\(Screens.name(of: other))」"
         case .hidden, .here: return "不在当前桌面"
         }
     }
@@ -392,14 +403,14 @@ private extension View {
 }
 
 extension DeskWork {
-    /// 桌面模式资源库的进度：只有打开 App、挪过来、还原、换比例、换模式几件事
+    /// 桌面模式资源库的进度：只有打开 App、移过来、还原、换比例、换模式几件事
     var desktopText: String {
         switch self {
         case .opening(let app): "正在打开 \(app.name)…"
-        case .placing(let window): "正在把 \(window.app) 挪过来…"
+        case .placing(let window): "正在移动 \(window.app) 的窗口…"
         case .puttingBack: "正在还原…"
         case .reshaping: "正在调整屏幕比例…"
-        case .switching(let behavior): "正在换成\(behavior.title)模式…"
+        case .switching(let behavior): "正在切换到\(behavior.title)模式…"
         case .zooming, .dismissing: "请稍候…"
         }
     }
