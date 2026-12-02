@@ -4,14 +4,15 @@ import Testing
 
 @Suite("配置 AppConfig")
 struct ConfigModelTests {
-    @Test("默认值：只有一块开着的竖屏手机屏（17 Pro Max），不改主屏；手势开着，截图键关着，字号默认放大 2 级，还没看过欢迎页，从腾讯云更新")
+    @Test("默认值：只有一块开着的竖屏手机屏（17 Pro Max），不改主屏；手势开着，截图键关着，字号默认手机放大 2 级、平板不放大，还没看过欢迎页，从腾讯云更新")
     func defaults() {
         let c = AppConfig()
         #expect(c.screens == [.legacyPhone(.standard, enabled: true)])
         #expect(c.mainScreen == nil)
         #expect(c.gestures)
         #expect(!c.screenshot)
-        #expect(c.zoomSteps == 2)
+        #expect(c.zoomSteps[.phone] == 2)
+        #expect(c.zoomSteps[.tablet] == 0)
         #expect(!c.welcomed)
         #expect(c.updateSource == .tencent)
         #expect(c.lastVersion == nil)
@@ -30,7 +31,7 @@ struct ConfigModelTests {
         #expect(c.screens[0].name == "Snug 手机屏")
         #expect(c.screens[0].serials == [200_000_108, 200_000_118, 200_000_128])
         #expect(c.screens[0].device.kind == .phone)
-        #expect(c.zoomSteps == 3)
+        #expect(c.zoomSteps[.phone] == 3)
         // 再早的配置连型号都没有：默认 17 Pro Max、开着
         #expect(try decode(#"{"zoomSteps":3}"#).screens == [.legacyPhone(.standard, enabled: true)])
     }
@@ -40,7 +41,7 @@ struct ConfigModelTests {
         for bad in [#"{"width":2400,"height":1080}"#, #"{"width":0,"height":2400}"#, #"{"width":1080}"#] {
             let c = try decode(#"{"zoomSteps":3,"phone":{"screen":\#(bad)}}"#)
             #expect(c.screens == [.legacyPhone(.standard, enabled: true)])
-            #expect(c.zoomSteps == 3)
+            #expect(c.zoomSteps[.phone] == 3)
         }
     }
 
@@ -204,7 +205,7 @@ struct ConfigModelTests {
     func unknownUpdateSource() throws {
         let c = try JSONDecoder().decode(AppConfig.self, from: Data(#"{"updateSource":"mirror","zoomSteps":3}"#.utf8))
         #expect(c.updateSource == .tencent)
-        #expect(c.zoomSteps == 3)
+        #expect(c.zoomSteps[.phone] == 3)
     }
 
     @Test("缺字段的 config.json 用默认值补齐；旧版留下的字段忽略，而不是整份判为损坏")
@@ -214,15 +215,30 @@ struct ConfigModelTests {
         #expect(c.gestures == false)
         #expect(c.screens == [.legacyPhone(.standard, enabled: true)])
         #expect(!c.screenshot)
-        #expect(c.zoomSteps == 2)
+        #expect(c.zoomSteps == ZoomSteps())
     }
 
-    @Test("手改出界的字号级数夹回 0...4")
+    @Test("手改出界的字号级数夹回 0...4，两档都是")
     func clampsZoomSteps() throws {
-        let high = try JSONDecoder().decode(AppConfig.self, from: Data(#"{"zoomSteps":9}"#.utf8))
-        let low = try JSONDecoder().decode(AppConfig.self, from: Data(#"{"zoomSteps":-3}"#.utf8))
-        #expect(high.zoomSteps == 4)
-        #expect(low.zoomSteps == 0)
+        let high = try JSONDecoder().decode(AppConfig.self, from: Data(#"{"zoomSteps":9,"tabletZoomSteps":7}"#.utf8))
+        let low = try JSONDecoder().decode(AppConfig.self, from: Data(#"{"zoomSteps":-3,"tabletZoomSteps":-1}"#.utf8))
+        #expect(high.zoomSteps[.phone] == 4)
+        #expect(high.zoomSteps[.tablet] == 4)
+        #expect(low.zoomSteps[.phone] == 0)
+        #expect(low.zoomSteps[.tablet] == 0)
+    }
+
+    @Test("字号分两档：2.11 及以前只有 zoomSteps 一个，读成手机那一档、平板不放大；写出时 zoomSteps 仍是手机那一档（降级回去照读），平板另写 tabletZoomSteps")
+    func zoomStepsPerGroup() throws {
+        let old = try JSONDecoder().decode(AppConfig.self, from: Data(#"{"zoomSteps":3}"#.utf8))
+        #expect(old.zoomSteps[.phone] == 3)
+        #expect(old.zoomSteps[.tablet] == 0)
+        var c = AppConfig()
+        c.zoomSteps[.phone] = 1
+        c.zoomSteps[.tablet] = 2
+        let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(c)) as? [String: Any]
+        #expect(json?["zoomSteps"] as? Int == 1)
+        #expect(json?["tabletZoomSteps"] as? Int == 2)
     }
 
     @Test("分辨率：没调过的不写进配置（旧版读到的和以前一样），调过的原样读回；旧配置没有这一项读成默认")
@@ -275,7 +291,8 @@ struct ConfigModelTests {
         c.screens[0].enabled = false
         c.mainScreen = .phone
         c.screenshot = true
-        c.zoomSteps = 3
+        c.zoomSteps[.phone] = 3
+        c.zoomSteps[.tablet] = 1
         c.welcomed = true
         c.updateSource = .github
         c.lastVersion = Version(major: 2, minor: 1, patch: 0)

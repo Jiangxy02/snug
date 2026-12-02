@@ -108,7 +108,7 @@ App 将本机已安装的 Snug 按同样方式切块，只按字节范围从最�
 
 | 目标 | 内容 |
 | :--- | :--- |
-| `SnugCore` | 纯逻辑：远控适配层的端口与连接判定、会话、自检报告 `RemoteCheck`、走 ScreenCaptureKit 的远控共用的推流日志解析 `CaptureLog`、推流表 `CaptureStreams` 与自检条目 `CaptureCheck`（`Remote/`）、屏幕调度（见下）、屏幕适配 `ScreenFit`、可调分辨率 `ScreenResolution`、机型库 `DeviceCatalog`、手势层（各家整理的端口 `TouchNormalizer`、分派 `TouchPipeline`、共用翻译 `TouchTranslator`，`Touch/`）、截图 `Screenshots`、还原记录、配置、日志、启动参数、更新包格式。系统能力抽象为协议，测试中使用假实现 |
+| `SnugCore` | 纯逻辑：远控适配层的端口与连接判定、会话、自检报告 `RemoteCheck`、走 ScreenCaptureKit 的远控共用的推流日志解析 `CaptureLog`、推流表 `CaptureStreams` 与自检条目 `CaptureCheck`（`Remote/`）、屏幕调度（见下）、屏幕适配 `ScreenFit`、可调分辨率 `ScreenResolution`、机型库 `DeviceCatalog`、字号分档 `ZoomSteps`、手势层（各家整理的端口 `TouchNormalizer`、分派 `TouchPipeline`、共用翻译 `TouchTranslator`，`Touch/`）、截图 `Screenshots`、还原记录、配置、日志、启动参数、更新包格式。系统能力抽象为协议，测试中使用假实现 |
 | `SnugSystem` | 系统层：`CGVirtualDisplay` 建屏与撤屏、辅助进程切换分辨率档位、设主屏与还原排列 `DisplayArrangementService`、辅助功能接口移动窗口、按进程发送字号快捷键、手势事件监听 `TouchTap`、ScreenCaptureKit 截图、盯推流日志 `CaptureLogWatcher`、远控自检的取证工具 `RemoteCheckTools` |
 | `RemoteUU`、`RemoteUUSystem` | UU远程 的适配器：纯逻辑一个目标、调系统一个目标（见「远控适配层」） |
 | `RemoteCrossDesk`、`RemoteCrossDeskSystem` | CrossDesk 的适配器：按「共享桌面」电源断言判在场、手势整理（绝对鼠标的方言）、跟读日志推算各格推的屏（它只在启动时认屏）、兼容自检与诊断命令 |
@@ -174,7 +174,7 @@ SNUG_WRITE_TOKENS=1 swift test --filter DesignTokensTests
 | :--- | :--- |
 | `~/Library/Application Support/Snug/config.json` | 设置，含屏幕列表 `screens`（每块的模式 `behavior` 没选过不写）、主屏 `mainScreen`。兼容 2.5 的 `phoneScreen`、`phone` 取第一块竖屏手机，也支持沿用原先那块已识别为 iPad 的竖屏。旧字段过两个大版本再停写。降级后，2.5 写盘时会丢掉 `screens`、`mainScreen`、`nextSerialBlock`，再升级只保留旧字段记录的那块屏 |
 | `~/Library/Application Support/Snug/placed/<屏 id>.json` | 各块屏上窗口的还原记录；桌面模式挪过来的窗口一个一份，`placed/<屏 id>~<pid>-<窗口号>.json`。2.5 的 `phone-screen.json` 启动时挪成 `placed/phone.json` 再按它还原；手机屏已经有账时挪成 `placed/phone-2.5.json`，一样还 |
-| `~/Library/Application Support/Snug/zoom.json` | 各 App 记忆的字号级数 |
+| `~/Library/Application Support/Snug/zoom.json` | 各 App 记忆的字号级数，手机、平板各一份 |
 | `~/Library/Application Support/Snug/left-behind.json` | 在 Snug 之外关闭的窗口待还原的位置与字号（保留两周） |
 | `~/Library/Logs/Snug.log` | 日志 |
 

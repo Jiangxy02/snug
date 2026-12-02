@@ -26,7 +26,7 @@ public enum ScreenPlan {
         let prepared = config.keepScreensReady && !preview
         return shown(config).filter { (remote || preview || config.keepScreensReady || $0.id == config.mainScreen) && !held.contains($0.id) }.map { screen in
             var wish = ScreenWish(id: screen.id, spec: spec(of: screen), fit: fit(of: screen), behavior: behavior(of: screen),
-                                  main: config.mainScreen == screen.id, prepared: prepared)
+                                  zoomGroup: screen.device.kind.zoomGroup, main: config.mainScreen == screen.id, prepared: prepared)
             wish.staysOnDismiss = wish.resident && discovery == .atLaunch
             return wish
         }

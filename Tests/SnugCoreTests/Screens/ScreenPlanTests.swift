@@ -124,6 +124,14 @@ struct ScreenPlanTests {
         #expect(on.map(\.behavior) == [.touch, .touch, .desktop])
     }
 
+    @Test("字号按类别分档：手机一档，平板、电脑一档；和模式开关无关")
+    func zoomGroup() {
+        var c = config()
+        c.screens[2].enabled = true
+        c.screens[2].behavior = .touch
+        #expect(ScreenPlan.wishes(config: c, remote: remote, trusted: true).map(\.zoomGroup) == [.phone, .tablet, .tablet])
+    }
+
     @Test("模式：拨过开关按开关，和类别、方向无关（手机竖屏当桌面、电脑当触摸都随用户）")
     func chosenBehavior() {
         var c = config()

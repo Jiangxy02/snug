@@ -78,7 +78,7 @@ public final class DeskSet {
     private var switchTickets: [ScreenID: DeskCore.Ticket] = [:]
 
     public init(displays: any VirtualDisplays, windows: any WindowControl, apps: any AppControl, arrangement: any DisplayArrangement,
-                timeline: any Timeline = SystemTimeline(), paths: SnugPaths, defaultZoom: Int = 2) {
+                timeline: any Timeline = SystemTimeline(), paths: SnugPaths, defaultZoom: ZoomSteps = ZoomSteps()) {
         screens = ScreenSet(displays: displays, windows: windows, arrangement: arrangement, timeline: timeline, lane: lane)
         watcher = RequestWatcher(windows: windows, timeline: timeline)
         env = DeskEnvironment(windows: windows, apps: apps, timeline: timeline, screens: screens,
@@ -106,6 +106,7 @@ public final class DeskSet {
         for wish in next {
             if let desk = desks[wish.id] {
                 desk.staysOnDismiss = wish.staysOnDismiss
+                (desk as? TouchDesk)?.zoomGroup = wish.zoomGroup
                 // 换了模式：不再等这块屏上 App 的新窗口，马上盖上「正在切换」；又拨回去了就收掉
                 if desk.behavior != wish.behavior {
                     desk.wanted = false
@@ -156,7 +157,7 @@ public final class DeskSet {
     /// 按这块屏的模式建 Desk；已经有（换了模式）就换掉
     private func addDesk(for wish: ScreenWish) {
         let desk: any Desk = switch wish.behavior {
-        case .touch: TouchDesk(id: wish.id, env: env)
+        case .touch: TouchDesk(id: wish.id, env: env, zoomGroup: wish.zoomGroup)
         case .desktop: DesktopDesk(id: wish.id, env: env)
         }
         desk.staysOnDismiss = wish.staysOnDismiss
@@ -365,11 +366,10 @@ public final class DeskSet {
         lane.run { await desk.perform(ticket) { await desk.zoom(by: delta) } }
     }
 
-    /// 设置里改了默认级数：以它为准，各 App 记住的级数一起清掉（不然改了看起来不起作用）
-    public func setDefaultZoom(_ steps: Int) {
-        env.defaultZoom = steps
-        guard !env.zoomBook.remembered.isEmpty else { return }
-        env.zoomBook.forgetAll()
+    /// 设置里改了这一档的默认级数：以它为准，这一档各 App 记住的级数一起清掉（不然改了看起来不起作用）
+    public func setDefaultZoom(_ steps: Int, for group: ZoomGroup) {
+        env.defaultZoom[group] = steps
+        guard env.zoomBook.forget(group) else { return }
         env.saveZoomBook()
     }
 
@@ -656,7 +656,8 @@ public final class DeskSet {
             let records = PlacedRecords(paths: self.env.paths)
             records.migrateLegacy()
             for id in records.screens() {
-                await ((self.desks[id] as? TouchDesk) ?? TouchDesk(id: id, env: self.env)).putBackLeftover()
+                // 临时的只放回、按账里的级数缩回字号，不放新窗口，字号按哪一档记用不上
+                await ((self.desks[id] as? TouchDesk) ?? TouchDesk(id: id, env: self.env, zoomGroup: .phone)).putBackLeftover()
             }
         }
     }

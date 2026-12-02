@@ -116,18 +116,19 @@ struct DeskSwitchTests {
         #expect(rig.record == nil)
     }
 
-    @Test("模式和设备无关：电脑屏用触摸模式，放上来照样铺满、放大字号，列表收起")
+    @Test("模式和设备无关：电脑屏用触摸模式，放上来照样铺满、按平板那一档放大字号，列表收起")
     func touchOnComputer() async throws {
         let rig = try Rig()
+        rig.desk.setDefaultZoom(1, for: .tablet)
         let mac = ScreenFit(device: DeviceScreen(width: 956, height: 1470), kind: .computer, orientation: .landscape)
-        rig.set.setWishes([ScreenWish(id: .phone, spec: rig.desk.wish.spec, fit: mac, behavior: .touch)])
+        rig.set.setWishes([ScreenWish(id: .phone, spec: rig.desk.wish.spec, fit: mac, behavior: .touch, zoomGroup: DeviceKind.computer.zoomGroup)])
         await rig.set.idle()
         rig.set.pull(ghostty, on: .phone)
         await rig.set.idle()
         let area = try #require(rig.displays.windowArea(101, withHomeBar: true))
         #expect(area.width > area.height)
         #expect(rig.windows.window(ghostty.key)?.frame == area)
-        #expect(rig.windows.window(ghostty.key)?.zoom == 2)
+        #expect(rig.windows.window(ghostty.key)?.zoom == 1)
         #expect(rig.deskState?.touch?.listVisible == false)
     }
 

@@ -134,7 +134,7 @@ protocol AppIntents: AnyObject, Sendable {
     /// 设为主屏的那块（常驻）；nil 不改主屏
     func setMainScreen(_ id: ScreenID?)
     func setGestures(_ on: Bool)
-    func setZoomSteps(_ steps: Int)
+    func setZoomSteps(_ steps: Int, for group: ZoomGroup)
     func setLaunchAtLogin(_ on: Bool)
     /// 开机启动待允许：直接打开系统设置的「登录项」
     func openLoginItemsSettings()

@@ -1,6 +1,6 @@
 // 设置窗口：macOS 设置窗口的样式，顶部工具栏分三页（界面以 design/prototype 为准）：
 // - 屏幕：此刻的远程状态，要处理的问题各一行；屏幕列表（开关、在看、ⓘ 进详情）、添加屏幕、设为主屏
-// - 触控：手势、字号放大、截图，写明只作用于手机和平板屏
+// - 触控：手势、截图，写明只作用于触摸模式的屏；字号放大手机、平板各一档
 // - 通用：开机启动、权限、软件更新和更新源、退出 Snug
 // 只管某一块屏的（型号、名字、删除）放进那块屏的详情（见 ScreenSheets）。只读 AppState，意图走 AppIntents。
 // 说明文字：结论最多一行留在页面上，理由收进行末「为什么？」的气泡
@@ -310,18 +310,24 @@ struct TouchPage: View {
                 Toggle(isOn: Binding(get: { state.config.gestures }, set: { intents.setGestures($0) })) {
                     SettingLabel("触控手势", detail: "单指滚动 · 长按选择 · 长按松开右键", tile: MacTokens.IconTile.gestures)
                 }
-                LabeledContent {
-                    ZoomSlider(steps: Binding(get: { state.config.zoomSteps }, set: { intents.setZoomSteps($0) }))
-                } label: {
-                    SettingLabel("字号放大", detail: "窗口放上来时默认放大的级数", tile: MacTokens.IconTile.zoom)
-                }
                 Toggle(isOn: Binding(get: { state.config.screenshot }, set: { intents.setScreenshot($0) })) {
                     SettingLabel("截图", detail: "小横条左侧的相机键 · 截当前窗口到剪贴板", tile: MacTokens.IconTile.screenshot)
                 }
             } footer: {
-                Text("手机和平板屏支持字号放大和手势翻译。")
-                    .font(.callout).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                SectionNote("仅作用于触摸模式的屏幕")
+            }
+            Section {
+                ForEach(ZoomGroup.allCases, id: \.self) { group in
+                    LabeledContent {
+                        ZoomSlider(title: group.title, steps: Binding(get: { state.config.zoomSteps[group] }, set: { intents.setZoomSteps($0, for: group) }))
+                    } label: {
+                        SettingLabel(group.title, tile: MacTokens.IconTile.zoom(symbol: group.symbol))
+                    }
+                }
+            } header: {
+                Text("字号放大")
+            } footer: {
+                SectionNote("窗口铺满时的默认级数，各 App 调整后单独记住")
             }
         }
         .formStyle(.grouped)
@@ -330,15 +336,32 @@ struct TouchPage: View {
     }
 }
 
+/// 分组下面一行灰字说明
+private struct SectionNote: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.callout).foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// 字号放大：系统「文字大小」那样的带刻度滑块，两端小 A、大 A，每档一格
 private struct ZoomSlider: View {
+    /// 读屏念的名字：哪一档
+    let title: String
     @Binding var steps: Int
 
     var body: some View {
-        let range = AppConfig.zoomStepsRange
+        let range = ZoomSteps.range
         Slider(value: Binding(get: { Double(steps) }, set: { steps = Int($0.rounded()) }),
                in: Double(range.lowerBound)...Double(range.upperBound), step: 1) {
-            Text("字号放大")
+            Text("\(title)字号放大")
         } minimumValueLabel: {
             Image(systemName: "textformat.size.smaller")
         } maximumValueLabel: {

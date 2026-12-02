@@ -10,6 +10,8 @@ final class TouchDesk: Desk {
     static let replaceWait: TimeInterval = 10
 
     let core: DeskCore
+    /// 字号按哪一档记（换型号时 DeskSet 跟着换）
+    var zoomGroup: ZoomGroup
     private let ledger: RestoreRecord<PlacedRecord>
     /// 对外的那部分状态（DeskState.Touch），一变就交给 core
     private var view = DeskState.Touch() {
@@ -24,8 +26,9 @@ final class TouchDesk: Desk {
     /// 刚在 Snug 之外没了的窗口：它的 App 在 replaceWait 内开出不在 known 里的新窗口，就接着放上来
     private var replaced: (pid: Int32, known: Set<WindowKey>, until: TimeInterval)?
 
-    init(id: ScreenID, env: DeskEnvironment) {
+    init(id: ScreenID, env: DeskEnvironment, zoomGroup: ZoomGroup) {
         core = DeskCore(id: id, env: env, mode: .touch(DeskState.Touch()))
+        self.zoomGroup = zoomGroup
         ledger = RestoreRecord(url: env.paths.placedRecord(for: id))
     }
 
@@ -61,7 +64,7 @@ final class TouchDesk: Desk {
         Log.info("\(window.label) 放上屏 #\(display)（\(took)s）：原位 \(next.record.original.short)\(was)，\(fill)")
 
         // 带着字号回来的不重复放大，只补差的那几级
-        let steps = env.zoomBook.steps(for: window.bundleID, default: env.defaultZoom) - next.record.zoom
+        let steps = env.zoomBook.steps(for: window.bundleID, in: zoomGroup, default: env.defaultZoom[zoomGroup]) - next.record.zoom
         guard zoom, steps != 0 else { return }
         // 窗口已经在屏上了，剩下的只是调字号
         advance(to: .zooming)
@@ -373,10 +376,10 @@ final class TouchDesk: Desk {
 
     // MARK: 字号
 
-    /// 字大 / 字小一级，并记到这个 App 名下
+    /// 字大 / 字小一级，并记到这个 App 名下（这块屏那一档）
     func zoom(by delta: Int) async {
         if await changeZoom(by: delta), let p = placement, let bundle = p.window.bundleID {
-            env.zoomBook.remember(p.record.zoom, for: bundle)
+            env.zoomBook.remember(p.record.zoom, for: bundle, in: zoomGroup)
             env.saveZoomBook()
         }
     }

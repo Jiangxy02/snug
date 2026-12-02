@@ -88,10 +88,10 @@ extension AppController: AppIntents {
         if on { refreshScreenRecording() } else { screenshots.dismiss() }
     }
 
-    func setZoomSteps(_ steps: Int) {
-        let steps = steps.clamped(to: AppConfig.zoomStepsRange)
-        guard changeConfig("放大字号 → \(steps) 级", { $0.zoomSteps = steps }) else { return }
-        desks.setDefaultZoom(steps)
+    func setZoomSteps(_ steps: Int, for group: ZoomGroup) {
+        let steps = steps.clamped(to: ZoomSteps.range)
+        guard changeConfig("\(group.title)字号放大 → \(steps) 级", { $0.zoomSteps[group] = steps }) else { return }
+        desks.setDefaultZoom(steps, for: group)
     }
 
     /// 打开没成时写明原因：在「登录项」里被关过（系统要用户去那里允许）、不在「应用程序」里，还是别的

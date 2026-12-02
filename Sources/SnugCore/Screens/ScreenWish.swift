@@ -45,6 +45,8 @@ public struct ScreenWish: Equatable, Sendable {
     public var fit: ScreenFit
     /// 屏幕模式，ScreenPlan 按开关给（没拨过按类别）；下游只认它，不认类别
     public var behavior: ScreenBehavior
+    /// 触摸模式下字号按哪一档记，ScreenPlan 按类别给
+    public var zoomGroup: ZoomGroup
     /// 建好后设为主屏、撤之前设回原来的主屏（最多一块，见 docs/how-it-works.md「设为主屏」）
     public var main: Bool
     /// 提前准备的屏（设置里「提前准备虚拟屏」）：没人远程也在，给不随时认屏的远控（在它认屏之前就在）
@@ -52,11 +54,13 @@ public struct ScreenWish: Equatable, Sendable {
     /// 在手机上退出时只还原窗口、屏留着（见 DeskSet.dismissScreen）
     public var staysOnDismiss: Bool
 
-    public init(id: ScreenID, spec: ScreenSpec, fit: ScreenFit, behavior: ScreenBehavior, main: Bool = false, prepared: Bool = false) {
+    public init(id: ScreenID, spec: ScreenSpec, fit: ScreenFit, behavior: ScreenBehavior, zoomGroup: ZoomGroup = .phone,
+                main: Bool = false, prepared: Bool = false) {
         self.id = id
         self.spec = spec
         self.fit = fit
         self.behavior = behavior
+        self.zoomGroup = zoomGroup
         self.main = main
         self.prepared = prepared
         staysOnDismiss = false

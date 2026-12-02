@@ -108,7 +108,7 @@
       "screen":         { "ref": "palette.blue", "note": "屏幕列表、屏幕详情：图标跟着这块屏的类别和方向（DeviceKind.symbol）" },
       "mainScreen":     { "ref": "palette.indigo", "symbol": "menubar.rectangle" },
       "gestures":       { "ref": "palette.orange", "symbol": "hand.tap.fill" },
-      "zoom":           { "ref": "palette.green",  "symbol": "textformat.size" },
+      "zoom":           { "ref": "palette.green",  "note": "字号放大：手机、平板各一行，图标是那一档的设备（ZoomGroup.symbol）" },
       "screenshot":     { "ref": "palette.pink",   "symbol": "camera.viewfinder" },
       "launchAtLogin":  { "ref": "palette.gray",   "symbol": "power" },
       "accessibility":  { "ref": "palette.indigo", "symbol": "hand.raised.fill" },

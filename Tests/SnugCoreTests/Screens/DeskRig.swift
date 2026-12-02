@@ -90,6 +90,7 @@ final class OneScreen {
     let desks: DeskSet
     let id = ScreenID.phone
     private(set) var fit = ScreenFit.standard
+    private(set) var zoomGroup = ZoomGroup.phone
     private var wanted = false
     private var last = State()
 
@@ -122,7 +123,7 @@ final class OneScreen {
                      quitting: s.quitting, closing: s.closing, dismissed: s.dismissed.contains(id), closeButton: touch.closeButton)
     }
 
-    var wish: ScreenWish { ScreenWish(id: id, spec: phoneSpec, fit: fit, behavior: .touch) }
+    var wish: ScreenWish { ScreenWish(id: id, spec: phoneSpec, fit: fit, behavior: .touch, zoomGroup: zoomGroup) }
 
     func setWanted(_ on: Bool) {
         wanted = on
@@ -131,6 +132,12 @@ final class OneScreen {
 
     func setFit(_ fit: ScreenFit) {
         self.fit = fit
+        if wanted { desks.setWishes([wish]) }
+    }
+
+    /// 换了型号、字号改按另一档记（手机换成平板）
+    func setZoomGroup(_ group: ZoomGroup) {
+        zoomGroup = group
         if wanted { desks.setWishes([wish]) }
     }
 
@@ -147,7 +154,7 @@ final class OneScreen {
     func putBack() { desks.putBack(on: id) }
     func zoom(by delta: Int) { desks.zoom(by: delta, on: id) }
     func dismissScreen() { desks.dismissScreen(id) }
-    func setDefaultZoom(_ steps: Int) { desks.setDefaultZoom(steps) }
+    func setDefaultZoom(_ steps: Int, for group: ZoomGroup = .phone) { desks.setDefaultZoom(steps, for: group) }
     func displaysChanged() { desks.displaysChanged() }
     func verifyPlacement() { desks.verifyPlacement() }
     func setRemote(_ on: Bool) { desks.setRemote(on) }

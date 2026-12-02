@@ -36,6 +36,23 @@ extension DeviceKind {
     }
 }
 
+extension ZoomGroup {
+    var title: String {
+        switch self {
+        case .phone: "手机"
+        case .tablet: "平板"
+        }
+    }
+
+    /// 设置里那一行的图标
+    var symbol: String {
+        switch self {
+        case .phone: "iphone"
+        case .tablet: "ipad"
+        }
+    }
+}
+
 extension ScreenBehavior {
     var title: String {
         switch self {

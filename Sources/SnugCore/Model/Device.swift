@@ -33,6 +33,14 @@ extension DeviceKind {
         }
     }
 
+    /// 字号按哪一档记：电脑屏用触摸模式时按平板，都是大屏
+    public var zoomGroup: ZoomGroup {
+        switch self {
+        case .phone: .phone
+        case .tablet, .computer: .tablet
+        }
+    }
+
     /// 一块屏的型号能换成哪几类：触不触屏一样的才能换。默认模式、分辨率、方向都跟着它走，跨过去等于换一块屏
     public var swappableKinds: Set<DeviceKind> {
         Set(Self.allCases.filter { $0.isTouch == isTouch })

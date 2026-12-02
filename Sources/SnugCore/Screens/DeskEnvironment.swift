@@ -10,8 +10,8 @@ final class DeskEnvironment {
     let timeline: any Timeline
     let screens: ScreenSet
     let paths: SnugPaths
-    /// 设置里的默认字号级数
-    var defaultZoom: Int
+    /// 设置里的默认字号级数，手机、平板各一档
+    var defaultZoom: ZoomSteps
     /// 每个 App 在触摸模式的屏上记住的字号级数
     var zoomBook: ZoomBook
     /// 在 Snug 屏上被 Snug 之外关掉的窗口欠下的账（见 LeftBehindLedger）
@@ -19,7 +19,7 @@ final class DeskEnvironment {
     private let zoomFile: JSONFile<ZoomBook>
 
     init(windows: any WindowControl, apps: any AppControl, timeline: any Timeline, screens: ScreenSet,
-         paths: SnugPaths, defaultZoom: Int) {
+         paths: SnugPaths, defaultZoom: ZoomSteps) {
         self.windows = windows
         self.apps = apps
         self.timeline = timeline
