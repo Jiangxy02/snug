@@ -127,6 +127,7 @@ protocol AppIntents: AnyObject, Sendable {
     func setScreenResolution(_ id: ScreenID, _ width: Int?)
     func renameScreen(_ id: ScreenID, _ name: String)
     func setKeepScreensReady(_ on: Bool)
+    func setAutoHideVirtualDock(_ on: Bool)
     /// 设为主屏的那块（常驻）；nil 不改主屏
     func setMainScreen(_ id: ScreenID?)
     func setGestures(_ on: Bool)

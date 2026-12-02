@@ -177,6 +177,7 @@ Snug 电脑屏按控制端分辨率建立，画面与本机一致。
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-screens-remote.4475b8da.png" width="43%" alt="Snug 设置「屏幕」页：远程中的屏幕列表与设为主屏"> <img src="https://dl.zephyrxiang.com/snug/media/uu-screen-list.a161e201.png" width="46%" alt="UU远程 屏幕菜单：四块 Snug 屏幕"><br><sub>左：Snug 设置中的屏幕列表 · 右：远程时 UU远程 中的屏幕列表</sub></p>
 
 - **按需开关**：暂不使用的屏幕可关闭，关闭后远程时不再建立
+- **虚拟屏自动隐藏 Dock**（默认关）：指针和 Dock 同在一块 Snug 屏时，临时开启 macOS 的系统级自动隐藏。离开此屏、关掉开关或退出 Snug 时还原。
 - **设为主屏**（可选，默认不启用）：任一 Snug 屏幕均可设为主屏，常驻并在每次连接时直接进入，参见 [设为主屏](#设为主屏)
 - **无显示器的 Mac mini、Mac Studio**：Snug 屏幕取代系统默认屏幕，远程即获得按控制端分辨率建立的完整桌面
 - **机型库**：内置 19 个品牌的 785 款手机与 46 款平板（iPhone 8 及后续全系 iPhone，华为、小米、OPPO、vivo、三星等主流安卓机型，折叠屏内外屏分列），另含 13 款 Mac 与 9 种常见电脑分辨率

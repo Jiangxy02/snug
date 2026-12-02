@@ -177,6 +177,7 @@ Snug のコンピュータ画面は操作側コンピュータの解像度で作
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-screens-remote.4475b8da.png" width="43%" alt="セッション中の Snug 設定の「画面」ページ：画面リストとメインディスプレイに設定"> <img src="https://dl.zephyrxiang.com/snug/media/uu-screen-list.a161e201.png" width="46%" alt="4 つの Snug 画面を表示する UU远程 の画面メニュー"><br><sub>左：Snug 設定の画面リスト · 右：セッション中の UU远程 の画面リスト</sub></p>
 
 - **必要に応じて**：使わない画面はオフにでき、セッション中に作成されません
+- **仮想画面で Dock を自動的に隠す**（既定ではオフ）：ポインタと Dock が同じ Snug 画面にある間、macOS 全体の Dock の自動非表示を一時的に有効にします。画面を離れるか、設定をオフにするか、Snug を終了すると元に戻ります。
 - **メインディスプレイに設定**（任意、既定ではオフ）：どの Snug 画面でも利用でき、その画面はその場に留まってすべての接続を受け取ります。[メインディスプレイに設定](#メインディスプレイに設定)を参照
 - **ディスプレイのない Mac mini・Mac Studio**：Snug の画面がシステムの既定画面を置き換え、操作側デバイスの解像度で完全なデスクトップを提供します
 - **機種ライブラリ**：19 ブランドにわたるスマートフォン 785 機種とタブレット 46 機種（iPhone 8 以降のすべての iPhone、Huawei・Xiaomi・OPPO・vivo・Samsung などの主流 Android 機種、折りたたみ機種の内側・外側画面は別々に掲載）、さらに Mac 13 機種と一般的なコンピュータ解像度 9 種

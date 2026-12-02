@@ -55,6 +55,11 @@ extension AppController: AppIntents {
         applyPlan()
     }
 
+    func setAutoHideVirtualDock(_ on: Bool) {
+        guard changeConfig("虚拟屏自动隐藏 Dock → \(on ? "开" : "关")", { $0.autoHideVirtualDock = on }) else { return }
+        syncDock()
+    }
+
     func setMainScreen(_ id: ScreenID?) {
         let name = id.flatMap { state.screen($0)?.name }
         guard changeConfig("设为主屏 → \(name.map { "「\($0)」" } ?? "不改")", { $0.mainScreen = id }) else { return }
@@ -171,7 +176,9 @@ extension AppController: AppIntents {
             completion()
         }
         Task { @MainActor in
+            async let restoreDock: Void = dock.finishRestoring()
             await desks.shutdown()
+            await restoreDock
             finish(true)
         }
         let timer = Timer(timeInterval: timeout, repeats: false) { _ in

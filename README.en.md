@@ -177,6 +177,7 @@ All screens managed on the Screens page of Settings; the screen in use selected 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-screens-remote.4475b8da.png" width="43%" alt="The Screens page of Snug's settings during a session: the screen list and Set as main display"> <img src="https://dl.zephyrxiang.com/snug/media/uu-screen-list.a161e201.png" width="46%" alt="UU Remote's screen menu listing four Snug screens"><br><sub>Left: the screen list in Snug's settings · Right: the screen list in UU Remote during a session</sub></p>
 
 - **On demand**: unused screens can be switched off and are not created during sessions
+- **Auto-hide Dock on virtual screens** (off by default): when the pointer and Dock are on the same Snug screen, Snug temporarily enables the system-wide macOS auto-hide setting. Leaving the screen, turning the option off, or quitting Snug restores the original setting.
 - **Set as main display** (optional, off by default): available for any Snug screen, which then stays in place and receives every connection; see [Set as Main Display](#set-as-main-display)
 - **Mac mini and Mac Studio without a display**: Snug's screen replaces the system's default screen, providing a full desktop at the controlling device's resolution
 - **Model library**: 785 phones and 46 tablets across 19 brands (every iPhone from iPhone 8 onward; mainstream Android models from Huawei, Xiaomi, OPPO, vivo, Samsung, and others; inner and outer screens of foldables listed separately), plus 13 Macs and 9 common computer resolutions

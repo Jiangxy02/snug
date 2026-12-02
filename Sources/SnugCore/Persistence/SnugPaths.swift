@@ -20,6 +20,8 @@ public struct SnugPaths: Equatable, Sendable {
 
     /// 用户设置
     public var config: URL { file("config.json") }
+    /// Dock 的还原账：异常退出后，下次启动时还原自动隐藏设置
+    public var dockRestore: URL { file("dock-restore.json") }
     /// 每块屏一份还原账（placed/<屏 id>.json）：窗口放上去之前写，放回原位才删；崩溃后下次启动按它还原
     public var placedRecords: URL { dataDirectory.appendingPathComponent("placed", isDirectory: true) }
     public func placedRecord(for screen: ScreenID) -> URL { placedRecords.appendingPathComponent("\(screen.rawValue).json") }

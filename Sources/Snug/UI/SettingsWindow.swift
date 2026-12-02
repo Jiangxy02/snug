@@ -66,6 +66,10 @@ struct ScreensPage: View {
                     }
                     .toggleStyle(.switch)
                 }
+                Toggle(isOn: Binding(get: { state.config.autoHideVirtualDock }, set: intents.setAutoHideVirtualDock)) {
+                    SettingLabel("虚拟屏自动隐藏 Dock", detail: "指针和 Dock 同在 Snug 屏时，临时开启系统自动隐藏", tile: MacTokens.IconTile.screen(symbol: "dock.rectangle"))
+                }
+                .toggleStyle(.switch)
                 LabeledContent {
                     // 设主屏立即生效、影响本机，先讲清代价再设；改回「不改」不用问
                     Picker("设为主屏", selection: Binding(get: { state.config.mainScreen }, set: { id in

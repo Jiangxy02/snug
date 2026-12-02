@@ -69,6 +69,7 @@ final class RenderStub: AppIntents, TouchIntents, Navigation {
     func setScreenResolution(_ id: ScreenID, _ width: Int?) {}
     func renameScreen(_ id: ScreenID, _ name: String) {}
     func setKeepScreensReady(_ on: Bool) {}
+    func setAutoHideVirtualDock(_ on: Bool) {}
     func setMainScreen(_ id: ScreenID?) {}
     func setGestures(_ on: Bool) {}
     func setZoomSteps(_ steps: Int) {}

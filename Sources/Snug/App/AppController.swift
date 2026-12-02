@@ -30,6 +30,7 @@ final class AppController: Sendable {
     private let remotes = Remotes.all.map { $0.adapter.init() }
     private var session = RemoteSession()
     private let touch: TouchTap
+    let dock: DockAutoHide
     private var watcher: DisplayWatcher?
     private var tickTimer: Timer?
     private var lastTickAt: Date?
@@ -42,6 +43,7 @@ final class AppController: Sendable {
     init(paths: SnugPaths, preview: Bool = false) {
         self.preview = preview
         store = ConfigStore(url: paths.config)
+        dock = DockAutoHide(restoreURL: paths.dockRestore)
         let devices = Self.loadDevices()
         let helper = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])
         let windows = WindowService()
@@ -94,6 +96,7 @@ final class AppController: Sendable {
 
     /// 开始监控。有权限的话先把上次没放回去的窗口放回去
     func start() {
+        dock.restore()
         desks.onChange = { [weak self] desks in self?.desksChanged(desks) }
         desks.onGone = { [weak self] gone in self?.catalog.forget(gone) }
         touch.onCloseWindow = { [weak self] window in self?.desks.closePlaced(window: window) }
@@ -126,6 +129,7 @@ final class AppController: Sendable {
     func stopMonitoring() {
         tickTimer?.invalidate()
         tickTimer = nil
+        dock.restore()
         watcher?.stop()
         remotes.forEach { $0.stop() }
     }
@@ -145,6 +149,7 @@ final class AppController: Sendable {
         handle(session.update(readings, now: now))
         noteUnseenScreens(readings)
         keepPointerOffSnugScreens()
+        syncDock()
         if now.timeIntervalSince(lastVerifyAt) >= Self.verifyInterval {
             lastVerifyAt = now
             desks.verifyPlacement()
@@ -268,6 +273,11 @@ final class AppController: Sendable {
             Log.info("手势翻译范围：\(ids.isEmpty ? "没有屏" : names)\(why)")
         }
         state.update(\.gesturesFailed, !touch.setRegions(covered.map(\.region)))
+    }
+
+    func syncDock() {
+        dock.update(enabled: store.config.autoHideVirtualDock && !state.quitting,
+                    displays: state.desks.desks.values.compactMap(\.display))
     }
 
     private func screenName(_ id: ScreenID) -> String {

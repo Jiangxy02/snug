@@ -21,6 +21,23 @@ struct ConfigModelTests {
         try JSONDecoder().decode(AppConfig.self, from: Data(json.utf8))
     }
 
+    @Test("user 升级后自动隐藏 Dock 默认关闭，保存的开关重启后生效")
+    func virtualDockAutoHideRoundTrip() throws {
+        // Given：旧配置中没有自动隐藏 Dock 的开关
+        let old = try decode(#"{"gestures":false}"#)
+        let enabled = try decode(#"{"gestures":false,"autoHideVirtualDock":true}"#)
+
+        // When：Snug 保存旧配置和开启后的配置
+        let encoder = JSONEncoder()
+        let oldJSON = try JSONSerialization.jsonObject(with: encoder.encode(old)) as? [String: Any]
+        let enabledJSON = try JSONSerialization.jsonObject(with: encoder.encode(enabled)) as? [String: Any]
+
+        // Then：旧配置沿用关闭，开启后的值保留
+        #expect(oldJSON?["autoHideVirtualDock"] == nil)
+        #expect(enabledJSON?["autoHideVirtualDock"] as? Bool == true)
+        #expect(!enabled.gestures)
+    }
+
     @Test("2.5 的配置迁成一块竖屏手机屏：名字、身份不变，开关沿用总开关，型号沿用（没写类别的都是手机）")
     func migratesLegacyPhone() throws {
         let c = try decode(#"{"phoneScreen":false,"phone":{"model":"华为 Mate 70 Pro","screen":{"width":1260,"height":2832}},"zoomSteps":3}"#)
