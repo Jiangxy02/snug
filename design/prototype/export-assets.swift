@@ -17,7 +17,7 @@ let symbols = [
     "rectangle.on.rectangle", "hand.point.up.left", "gearshape", "gearshape.fill", "info.circle", "plus", "minus",
     "chevron.up.chevron.down", "chevron.down", "chevron.right", "square.grid.2x2", "magnifyingglass", "xmark.circle",
     "rectangle.portrait", "rectangle", "hand.tap", "macwindow.on.rectangle", "checkmark", "info.circle.fill", "rectangle.portrait.rotate", "arrow.left.arrow.right",
-    "chevron.compact.right", "chevron.compact.left", "link", "checkmark.circle",
+    "chevron.compact.right", "chevron.compact.left", "link", "checkmark.circle", "textformat.size",
     // Snug 屏上
     "chevron.left", "xmark.circle.fill",
     "arrow.uturn.backward", "macwindow", "camera", "square.grid.3x3.fill", "list.bullet",
