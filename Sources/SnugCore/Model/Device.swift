@@ -2,14 +2,14 @@
 // 纯值类型，配置、还原账、屏幕调度都用；从机型库里挑（见 DeviceCatalog），也可以自己填分辨率
 import Foundation
 
-/// 设备类别：行为只看它，不看屏的形状（iPhone Duo 内屏和 iPad Pro 11 形状几乎一样，一个是手机一个是平板）
+/// 设备类别：按类别定的规则只看它，不看屏的形状（iPhone Duo 内屏和 iPad Pro 11 形状几乎一样，一个是手机一个是平板）
 public enum DeviceKind: String, Codable, CaseIterable, Sendable {
     case phone, tablet, computer
 }
 
 // 按类别定的几条规则只写在这里，全用 switch：加一个类别时编译器逐处报错，不会有哪处悄悄按老规矩走
 extension DeviceKind {
-    /// 触屏：屏上有 App 资源库面板，翻译手势、放大字号（见 ScreenPlan.behavior）；电脑都不要
+    /// 触屏设备：默认触摸模式（见 ScreenPlan.behavior），能调分辨率、转向时选另一块屏；电脑都不是
     public var isTouch: Bool {
         switch self {
         case .phone, .tablet: true
@@ -33,7 +33,15 @@ extension DeviceKind {
         }
     }
 
-    /// 一块屏的型号能换成哪几类：触不触屏一样的才能换。屏上的面板、手势跟着触屏走，跨过去等于换一块屏
+    /// 字号按哪一档记：电脑屏用触摸模式时按平板，都是大屏
+    public var zoomGroup: ZoomGroup {
+        switch self {
+        case .phone: .phone
+        case .tablet, .computer: .tablet
+        }
+    }
+
+    /// 一块屏的型号能换成哪几类：触不触屏一样的才能换。默认模式、分辨率、方向都跟着它走，跨过去等于换一块屏
     public var swappableKinds: Set<DeviceKind> {
         Set(Self.allCases.filter { $0.isTouch == isTouch })
     }
