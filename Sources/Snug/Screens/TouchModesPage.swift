@@ -19,11 +19,7 @@ struct TouchModesPage: View {
                     Footnote("可随时切换，即时生效，无需重新连接；切换前，屏幕上的窗口先还原")
                         .padding(.top, TouchTokens.Space.s)
                 }
-                .frame(maxWidth: TouchTokens.Size.readableWidth)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, TouchTokens.Space.margin)
-                .padding(.top, TouchTokens.Space.s)
-                .padding(.bottom, TouchTokens.Space.xxl)
+                .readableColumn()
             }
             .scrollIndicators(.never)
         }
@@ -37,11 +33,7 @@ private struct ModeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: TouchTokens.Space.m) {
-                Image(systemName: behavior.symbol)
-                    .font(TouchTokens.Font.headline.font.weight(.regular))
-                    .foregroundStyle(TouchTokens.Color.tint)
-                    .frame(width: TouchTokens.Size.listIcon)
-                    .accessibilityHidden(true)
+                RowSymbol(symbol: behavior.symbol)
                 VStack(alignment: .leading, spacing: TouchTokens.Space.xxs) {
                     Text(behavior.title).font(TouchTokens.Font.headline.font)
                     Text("\(behavior.defaultKinds)默认").font(TouchTokens.Font.label.font.weight(.regular)).foregroundStyle(.secondary)

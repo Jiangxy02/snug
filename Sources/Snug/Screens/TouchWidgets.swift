@@ -1,6 +1,6 @@
-// 触摸模式的屏上 App 资源库共用的小部件：App 图标、「图标 + 标题 + 副标题」一行、圆形按钮、胶囊按钮（文字的、顶栏带图标的）、
+// 触摸模式的屏上 App 资源库共用的小部件：App 图标、「图标 + 标题 + 副标题」一行、行首的 SF Symbol、圆形按钮、胶囊按钮（文字的、顶栏带图标的）、
 // 再点一下确认的一对键、空状态、小标题分节、卡片下面的一行小字和蓝字链接、一组行的卡片、搜索框和它的清除键、导航栏和它两边的文字按钮、
-// 输入框底、卡片底。
+// 输入框底、卡片底、设置类页面居中的一栏。
 // 尺寸、颜色取自设计令牌 TouchTokens
 import AppKit
 import SwiftUI
@@ -34,6 +34,22 @@ struct AppRowLabel: View {
             Spacer(minLength: TouchTokens.Space.s)
         }
         .contentShape(Rectangle())
+    }
+}
+
+/// 设置类页面一行最左边的 SF Symbol（屏幕设置里的模式、两种模式的卡头、调整字号页）：listIcon 宽、强调色
+struct RowSymbol: View {
+    /// 这种行里字从哪里起：页边距 + 图标 + 图标和字的间距（行里 HStack 的间距用 Space.m）。行间分隔线从这里起，和字对齐
+    static let textInset = TouchTokens.Space.margin + TouchTokens.Size.listIcon + TouchTokens.Space.m
+
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(TouchTokens.Font.headline.font.weight(.regular))
+            .foregroundStyle(TouchTokens.Color.tint)
+            .frame(width: TouchTokens.Size.listIcon)
+            .accessibilityHidden(true)
     }
 }
 
@@ -102,15 +118,14 @@ struct CapsuleButton: View {
     }
 }
 
-/// 再点一下确认：「取消」和红色的确认键（退出 App、关窗口、退出这块屏）。两个键都先作废等确认的状态，确认键再做事
+/// 再点一下确认：「取消」和红色的确认键（退出 App、关窗口，屏幕设置里的退出此屏幕、取消主屏）。两个键都先作废等确认的状态，确认键再做事
 struct ConfirmButtons<Value>: View {
     let title: String
     @Binding var confirming: Value?
-    var spacing = TouchTokens.Space.s
     let action: () -> Void
 
     var body: some View {
-        HStack(spacing: spacing) {
+        HStack(spacing: TouchTokens.Space.s) {
             PillButton(title: "取消") { confirming = nil }
             PillButton(title: title, destructive: true) {
                 confirming = nil
@@ -323,5 +338,14 @@ extension View {
     func fieldBackground() -> some View {
         frame(height: 48)
             .background(TouchTokens.Color.fill, in: RoundedRectangle(cornerRadius: TouchTokens.Radius.card, style: .continuous))
+    }
+
+    /// 盖在首页上的设置类页面（屏幕设置、两种模式、调整字号）的内容：宽屏上收在中间一栏，两边留页边距
+    func readableColumn() -> some View {
+        frame(maxWidth: TouchTokens.Size.readableWidth)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, TouchTokens.Space.margin)
+            .padding(.top, TouchTokens.Space.s)
+            .padding(.bottom, TouchTokens.Space.xxl)
     }
 }

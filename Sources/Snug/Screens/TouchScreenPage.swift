@@ -37,12 +37,7 @@ struct TouchScreenPage: View {
             VStack(spacing: 0) {
                 NavBar(title: "屏幕设置", trailing: { BarButton(title: "完成", bold: true) { pages.close() } })
                 ScrollView {
-                    content(config)
-                        .frame(maxWidth: TouchTokens.Size.readableWidth)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, TouchTokens.Space.margin)
-                        .padding(.top, TouchTokens.Space.s)
-                        .padding(.bottom, TouchTokens.Space.xxl)
+                    content(config).readableColumn()
                 }
                 .scrollIndicators(.never)
             }
@@ -125,14 +120,10 @@ private struct BehaviorList: View {
     let choose: (ScreenBehavior) -> Void
 
     var body: some View {
-        ListCard(ScreenBehavior.allCases, dividerInset: TouchTokens.Space.margin + TouchTokens.Size.listIcon + TouchTokens.Space.m) { behavior in
+        ListCard(ScreenBehavior.allCases, dividerInset: RowSymbol.textInset) { behavior in
             Button { choose(behavior) } label: {
                 HStack(spacing: TouchTokens.Space.m) {
-                    Image(systemName: behavior.symbol)
-                        .font(TouchTokens.Font.headline.font.weight(.regular))
-                        .foregroundStyle(TouchTokens.Color.tint)
-                        .frame(width: TouchTokens.Size.listIcon)
-                        .accessibilityHidden(true)
+                    RowSymbol(symbol: behavior.symbol)
                     VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
                         Text(behavior.title).font(TouchTokens.Font.body.font)
                         Text(behavior.summary).font(TouchTokens.Font.label.font).foregroundStyle(.secondary).lineLimit(1)

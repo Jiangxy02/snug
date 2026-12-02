@@ -18,14 +18,10 @@ struct TouchZoomPage: View {
             NavBar(title: "调整字号", trailing: { BarButton(title: "完成", bold: true) { pages.close() } })
             ScrollView {
                 VStack(alignment: .leading, spacing: TouchTokens.Space.s) {
-                    ListCard(Self.reasons, dividerInset: TouchTokens.Space.margin + TouchTokens.Size.listIcon + TouchTokens.Space.m) { ReasonRow(reason: $0) }
+                    ListCard(Self.reasons, dividerInset: RowSymbol.textInset) { ReasonRow(reason: $0) }
                     Footnote("浏览器与其他 App 可按 ⌘+ / ⌘− 自行缩放；默认级数在 Mac 的「设置 › 触控」中调整")
                 }
-                .frame(maxWidth: TouchTokens.Size.readableWidth)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, TouchTokens.Space.margin)
-                .padding(.top, TouchTokens.Space.s)
-                .padding(.bottom, TouchTokens.Space.xxl)
+                .readableColumn()
             }
             .scrollIndicators(.never)
         }
@@ -46,11 +42,7 @@ private struct ReasonRow: View {
 
     var body: some View {
         HStack(spacing: TouchTokens.Space.m) {
-            Image(systemName: reason.symbol)
-                .font(TouchTokens.Font.headline.font.weight(.regular))
-                .foregroundStyle(TouchTokens.Color.tint)
-                .frame(width: TouchTokens.Size.listIcon)
-                .accessibilityHidden(true)
+            RowSymbol(symbol: reason.symbol)
             VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
                 Text(reason.title).font(TouchTokens.Font.body.font.weight(.semibold))
                 Text(reason.detail)
