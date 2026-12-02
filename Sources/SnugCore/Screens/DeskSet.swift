@@ -166,6 +166,8 @@ public final class DeskSet {
             state.desks[desk.id] = desk.state
         }
         desks[wish.id] = desk
+        // 还记着的换模式的号属于换掉的那个 Desk，跟着它作废；不能拿去 cancel 新的（号只按序号比，新 Desk 也从 1 排起）
+        switchTickets[wish.id] = nil
         desk.screenChanged(screens.states[wish.id] ?? .off)
         state.desks[wish.id] = desk.state
     }
@@ -199,11 +201,12 @@ public final class DeskSet {
             if let ticket = reshapeTickets.removeValue(forKey: wish.id) { desk.start(ticket) } else { desk.start(.reshaping) }
             busy.append(desk)
         }
-        // 排了号又用不着了：退出时屏已经不在、换比例前又改回了原来的型号
+        // 排了号又用不着了：退出时屏已经不在、换比例前又改回了原来的型号。
+        // 换模式的号不在这里收：这一轮按开头拷下的 target 换，途中（上面每个 await）新拨的那块没轮到，号留给下一轮的 switchMode，
+        // 又拨回去了由 setWishes 收；在这里丢掉的话，号还排在那块屏的队里，屏一直写着「正在切换」
         for (id, ticket) in dismissTickets.merging(reshapeTickets, uniquingKeysWith: { first, _ in first }) { desks[id]?.cancel(ticket) }
         dismissTickets = [:]
         reshapeTickets = [:]
-        switchTickets = [:]
         let reshaped = await screens.apply(target)
         // 收 Desk 按「此刻」要不要判断，不按开头拷下的 target：撤屏途中（清场、等最短在线时间、等系统摆好）
         // setWishes 可能又把这块屏要了回来，它看 Desk 还在就不再建，这里删了，下一轮建出来的屏就没有 Desk

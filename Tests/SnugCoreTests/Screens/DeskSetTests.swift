@@ -8,6 +8,11 @@ private let second = ScreenID("second")
 private let secondSpec = ScreenSpec(name: "Snug 第二块", productID: ScreenSpec.portraitProductID,
                                     serials: [200_100_000, 200_100_001, 200_100_002], maxPixels: ScreenFit.portraitPixels)
 
+/// 第三块屏：和别的事一起加进来，用来在 ScreenSet 建屏的那一下插事
+private let third = ScreenID("third")
+private let thirdSpec = ScreenSpec(name: "Snug 第三块", productID: ScreenSpec.portraitProductID,
+                                   serials: [200_200_000, 200_200_001, 200_200_002], maxPixels: ScreenFit.portraitPixels)
+
 @MainActor
 private extension Rig {
     func secondWish(_ behavior: ScreenBehavior = .touch) -> ScreenWish {
@@ -141,6 +146,36 @@ struct DeskSetTests {
         #expect(rig.windows.window(ghostty.key)?.frame == area.centered(ghosttyHome.size))
         #expect(rig.record(of: .phone) == nil)
         #expect(rig.record(of: second) == nil)
+    }
+
+    @Test("一块屏在换模式时拨了另一块，那块轮到之前又拨回来：不换，「正在切换」收掉，不一直卡着")
+    func switchAnotherMidway() async throws {
+        let rig = try Rig()
+        await rig.readyTwo()
+        var phoneWish = rig.desk.wish
+        phoneWish.behavior = .desktop
+        let thirdWish = ScreenWish(id: third, spec: thirdSpec, fit: .standard, behavior: .touch)
+        // 手机屏换完、放回窗口的那一下（这一轮已经按开头的要求决定了换谁），把第二块拨到桌面
+        var armed = true
+        rig.desk.onChange = { state in
+            guard armed, state.work == nil else { return }
+            armed = false
+            rig.set.setWishes([phoneWish, rig.secondWish(.desktop), thirdWish])
+        }
+        // 这一轮建第三块屏的时候（换模式、收号都过了），又把第二块拨回触摸
+        var armedBack = true
+        rig.displays.onCreate = {
+            guard armedBack, !armed else { return }
+            armedBack = false
+            rig.set.setWishes([phoneWish, rig.secondWish(.touch), thirdWish])
+        }
+        rig.set.setWishes([phoneWish, rig.secondWish(.touch), thirdWish])
+        await rig.set.idle()
+        #expect(!armed && !armedBack)
+        #expect(rig.set.state.desks[.phone]?.behavior == .desktop)
+        #expect(rig.set.state.desks[second]?.behavior == .touch)
+        #expect(rig.set.state.desks[second]?.work == nil)
+        #expect(rig.set.state.desks[third]?.screen == .ready(103))
     }
 
     @Test("撤一块屏，另一块不动：撤的那块按账放回，留下的那块照旧放着")

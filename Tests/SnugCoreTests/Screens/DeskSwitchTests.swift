@@ -95,6 +95,34 @@ struct DeskSwitchTests {
         #expect(rig.record?.window == ghostty.key)
     }
 
+    @Test("换的途中又拨回来（窗口已放回、还没换成另一种）：不换，也不白换一趟再换回来；「正在切换」收掉，之后放上来照常铺满")
+    func switchBackDuringSwitch() async throws {
+        let rig = try Rig()
+        await rig.ready()
+        await rig.pull(ghostty)
+        // 放回窗口、回到基准档之后（「正在切换」收掉的那一下），还没换成桌面模式的 Desk 之前拨回触摸
+        var armed = true
+        var switchedBack = false
+        rig.desk.onChange = { state in
+            if state.work == .switching(to: .touch) { switchedBack = true }
+            guard armed, state.work == nil else { return }
+            armed = false
+            rig.switchTo(.touch)
+        }
+        rig.switchTo(.desktop)
+        await rig.set.idle()
+        #expect(!armed)
+        #expect(!switchedBack)
+        #expect(rig.deskState?.behavior == .touch)
+        #expect(rig.deskState?.work == nil)
+        #expect(rig.deskState?.touch?.placed == nil)
+        #expect(rig.windows.window(ghostty.key)?.frame == ghosttyHome)
+        #expect(rig.record == nil)
+
+        await rig.pull(ghostty)
+        #expect(rig.windows.window(ghostty.key)?.frame == phoneArea)
+    }
+
     @Test("换模式时窗口放不回去（App 卡住）：照样换，账留着；下次启动按账放回")
     func stuckWindowKeepsRecord() async throws {
         let tmp = try TempDir()
