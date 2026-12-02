@@ -173,7 +173,12 @@ struct ScreenDetailSheet: View {
                         .fixedSize()
                     } label: {
                         Text("模式")
-                        Text(behavior.summary)
+                        // 说明和链接挤一行放不下（右边是分段控件），链接单独一行
+                        VStack(alignment: .leading, spacing: MacTokens.Space.xxs) {
+                            Text(behavior.summary).foregroundStyle(.secondary)
+                            HelpLink(title: "有什么不同？") { HelpPopover.modes }
+                        }
+                        .font(.callout)
                     }
                 } footer: {
                     VStack(alignment: .leading, spacing: MacTokens.Space.xs) {
@@ -182,10 +187,12 @@ struct ScreenDetailSheet: View {
                         } else if other == .limitReached {
                             Text("已达到 \(ScreenConfig.limit) 块屏幕上限，腾出位置后可添加另一方向。")
                         }
-                        Text(screen.resolution == nil ? "改型号、模式当场生效，不用重连。改名下次远程时生效。"
-                                                      : "改型号、分辨率、模式当场生效，不用重连。改名下次远程时生效。")
+                        Text("\(screen.resolution == nil ? "型号与模式" : "型号、分辨率与模式")即时生效，无需重新连接；名称下次远程连接时生效，方向添加后不可更改。")
                     }
                     .font(.callout).foregroundStyle(.secondary)
+                    // 折成两行时表单的脚注默认居中，这里和上面的行左对齐
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .sheetForm()
@@ -340,4 +347,11 @@ private struct CustomScreenForm: View {
             height = size.height
         }
     }
+}
+
+extension HelpPopover {
+    /// 屏幕详情模式下面的「有什么不同？」：一种一段，最后写各类设备默认用哪种
+    static let modes = HelpPopover(title: "两种模式有什么不同",
+                                   reasons: ScreenBehavior.allCases.map { HelpReason(symbol: $0.symbol, title: $0.title, detail: $0.brief) },
+                                   footnote: ScreenBehavior.defaultsText)
 }

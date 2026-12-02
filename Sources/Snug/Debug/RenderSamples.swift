@@ -118,6 +118,7 @@ enum RenderSamples {
             RenderSample(name: "settings-help-ready") { AnyView(ReadyNotice.why(Remotes.all.map(\.identity))) },
             RenderSample(name: "settings-help-ready-dark", dark: true) { AnyView(ReadyNotice.why(Remotes.all.map(\.identity))) },
             RenderSample(name: "settings-help-screens") { AnyView(HelpPopover.manyScreens) },
+            RenderSample(name: "settings-help-modes") { AnyView(HelpPopover.modes) },
             page("settings-screens-legacy") { s in s.config = AppConfig() },
             page("settings-screens-trouble") { s in
                 s.config = sampleConfig(count: ScreenConfig.limit)
