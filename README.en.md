@@ -239,13 +239,13 @@ Once turned on in the Touch page of Settings, a camera button appears to the lef
 
 <h1 id="desktop">🖥 Desktop Mode</h1>
 
-Fills the controlling device's screen, removing the black bars above, below, or beside the remote picture; multiple windows arranged freely, with keyboard, mouse, and trackpad working as usual.
+Fills the controlling device's screen, removing the black bars above, below, or beside the remote picture, with larger, sharper text; multiple windows arranged freely, with keyboard, mouse, and trackpad working as usual.
 
 **Use cases**: remote control from a computer; an iPad with a Magic Keyboard; phones and tablets with a Bluetooth keyboard and mouse.
 
-### No Black Bars
+### No Black Bars, Larger Text
 
-The screen is created at the controlling device's resolution and filled edge to edge, with no black bars; the notch area on MacBooks is left clear, pixel for pixel, with text at native size.
+Remote desktop apps shrink the whole desktop onto the controlling device, leaving black bars and shrinking text along with it. Snug sizes the screen to the controlling device and renders it at 2x HiDPI: the picture fills the screen with no black bars, and text is enlarged without losing sharpness. For computers, the screen matches the controlling device's resolution; the notch area on MacBooks is left clear, pixel for pixel, with text at native size.
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/macbook-uu-original.4c593493.png" width="46%" alt="UU Remote alone on a MacBook Air: the 4K display with black bars above and below, and smaller text"> <img src="https://dl.zephyrxiang.com/snug/media/macbook-snug.32bf15ab.png" width="46%" alt="Snug in desktop mode on a MacBook Air: the same window fills the screen, with text at native size"><br><sub>Same window · Left: UU Remote alone · Right: Snug in desktop mode</sub></p>
 

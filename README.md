@@ -241,13 +241,13 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <h1 id="desktop">🖥 桌面模式</h1>
 
-画面铺满控制端屏幕，去除远控画面上下、左右的黑边；多个窗口自由排布，键盘、鼠标与触控板照常使用。
+画面铺满控制端屏幕，去除远控画面上下、左右的黑边，文字更大、更清晰；多个窗口自由排布，键盘、鼠标与触控板照常使用。
 
 **使用场景**：电脑远程；iPad 接妙控键盘；手机、平板接蓝牙键盘鼠标。
 
-### 去黑边
+### 去黑边、字更大
 
-屏幕按控制端的分辨率建立，画面铺满、无黑边；带刘海的 MacBook 避让顶部区域，像素级对应，文字与本机一致。
+远控原版将整块桌面缩小显示于控制端，留有黑边，文字随之变小。Snug 屏幕按控制端确定比例与尺寸，以 2 倍 HiDPI 渲染：画面铺满、无黑边，文字放大而不失清晰。电脑屏幕与控制端分辨率一致，带刘海的 MacBook 避让顶部区域，像素级对应，文字与本机一致。
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/macbook-uu-original.4c593493.png" width="46%" alt="MacBook Air 上的 UU远程 原版：4K 屏画面上下留黑边，文字缩小"> <img src="https://dl.zephyrxiang.com/snug/media/macbook-snug.32bf15ab.png" width="46%" alt="MacBook Air 上的 Snug 桌面模式：同一窗口铺满，文字与本机一致"><br><sub>同一窗口 · 左：UU远程 原版 · 右：Snug 桌面模式</sub></p>
 
