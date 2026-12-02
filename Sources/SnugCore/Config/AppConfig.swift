@@ -6,8 +6,8 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var screens = [ScreenConfig.legacyPhone(.standard, enabled: true)]
     /// 提前准备虚拟屏：开着的屏常驻、不等远程，给不随时认屏的远控（只在启动时认的、每次连接时认的）。默认关，只在开着时写进配置
     public var keepScreensReady = false
-    /// 指针和 Dock 同在 Snug 虚拟屏时，暂时开启 Dock 自动隐藏
-    public var autoHideVirtualDock = false
+    /// 程序坞不移入 Snug 屏幕：指针停在 Snug 屏底边时 Dock 不搬过去，留在本机屏幕上（主屏那块除外，见 DockFence）。默认关，只在开着时写进配置
+    public var keepDockOff = false
     /// 设为主屏的那块，常驻、不随远程建撤；nil 表示不改主屏（默认）
     public var mainScreen: ScreenID?
     /// 下一块新加的屏至少用哪一段序列号（只增不减：删掉的屏的号也不回收，免得系统把旧屏的记忆套到新屏上）
@@ -86,7 +86,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case screens, keepScreensReady, autoHideVirtualDock, mainScreen, nextSerialBlock, phoneScreen, gestures, screenshot, zoomSteps, tabletZoomSteps, phone, welcomed
+        case screens, keepScreensReady, keepDockOff, mainScreen, nextSerialBlock, phoneScreen, gestures, screenshot, zoomSteps, tabletZoomSteps, phone, welcomed
         case updateSource, lastVersion
     }
 
@@ -118,7 +118,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
             screens = [.legacyPhone(phone, enabled: enabled)]
         }
         keepScreensReady = (try? c.decodeIfPresent(Bool.self, forKey: .keepScreensReady)) ?? d.keepScreensReady
-        autoHideVirtualDock = try c.decodeIfPresent(Bool.self, forKey: .autoHideVirtualDock) ?? d.autoHideVirtualDock
+        keepDockOff = (try? c.decodeIfPresent(Bool.self, forKey: .keepDockOff)) ?? d.keepDockOff
         mainScreen = (try? c.decodeIfPresent(ScreenID.self, forKey: .mainScreen)).flatMap { id in screens.contains { $0.id == id } ? id : nil }
         nextSerialBlock = ((try? c.decodeIfPresent(Int.self, forKey: .nextSerialBlock)) ?? 0).clamped(to: 0...Self.maxSerialBlock)
         gestures = try c.decodeIfPresent(Bool.self, forKey: .gestures) ?? d.gestures
@@ -147,7 +147,7 @@ extension AppConfig {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(screens, forKey: .screens)
         if keepScreensReady { try c.encode(keepScreensReady, forKey: .keepScreensReady) }
-        if autoHideVirtualDock { try c.encode(autoHideVirtualDock, forKey: .autoHideVirtualDock) }
+        if keepDockOff { try c.encode(keepDockOff, forKey: .keepDockOff) }
         try c.encodeIfPresent(mainScreen, forKey: .mainScreen)
         try c.encode(nextSerialBlock, forKey: .nextSerialBlock)
         // 2.5 按保存的型号和尺寸建屏。没有可沿用的屏时，写成关着的默认手机。

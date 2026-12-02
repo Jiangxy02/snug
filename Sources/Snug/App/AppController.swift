@@ -1,6 +1,7 @@
 // AppController：把远控的观测、会话层和屏幕调度接在一起。
 // 每 0.5 秒一拍：适配器给出观测 → 会话层判断连没连、是不是同一次远程 → ScreenPlan 按配置算出要哪些屏，交给 DeskSet。
-// 要翻译手势的屏在时开手势翻译，范围跟着那几块屏走。全仓唯一写配置的地方；界面只读 state，意图见 AppController+Intents
+// 要翻译手势的屏在时开手势翻译，开着「程序坞不移入 Snug 屏幕」时拦 Snug 屏的底边，范围都跟着那几块屏走。
+// 全仓唯一写配置的地方；界面只读 state，意图见 AppController+Intents
 import AppKit
 import SnugCore
 import SnugSystem
@@ -30,7 +31,7 @@ final class AppController: Sendable {
     private let remotes = Remotes.all.map { $0.adapter.init() }
     private var session = RemoteSession()
     private let touch: TouchTap
-    let dock: DockAutoHide
+    private let dockFence = DockFenceTap()
     private var watcher: DisplayWatcher?
     private var tickTimer: Timer?
     private var lastTickAt: Date?
@@ -43,7 +44,6 @@ final class AppController: Sendable {
     init(paths: SnugPaths, preview: Bool = false) {
         self.preview = preview
         store = ConfigStore(url: paths.config)
-        dock = DockAutoHide(restoreURL: paths.dockRestore)
         let devices = Self.loadDevices()
         let helper = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])
         let windows = WindowService()
@@ -96,7 +96,6 @@ final class AppController: Sendable {
 
     /// 开始监控。有权限的话先把上次没放回去的窗口放回去
     func start() {
-        dock.restore()
         desks.onChange = { [weak self] desks in self?.desksChanged(desks) }
         desks.onGone = { [weak self] gone in self?.catalog.forget(gone) }
         touch.onCloseWindow = { [weak self] window in self?.desks.closePlaced(window: window) }
@@ -108,6 +107,7 @@ final class AppController: Sendable {
         let watcher = DisplayWatcher { [weak self] in
             self?.desks.displaysChanged()
             self?.syncGestures()
+            self?.syncDockFence()
         }
         watcher.start()
         self.watcher = watcher
@@ -129,7 +129,6 @@ final class AppController: Sendable {
     func stopMonitoring() {
         tickTimer?.invalidate()
         tickTimer = nil
-        dock.restore()
         watcher?.stop()
         remotes.forEach { $0.stop() }
     }
@@ -149,7 +148,6 @@ final class AppController: Sendable {
         handle(session.update(readings, now: now))
         noteUnseenScreens(readings)
         keepPointerOffSnugScreens()
-        syncDock()
         if now.timeIntervalSince(lastVerifyAt) >= Self.verifyInterval {
             lastVerifyAt = now
             desks.verifyPlacement()
@@ -248,6 +246,7 @@ final class AppController: Sendable {
         // 截图所在的屏没了：浮着的截图、裁剪中的、正给它截的一并收掉，不然下次连上还盖着旧截图
         screenshots.dismiss(outside: Set(desks.desks.compactMap { $0.value.display == nil ? nil : $0.key }))
         syncGestures()
+        syncDockFence()
     }
 
     private func screenshotChanged(_ overlay: ScreenshotOverlay?) {
@@ -275,9 +274,10 @@ final class AppController: Sendable {
         state.update(\.gesturesFailed, !touch.setRegions(covered.map(\.region)))
     }
 
-    func syncDock() {
-        dock.update(enabled: store.config.autoHideVirtualDock && !state.quitting,
-                    displays: state.desks.desks.values.compactMap(\.display))
+    /// 开着「程序坞不移入 Snug 屏幕」时拦每块 Snug 屏的底边（主屏那块除外，见 DockFence）。
+    /// 跟着屏走：建撤时从 desksChanged、换档和屏幕重排（含设主屏）时从 DisplayWatcher 调到这里
+    func syncDockFence() {
+        dockFence.set(store.config.keepDockOff ? state.desks.desks.values.compactMap(\.display) : [])
     }
 
     private func screenName(_ id: ScreenID) -> String {

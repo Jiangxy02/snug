@@ -22,21 +22,16 @@ struct ConfigModelTests {
         try JSONDecoder().decode(AppConfig.self, from: Data(json.utf8))
     }
 
-    @Test("user 升级后自动隐藏 Dock 默认关闭，保存的开关重启后生效")
-    func virtualDockAutoHideRoundTrip() throws {
-        // Given：旧配置中没有自动隐藏 Dock 的开关
-        let old = try decode(#"{"gestures":false}"#)
-        let enabled = try decode(#"{"gestures":false,"autoHideVirtualDock":true}"#)
-
-        // When：Snug 保存旧配置和开启后的配置
-        let encoder = JSONEncoder()
-        let oldJSON = try JSONSerialization.jsonObject(with: encoder.encode(old)) as? [String: Any]
-        let enabledJSON = try JSONSerialization.jsonObject(with: encoder.encode(enabled)) as? [String: Any]
-
-        // Then：旧配置沿用关闭，开启后的值保留
-        #expect(oldJSON?["autoHideVirtualDock"] == nil)
-        #expect(enabledJSON?["autoHideVirtualDock"] as? Bool == true)
-        #expect(!enabled.gestures)
+    @Test("程序坞不移入 Snug 屏幕：旧配置里没有就是关，只在开着时写进配置；类型写错按关读，不把整份配置判为损坏")
+    func keepDockOff() throws {
+        #expect(try !decode(#"{"gestures":false}"#).keepDockOff)
+        let on = try decode(#"{"keepDockOff":true}"#)
+        #expect(on.keepDockOff)
+        let saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(on)) as? [String: Any]
+        #expect(saved?["keepDockOff"] as? Bool == true)
+        let off = try JSONSerialization.jsonObject(with: JSONEncoder().encode(AppConfig())) as? [String: Any]
+        #expect(off?["keepDockOff"] == nil)
+        #expect(try !decode(#"{"keepDockOff":"yes"}"#).keepDockOff)
     }
 
     @Test("2.5 的配置迁成一块竖屏手机屏：名字、身份不变，开关沿用总开关，型号沿用（没写类别的都是手机）")
