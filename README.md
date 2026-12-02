@@ -20,7 +20,7 @@
   <a href="https://trendshift.io/repositories/355549?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-355549" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/355549/daily" alt="Trendshift #21 Repository Of The Day" width="250" height="55"></a>
 </p>
 
-[下载](#-下载) · [快速上手](#-快速上手) · [专属屏幕](#-每台设备专属屏幕) · [两种模式](#-两种模式) · [触摸模式](#-触摸模式) · [桌面模式](#-桌面模式) · [对比](#-与其他方案的对比) · [安装](#-安装) · [使用](#-使用方式) · [限制](#-已知限制) · [开发](#-开发)
+[下载](#download) · [快速上手](#quick-start) · [专属屏幕](#screens) · [两种模式](#modes) · [触摸模式](#touch) · [桌面模式](#desktop) · [对比](#compare) · [安装](#install) · [使用](#usage) · [限制](#limits) · [开发](#development)
 
 <br>
 
@@ -33,16 +33,18 @@
 
 | 日期 | 公告 |
 | :--- | :--- |
-| **2026‑12‑02** | ✨ **触摸 · 桌面两种模式**：每块屏幕可选触摸或桌面模式，与设备无关；iPad 接妙控键盘、手机接键盘鼠标时选用桌面模式，多窗口自由排布，如同外接显示器；参见[两种模式](#-两种模式)。 |
-| **2026‑11‑30** | 🆕 **新增连连控**：已支持 [连连控](https://www.asklink.com)，屏幕与 App 资源库同 UU远程；连连控的单指滑用于平移画面，滚动改为按住再拖，参见[原生手势](#原生手势)；首次使用参见[快速上手](#-快速上手)。 |
-| **2026‑11‑26** | 🆕 **新增向日葵**：向日葵官方适配的 [Snug · 向日葵版](https://github.com/skyvense/snug-sunlogin) 已发布，支持 macOS 与 Windows 被控端；由向日葵官方独立开发与维护，下载与反馈请至该仓库，参见[社区移植](#-社区移植)。谨此感谢向日葵官方的适配。 |
-| **2026‑11‑23** | 🆕 **新增 CrossDesk**：已支持免费、开源的远控软件 [CrossDesk](https://github.com/kunkundi/crossdesk)，屏幕、原生手势与 App 资源库同 UU远程；首次使用参见[快速上手](#-快速上手)。 |
+| **2026‑12‑02** | ✨ **触摸 · 桌面两种模式**：每块屏幕可选触摸或桌面模式，与设备无关；iPad 接妙控键盘、手机接键盘鼠标时选用桌面模式，多窗口自由排布，如同外接显示器；参见[两种模式](#modes)。 |
+| **2026‑11‑30** | 🆕 **新增连连控**：已支持 [连连控](https://www.asklink.com)，屏幕与 App 资源库同 UU远程；连连控的单指滑用于平移画面，滚动改为按住再拖，参见[原生手势](#原生手势)；首次使用参见[快速上手](#quick-start)。 |
+| **2026‑11‑26** | 🆕 **新增向日葵**：向日葵官方适配的 [Snug · 向日葵版](https://github.com/skyvense/snug-sunlogin) 已发布，支持 macOS 与 Windows 被控端；由向日葵官方独立开发与维护，下载与反馈请至该仓库，参见[社区移植](#ports)。谨此感谢向日葵官方的适配。 |
+| **2026‑11‑23** | 🆕 **新增 CrossDesk**：已支持免费、开源的远控软件 [CrossDesk](https://github.com/kunkundi/crossdesk)，屏幕、原生手势与 App 资源库同 UU远程；首次使用参见[快速上手](#quick-start)。 |
 | **2026‑11‑18** | 💎 **致 UU远程 VIP 用户**：UU远程 自 2026 年 12 月 1 日起将多屏、虚拟屏等功能纳入 VIP。Snug 基于虚拟屏架构，若你恰为 UU远程 VIP 用户，欢迎一试。 |
-| **2026‑11‑18** | 🤝 **立场**：Snug 为独立社区项目，与 UU远程 无商业关联。是否开通 VIP，请依自身对 UU远程 的需求决定，不必为 Snug 专门开通。对接部分为可替换的适配层，欢迎提 PR 接入其他远控或 fork 自行适配，详见[开发](#-开发)。 |
+| **2026‑11‑18** | 🤝 **立场**：Snug 为独立社区项目，与 UU远程 无商业关联。是否开通 VIP，请依自身对 UU远程 的需求决定，不必为 Snug 专门开通。对接部分为可替换的适配层，欢迎提 PR 接入其他远控或 fork 自行适配，详见[开发](#development)。 |
 
 > 承接自 [aoyamashou/UUyc-companion](https://github.com/aoyamashou/UUyc-companion)（UU远程伴侣，作者 AoyamaShou，MIT 许可），完整保留原作者的版权声明与提交历史。2.0 起以手机屏为核心重新设计，2.6 起扩展至平板与电脑，2.12 起每块屏幕可选触摸或桌面模式。
 
-## 📥 下载
+<br>
+
+<h1 align="center" id="download">📥 下载</h1>
 
 <img src="Assets/AppIcon/AppIcon-1024.png" width="88" align="left" alt="Snug 图标">
 
@@ -59,9 +61,11 @@
 
 > 使用向日葵：参见官方适配的 [Snug · 向日葵版](https://github.com/skyvense/snug-sunlogin)，支持 macOS 与 Windows。
 >
-> Windows 被控端：参见 [社区移植](#-社区移植)。
+> Windows 被控端：参见 [社区移植](#ports)。
 
-## 🚀 快速上手
+<br>
+
+<h1 align="center" id="quick-start">🚀 快速上手</h1>
 
 按所用远控操作；首次设置后，日常直接连接即可。
 
@@ -75,14 +79,16 @@
 | 6. 使用 | 手机屏显示 App 资源库，轻点 App 或窗口即铺满全屏 | 同左 | 同左；滚动为按住约半秒再拖，参见[原生手势](#原生手势) |
 
 - **平板、电脑或横屏手机**：先在设置「屏幕」页添加对应屏幕，连接后选择该屏
-- **键盘、鼠标操作**：在屏幕详情或屏上「屏幕设置」中将该屏切换为桌面模式，参见 [两种模式](#-两种模式)
+- **键盘、鼠标操作**：在屏幕详情或屏上「屏幕设置」中将该屏切换为桌面模式，参见 [两种模式](#modes)
 - **CrossDesk 何时再重启**：仅在菜单栏提示「重启 CrossDesk 以识别新屏幕」时，如新增屏幕后、Mac 重启后 CrossDesk 先于 Snug 启动时
 - **连连控未开启「提前准备虚拟屏」时**：Snug 的屏在连接后建立，本次连接的显示器列表中没有它，菜单栏提示「重新连接 连连控 以识别新屏幕」；断开后 15 秒内重新连接即可选择
-- 更多用法参见 [使用方式](#-使用方式)；CrossDesk 的细节参见 [CrossDesk 使用说明](docs/remotes/crossdesk.md)
+- 更多用法参见 [使用方式](#usage)；CrossDesk 的细节参见 [CrossDesk 使用说明](docs/remotes/crossdesk.md)
 
-## 📐 每台设备，专属屏幕
+<br>
 
-远控软件将整块桌面等比缩放至控制端：比例不符即留黑边，文字与控件随之缩小。Snug 为每台控制端新增一块比例匹配的屏幕，按机型确定比例与尺寸；屏上的操作方式由[模式](#-两种模式)决定，与设备无关。
+<h1 align="center" id="screens">📐 每台设备，专属屏幕</h1>
+
+远控软件将整块桌面等比缩放至控制端：比例不符即留黑边，文字与控件随之缩小。Snug 为每台控制端新增一块比例匹配的屏幕，按机型确定比例与尺寸；屏上的操作方式由[模式](#modes)决定，与设备无关。
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/compare-uu-original.cf4158d1.png" width="36%" alt="UU远程 原版：整块桌面缩小显示于手机屏幕"> <img src="https://dl.zephyrxiang.com/snug/media/phone-claude-code.93e21d9d.png" width="36%" alt="Snug：窗口铺满全屏，字号放大"><br><sub>同一内容 · 左：UU远程 原版 · 右：Snug</sub></p>
 
@@ -107,7 +113,7 @@
 | 分辨率 | 手机、平板可调：比例不变，调高后一屏装下更多内容，参见 [分辨率](#分辨率) |
 | 方向 | 竖屏或横屏，添加时选定 |
 | 名字 | 显示于远控的屏幕列表，便于识别 |
-| 模式 | 触摸或桌面，随时切换，参见 [两种模式](#-两种模式) |
+| 模式 | 触摸或桌面，随时切换，参见 [两种模式](#modes) |
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-add-screen.f8d1c63d.png" width="46%" alt="添加屏幕：选定设备、方向、型号与名字"><br><sub>添加屏幕：设备 · 方向 · 型号 · 名字</sub></p>
 
@@ -148,21 +154,23 @@
 - **取消**：设置中改回「不改」；菜单栏「取消设为主屏」；触摸模式屏幕上「屏幕设置」中的「取消主屏」。回到 Mac 本机使用前请先取消；Mac 已锁屏时，远程连接后在此屏取消
 - **远程结束**：此屏及屏上的窗口原样保留，下次连接接续使用；取消设为主屏或退出 Snug 后，窗口归位，主屏与排布自动还原
 
-## 🔀 两种模式
+<br>
+
+<h1 align="center" id="modes">🔀 两种模式</h1>
 
 每块屏幕可选「触摸」或「桌面」模式，与设备无关：触摸模式面向手指操作，桌面模式面向键盘、鼠标与触控板。
 
 | | ✋ 触摸 | 🖥 桌面 |
 | :--- | :--- | :--- |
-| 适合 | 手指或触控笔直接操作，一次专注一个 App | 键盘、鼠标或触控板，同时查看多个窗口 |
-| 窗口 | 单个窗口铺满整块屏幕 | 多个窗口自由排布，保持原有大小 |
+| 使用场景 | 手机竖握、横握；平板以手指或触控笔操作 | 电脑远程；iPad 接妙控键盘；手机、平板接键盘鼠标 |
+| 窗口 | 单个窗口铺满整块屏幕，专注一个 App | 多个窗口自由排布，保持原有大小 |
 | 操作 | 单指滑动滚动 · 长按选择 · 长按松开右键 | 点按与拖动按鼠标处理，不转换手势 |
 | 字号 | 终端与代码编辑器可单独调整，手机上默认放大 | 不调整，可在 App 中按 ⌘+ / ⌘− 缩放 |
 | App 资源库 | 屏幕首页 | 左边缘小竖条打开 |
 | 截图 | 支持 | 不支持 |
 | 默认用于 | 手机、平板 | 电脑 |
 
-- **按用法选择**：手机竖握、平板手指操作，选用触摸；iPad 接妙控键盘、手机接键盘鼠标或电脑远程，选用桌面
+- **默认按设备，随用法切换**：未选择时按设备类别；同一台 iPad，手指操作用触摸，接上妙控键盘改用桌面
 - **三处切换**：设置中的屏幕详情、触摸模式屏幕上的「屏幕设置」、桌面模式 App 资源库顶部，三处读写同一设置
 - **即时生效**：无需重新连接；切换前，屏幕上的窗口先行还原
 - **逐项对照**：屏幕详情与「屏幕设置」中均有「两种模式有什么不同？」
@@ -171,9 +179,17 @@
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/settings-screen-detail.00631a7c.png" width="46%" alt="设置中的屏幕详情：型号、方向、分辨率与模式"> <img src="https://dl.zephyrxiang.com/snug/media/settings-modes-help.0c0a12d1.png" width="30%" alt="「两种模式有什么不同」说明"><br><sub>设置 · 左：屏幕详情中的模式 · 右：「有什么不同？」</sub></p>
 
-## ✋ 触摸模式
+<br>
+
+<h1 align="center" id="touch">✋ 触摸模式</h1>
 
 单个窗口铺满屏幕，触屏操作转换为 iPhone 手势；App 资源库为屏幕首页。手机、平板默认使用。
+
+### 使用场景
+
+- **手机**：竖握查看终端、文档与消息；横握处理代码与宽幅页面
+- **平板**：以手指或触控笔直接操作，无需外接键盘与触控板
+- **随身远程**：通勤、外出等不便携带键盘鼠标的场合，触屏即可完成操作
 
 ### App 资源库
 
@@ -264,9 +280,19 @@ Snug 呈现的是 Mac 上的原生窗口，适用于任意 App，不绑定特定
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-screenshot-thumbnail.3dfb4e94.png" width="30%" alt="截图后左下角显示缩略图"> <img src="https://dl.zephyrxiang.com/snug/media/phone-screenshot-crop.0bd33902.png" width="30%" alt="裁剪：拖动四角或四边收窄选区"><br><sub>左：截图后显示缩略图 · 右：轻点进入裁剪</sub></p>
 
-## 🖥 桌面模式
+<br>
 
-多个窗口自由排布，如同外接显示器；点按与拖动按鼠标处理。电脑默认使用；iPad 接妙控键盘、手机接键盘鼠标时亦可选用。
+<h1 align="center" id="desktop">🖥 桌面模式</h1>
+
+多个窗口自由排布，如同外接显示器；点按与拖动按鼠标处理。电脑默认使用。
+
+### 使用场景
+
+- **电脑远程**：MacBook、Windows 电脑远程 Mac，分辨率与本机一致，全屏无黑边
+- **iPad 接妙控键盘**：触控板与键盘照常使用，多个窗口并排处理
+- **手机、平板接键盘鼠标**：蓝牙键盘鼠标接入后，按电脑方式操作
+
+### 窗口与操作
 
 - **保留电脑操作**：不转换手势，不调整字号，键盘、鼠标与触控板保持原样
 - **窗口原样**：移入的窗口保持原有大小，居中显示；同屏排布多个窗口
@@ -283,7 +309,9 @@ Snug 呈现的是 Mac 上的原生窗口，适用于任意 App，不绑定特定
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.e3156ec6.png" width="38%" alt="桌面模式 App 资源库：左边缘小竖条打开，窗口按所在位置分组，一键切换、移到此屏幕、还原"><br><sub>桌面模式：左边缘小竖条打开 App 资源库</sub></p>
 
-## 🆚 与其他方案的对比
+<br>
+
+<h1 align="center" id="compare">🆚 与其他方案的对比</h1>
 
 | 方案 | 局限 | Snug |
 | :--- | :--- | :--- |
@@ -294,13 +322,15 @@ Snug 呈现的是 Mac 上的原生窗口，适用于任意 App，不绑定特定
 - **AI 助手的远程控制**：如 Claude Remote Control、ChatGPT 中的 Codex，均绑定单一产品
 - **UU远程 自带终端**：运行于 UU远程 自身的 tmux，无法接续电脑上进行中的工作（如终端中的 Claude Code）
 
-## 📦 安装
+<br>
+
+<h1 align="center" id="install">📦 安装</h1>
 
 > **系统要求**：被控端 macOS 14 及更新版本。两端使用 [UU远程](https://uuyc.163.com/)、[CrossDesk](https://github.com/kunkundi/crossdesk) 或 [连连控](https://www.asklink.com)；使用向日葵参见 [Snug · 向日葵版](https://github.com/skyvense/snug-sunlogin)。
 
 **下载安装（推荐）**
 
-1. 从「[下载](#-下载)」一节获取安装包（中国大陆推荐国内源）
+1. 从「[下载](#download)」一节获取安装包（中国大陆推荐国内源）
 2. 将 Snug 拖入「应用程序」并打开
 3. 按欢迎页提示授予辅助功能权限（macOS 27 起名为「设备控制和数据访问」）
 
@@ -332,10 +362,12 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 </details>
 
-## 🧭 使用方式
+<br>
+
+<h1 align="center" id="usage">🧭 使用方式</h1>
 
 1. **添加屏幕**（按需）：默认仅一块竖屏「Snug 手机屏」；平板、电脑或横屏手机，在设置「屏幕」页添加并选定型号
-2. **选择模式**（按需）：默认按设备；接键盘、鼠标时选用桌面模式，参见 [两种模式](#-两种模式)
+2. **选择模式**（按需）：默认按设备；接键盘、鼠标时选用桌面模式，参见 [两种模式](#modes)
 3. **切换屏幕**：连接后，在远控的屏幕列表中选择对应屏幕
 4. **选择 App 或窗口**：触摸模式在 App 资源库中轻点 App 或窗口，即铺满全屏；桌面模式轻点左边缘的小竖条打开 App 资源库
 5. **切换窗口**：触摸模式轻点底部指示条返回 App 资源库；另选窗口时，原窗口自动归位
@@ -343,7 +375,9 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 > 💡 建议将 UU远程 画质调至最高：画质较低时画面模糊，平板上尤为明显；平板仍偏软时，可将分辨率调至「最清晰」，参见 [分辨率](#分辨率)。
 
-## 🔒 隔离与还原
+<br>
+
+<h1 align="center" id="isolation">🔒 隔离与还原</h1>
 
 - **仅改动 Snug 屏幕**：不关闭任何屏幕，不改动其他窗口；未切换至 Snug 屏幕时，远控与原版一致。主屏默认不变；启用「设为主屏」后，所选屏幕常驻为主屏，取消或退出 Snug 后自动还原
 - **撤屏前清场**：在 Snug 屏幕上直接打开的窗口，撤屏前移至主屏，不被挤至角落
@@ -352,7 +386,9 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **无响应时保持原状**：App 暂无响应时不强行移动窗口，并在屏上说明原因
 - **不收集数据**：除检查更新外不连接任何服务器，不收集任何数据；截图仅存入本机剪贴板，不留存
 
-## 🚧 已知限制
+<br>
+
+<h1 align="center" id="limits">🚧 已知限制</h1>
 
 | 限制 | 说明 |
 | :--- | :--- |
@@ -371,7 +407,9 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 各项限制的成因见 [工作原理](docs/how-it-works.md#已知限制的技术原因)。
 
-## 🔧 开发
+<br>
+
+<h1 align="center" id="development">🔧 开发</h1>
 
 开发、发布与运营统一由命令行 `snug` 完成：命令按分组组织，各分组自带说明；生成的文件统一存放于 `.snug/`，不纳入版本控制。
 
@@ -397,14 +435,18 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 
 **接入其他远控**：架构已调整就绪，核心不依赖任何一家远控，接一家新的只加它自己的适配器。欢迎提 PR 接入，或 fork 后自行接入：[接入新的远控](docs/remotes/README.md)
 
-## 🧹 卸载
+<br>
+
+<h1 align="center" id="uninstall">🧹 卸载</h1>
 
 1. 在菜单栏退出 Snug（窗口先行还原）
 2. 将「应用程序」中的 Snug 移至废纸篓
 3. 可选：删除设置与日志 `rm -rf ~/Library/Application\ Support/Snug ~/Library/Logs/Snug.log*`
 4. 可选：在系统设置「辅助功能」中移除 Snug；开启过截图的，一并在「录屏与系统录音」中移除
 
-## 🌐 社区移植
+<br>
+
+<h1 align="center" id="ports">🌐 社区移植</h1>
 
 移植版本按开发方分为两类：
 
@@ -427,13 +469,17 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 
 各移植版本由其开发方独立开发、发布与维护。本仓库仅开发与测试 macOS 版，未测试上述移植版本；使用问题请至对应仓库反馈。
 
-## ☕ 赞助
+<br>
+
+<h1 align="center" id="sponsor">☕ 赞助</h1>
 
 Snug 免费开源。如果它帮到了你，欢迎请我喝杯咖啡，支持后续的开发与维护。
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/sponsor-wechat.e4a93cbc.jpg" width="30%" alt="微信支付收款码"> <img src="https://dl.zephyrxiang.com/snug/media/sponsor-alipay.bd597066.jpg" width="27%" alt="支付宝收款码"><br><sub>微信 · 支付宝</sub></p>
 
-## 🙏 致谢
+<br>
+
+<h1 align="center" id="thanks">🙏 致谢</h1>
 
 首先，谨向 **[UU远程](https://uuyc.163.com/)** 致以诚挚的敬意。
 
@@ -454,10 +500,14 @@ Snug 免费开源。如果它帮到了你，欢迎请我喝杯咖啡，支持后
 - 社区 PR 作者：bubble、gencheng liu、Rongzheng Liu（#10，全屏桌面空间下读取 UU远程 窗口）；yupeng（#26，跨屏窗口经主屏中转）；李小双（#30、#36，断线后立即结束远程、撤屏前与断线等待期内移开指针）；LI Long（#31，多屏窗口归位与菜单栏定位的排查）；11ze（#39，降低后台扫描与辅助功能读取开销）；eltociear（#40，日文版 README）；Nexmoe（#58，CrossDesk 初版适配）；rangerTao（#57，UU远程 切屏误判断线的定位与修复思路；#61，电脑屏侧边切换的思路与初版）
 - 虚拟屏的实现参考了 [DeskPad](https://github.com/Stengo/DeskPad)、[Side Screen](https://github.com/tranvuongquocdat/SideScreen) 与 Chromium 的相关代码
 
-## ⭐ Star 趋势
+<br>
+
+<h1 align="center" id="stars">⭐ Star 趋势</h1>
 
 <p align="center"><a href="https://www.star-history.com/#zephyr4123/snug&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=zephyr4123/snug&type=Date&theme=dark"><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=zephyr4123/snug&type=Date"><img src="https://api.star-history.com/svg?repos=zephyr4123/snug&type=Date" width="80%" alt="Snug 的 GitHub Star 数随时间的变化"></picture></a></p>
 
-## 📄 许可证
+<br>
+
+<h1 align="center" id="license">📄 许可证</h1>
 
 [MIT](LICENSE) © 2026 AoyamaShou，© 2026 zephyr4123
