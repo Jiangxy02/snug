@@ -26,7 +26,7 @@ final class DesktopLibrary: NSObject, NSWindowDelegate {
     private var closeWhenDone = false
     private var screenObserver: (any NSObjectProtocol)?
     private var closed = false
-    private var owner: String { "computer/\(id.rawValue)" }
+    private var owner: String { "desktop/\(id.rawValue)" }
 
     init(id: ScreenID, state: AppState, catalog: AppCatalog, intents: any DesktopIntents) {
         self.id = id

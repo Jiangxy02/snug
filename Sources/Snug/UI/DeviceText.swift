@@ -166,11 +166,6 @@ extension ScreenResolution.Clarity {
         }
     }
 
-    /// 型号页那一行的短说法
-    var short: String {
-        if case .soft = self { "画面略软" } else { "最清晰" }
-    }
-
     var isSharp: Bool {
         if case .soft = self { false } else { true }
     }
