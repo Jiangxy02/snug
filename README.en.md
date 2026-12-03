@@ -91,7 +91,7 @@ Follow the column for your remote desktop app; after the first setup, connect as
 - **Tablet, computer, or landscape phone**: add the screen on the Screens page of Settings first, then choose it after connecting
 - **Keyboard and mouse**: switch the screen to desktop mode; see [Two Modes](#modes)
 - **Picture quality**: set the remote app's picture quality to the highest; if a tablet still looks soft, set the resolution to 「最清晰」 (Sharpest); see [Resolution](#resolution)
-- **CrossDesk and AskLink**: when to restart or reconnect, see [Known Limitations](docs/limitations.en.md)
+- **CrossDesk and AskLink**: when to restart or reconnect, see [Known Limitations](docs/guide/limitations.en.md)
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="Welcome window: how it works and the Accessibility permission"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="The General page of Settings: launch at login, permissions, and software update"><br><sub>Welcome window · Settings: General</sub></p>
 
@@ -145,7 +145,7 @@ Optional, off by default; at the bottom of the Screens page in Settings. The cho
 - **Turning it off**: 「不改」 (No change) in Settings, 「取消设为主屏」 (Cancel Main Display) in the menu bar, or 「取消主屏」 (Cancel Main) in this screen's Screen Settings; turn it off before working at the Mac again
 - **When a session ends**: the screen and the windows on it stay as they are, ready for the next connection; turning the setting off or quitting Snug returns the windows and restores the main display and arrangement
 
-Why the screen stays in place: [How It Works](docs/how-it-works.md#设为主屏) (in Chinese).
+Why the screen stays in place: [How It Works](docs/architecture/how-it-works.md#设为主屏) (in Chinese).
 
 ### Dock Stays on Your Mac
 
@@ -290,7 +290,7 @@ A slim tab on the screen's left edge, opened with a tap; for switching and movin
 
 <h1 id="limits">🚧 Known Limitations</h1>
 
-Relies on undocumented macOS APIs and may break after a major macOS update. Snug is not an official product and is unaffiliated with UU Remote, CrossDesk, AskLink, or their developers; their updates may affect some features. Other limitations, such as how each remote app detects screens and differences in gestures, along with workarounds: [Known Limitations](docs/limitations.en.md).
+Relies on undocumented macOS APIs and may break after a major macOS update. Snug is not an official product and is unaffiliated with UU Remote, CrossDesk, AskLink, or their developers; their updates may affect some features. Other limitations, such as how each remote app detects screens and differences in gestures, along with workarounds: [Known Limitations](docs/guide/limitations.en.md).
 
 <br>
 
@@ -322,8 +322,8 @@ snug release ship          # release: gate → notarize → GitHub Release and C
 ```
 
 - Three layers: `SnugCore` (pure logic) → `SnugSystem` (system interfaces) → `Snug` (UI); the adapters for UU Remote, CrossDesk, and AskLink live in `Sources/Remotes`
-- All commands, the release process, launch arguments, and data locations: [Development guide](docs/development.md) (in Chinese)
-- Connection detection, window placement, and gesture translation: [How It Works](docs/how-it-works.md) (in Chinese)
+- All commands, the release process, launch arguments, and data locations: [Development guide](docs/development/README.md) (in Chinese)
+- Connection detection, window placement, and gesture translation: [How It Works](docs/architecture/how-it-works.md) (in Chinese)
 
 **Supporting other remote-control apps**: the architecture is ready. The core depends on no particular remote app; adding one means adding only its own adapter. Pull requests that add another remote app are welcome, or fork and add your own: [Adding a remote app](docs/remotes/README.md)
 

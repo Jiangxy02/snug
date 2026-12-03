@@ -91,7 +91,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **タブレット、コンピュータ、横向きのスマートフォン**：先に設定の「画面」ページで画面を追加し、接続後にその画面を選択
 - **キーボード・マウスで操作**：その画面をデスクトップモードに切り替え。[2 つのモード](#modes)を参照
 - **画質**：リモートアプリの画質を最高に設定。それでもタブレットで柔らかく見える場合は、解像度を「最清晰」（最も鮮明）に合わせます。[解像度](#解像度)を参照
-- **CrossDesk・AskLink**：再起動・再接続のタイミングは[既知の制限](docs/limitations.ja.md)を参照
+- **CrossDesk・AskLink**：再起動・再接続のタイミングは[既知の制限](docs/guide/limitations.ja.md)を参照
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="ウェルカムウィンドウ：仕組みとアクセシビリティ権限"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="設定の「一般」ページ：ログイン時に起動、権限、ソフトウェアアップデート"><br><sub>ウェルカムウィンドウ · 設定：一般</sub></p>
 
@@ -145,7 +145,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **オフにする方法**：設定で「不改」（変更しない）に戻す、メニューバーの「取消设为主屏」（メインディスプレイ設定を取消）、またはこの画面の画面設定にある「取消主屏」（メインを取消）。Mac で再び作業する前にオフにしてください
 - **セッション終了時**：画面とその上のウィンドウはそのまま残り、次の接続に備えます。設定をオフにするか Snug を終了すると、ウィンドウが戻り、メインディスプレイと配置が復元されます
 
-常駐する理由：[仕組み](docs/how-it-works.md#设为主屏)（中国語）
+常駐する理由：[仕組み](docs/architecture/how-it-works.md#设为主屏)（中国語）
 
 ### Dock を本体に残す
 
@@ -290,7 +290,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <h1 id="limits">🚧 既知の制限</h1>
 
-文書化されていない macOS API に依存しており、macOS のメジャーアップデート後に動作しなくなる可能性があります。Snug は公式製品ではなく、UU远程、CrossDesk、AskLink およびその開発元とは無関係です。これらのアップデートが一部の機能に影響する場合があります。各リモートアプリの画面認識やジェスチャーの違いなど、その他の制限と対処法は[既知の制限](docs/limitations.ja.md)を参照してください。
+文書化されていない macOS API に依存しており、macOS のメジャーアップデート後に動作しなくなる可能性があります。Snug は公式製品ではなく、UU远程、CrossDesk、AskLink およびその開発元とは無関係です。これらのアップデートが一部の機能に影響する場合があります。各リモートアプリの画面認識やジェスチャーの違いなど、その他の制限と対処法は[既知の制限](docs/guide/limitations.ja.md)を参照してください。
 
 <br>
 
@@ -322,8 +322,8 @@ snug release ship          # リリース：ゲート → 公証 → GitHub Rele
 ```
 
 - 3 層構造：`SnugCore`（純粋なロジック）→ `SnugSystem`（システムインターフェース）→ `Snug`（UI）。UU远程、CrossDesk、AskLink のアダプターは `Sources/Remotes` にあります
-- 全コマンド、リリース手順、起動引数、データの場所：[開発ガイド](docs/development.md)（中国語）
-- 接続検知、ウィンドウ配置、ジェスチャー変換：[仕組み](docs/how-it-works.md)（中国語）
+- 全コマンド、リリース手順、起動引数、データの場所：[開発ガイド](docs/development/README.md)（中国語）
+- 接続検知、ウィンドウ配置、ジェスチャー変換：[仕組み](docs/architecture/how-it-works.md)（中国語）
 
 **他のリモートアプリへの対応**：アーキテクチャは整備済みです。コアは特定のリモートアプリに依存せず、新たに対応するにはそのアプリ用のアダプターを追加するだけです。対応を追加する PR を歓迎します。フォークして独自に対応することもできます：[リモートアプリの追加](docs/remotes/README.md)
 

@@ -10,7 +10,7 @@
 | `snug dev app` | 生成测试版 `.snug/build/Snug.app`（通用二进制）并签名 |
 | `snug dev install` | 生成 App、安装至「应用程序」并打开；正在运行的 Snug 会先正常退出，窗口先行归位 |
 | `snug dev remote-check <远控> [小时]` | 远控兼容自检（只读）：核对 Snug 依赖这家远控的几处，回看最近几小时（默认 4）的日志并输出报告；UU远程 写 `uu`，见下文「远控兼容自检」 |
-| `snug dev lab <命令>` | 实验台：安卓模拟器当控制端、录被控 Mac 的信号、调远控的 MCP，见 [实验台](../cli/lab/README.md)；怎么用它闭环验证见 [端到端闭环](end-to-end.md) |
+| `snug dev lab <命令>` | 实验台：安卓模拟器当控制端、录被控 Mac 的信号、调远控的 MCP，见 [实验台](../../cli/lab/README.md)；怎么用它闭环验证见 [端到端闭环](end-to-end.md) |
 | `snug release dist` | 生成可分发的 `.snug/dist/<版本>/Snug-<版本>.dmg`：Developer ID 签名，App 与 dmg 分别公证并装订票据；再将公证后的 App 打成应用内更新用的 `Snug-<版本>.pack` |
 | `snug release ship` | 发布：前置检查 → check → dist → 生成 `update.json` → 创建 GitHub Release 草稿并上传 → 公开 → 上传国内源 → 两处均从下载地址核对 |
 | `snug release mirror <版本>` | 将 GitHub 上已公开的版本补传至国内源：安装包从 GitHub 下载，校验一致后上传；有应用内更新文件的版本一并补传 |
@@ -100,7 +100,7 @@ App 将本机已安装的 Snug 按同样方式切块，只按字节范围从最�
 
 ## 远控兼容自检
 
-远控更新后，先用手机照常连一次（切到 Snug 的屏），再运行 `snug dev remote-check <远控>`，数秒内输出报告。判定：❌ 问题 · ⚠️ 需留意 · ✅ 正常 · ℹ️ 待下次核对；有问题时以非零状态退出。各家核对什么、取证材料在哪，见各自的适配说明（[UU远程](remotes/uu.md#兼容自检)、[CrossDesk](remotes/crossdesk.md#验证)、[连连控](remotes/asklink.md#兼容自检)）。
+远控更新后，先用手机照常连一次（切到 Snug 的屏），再运行 `snug dev remote-check <远控>`，数秒内输出报告。判定：❌ 问题 · ⚠️ 需留意 · ✅ 正常 · ℹ️ 待下次核对；有问题时以非零状态退出。各家核对什么、取证材料在哪，见各自的适配说明（[UU远程](../remotes/uu.md#兼容自检)、[CrossDesk](../remotes/crossdesk.md#验证)、[连连控](../remotes/asklink.md#兼容自检)）。
 
 ## 代码结构
 
@@ -132,7 +132,7 @@ Snug            → SnugCore, SnugSystem, 每家的系统目标（RemoteUUSystem
 RemoteContractTests → SnugCore, 每家的纯逻辑目标（RemoteUU、RemoteCrossDesk、RemoteAskLink）
 ```
 
-`Snug/App/Remotes.swift` 是唯一登记处：`AppController` 的适配器列表、资源库的排除名单、手势接管的进程、诊断命令都从这里取。`snug dev check` 先查边界：核心、系统层、核心测试的代码行不出现任何一家远控的名字，只有登记处 import 适配器，适配器的纯逻辑只依赖 SnugCore，测试目标与 `Tests/` 目录一一对应，`Sources/Remotes` 下每家都有三个目标、登记和契约驱动（条目见 [接入新的远控](remotes/README.md#防回潮)）。接一家新的远控见 [接入新的远控](remotes/README.md)。
+`Snug/App/Remotes.swift` 是唯一登记处：`AppController` 的适配器列表、资源库的排除名单、手势接管的进程、诊断命令都从这里取。`snug dev check` 先查边界：核心、系统层、核心测试的代码行不出现任何一家远控的名字，只有登记处 import 适配器，适配器的纯逻辑只依赖 SnugCore，测试目标与 `Tests/` 目录一一对应，`Sources/Remotes` 下每家都有三个目标、登记和契约驱动（条目见 [接入新的远控](../remotes/README.md#防回潮)）。接一家新的远控见 [接入新的远控](../remotes/README.md)。
 
 `SnugCore` 的目录依赖单向：`Model`（屏的身份 `ScreenID`、设备的类别和数值等纯值类型）← `Config`、`Persistence` ← `Screens`。配置怎么翻成屏的身份和比例只在 `ScreenPlan` 写一处。
 
@@ -179,4 +179,4 @@ SNUG_WRITE_TOKENS=1 swift test --filter DesignTokensTests
 | `~/Library/Application Support/Snug/left-behind.json` | 在 Snug 之外关闭的窗口待还原的位置与字号（保留两周） |
 | `~/Library/Logs/Snug.log` | 日志 |
 
-实现细节见 [工作原理](how-it-works.md)。
+实现细节见 [工作原理](../architecture/how-it-works.md)。
