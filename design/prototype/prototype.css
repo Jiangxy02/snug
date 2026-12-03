@@ -526,3 +526,14 @@ figure.frame figcaption b { display: block; color: var(--board-ink); font: var(-
 .t-reasons .text { display: flex; flex-direction: column; gap: var(--touch-space-xs); min-width: 0; }
 .t-reasons .text b { font: var(--touch-font-body); font-weight: 600; }
 .t-reasons .text span { font: var(--touch-font-label); font-weight: 400; color: var(--touch-secondary-label); }
+
+/* 置顶（#70）：图钉键（和胶囊键同高同底色，置顶了变蓝）；卡片一张张叠开；全部页分组后的格子间距收紧；横屏列表里的组名；桌面模式小图钉与右键菜单 */
+.t-pin { width: var(--touch-size-capsule); height: var(--touch-size-capsule); border-radius: 50%; background: var(--touch-background); display: grid; place-items: center; flex: none; color: var(--touch-secondary-label); }
+.t-pin .sym { font-size: 20px; }
+.t-pin.on { color: var(--touch-tint); background: var(--touch-tint-fill); }
+.touch.phone-portrait.short { height: auto; padding-bottom: var(--touch-space-xxl); }
+.t-stack { display: flex; flex-direction: column; gap: var(--touch-space-m); }
+.t-grid.tight { margin-top: 0; }
+.split .side .apps .cap { font: var(--touch-font-caption); color: var(--touch-secondary-label); padding: var(--touch-space-s) var(--touch-space-m) 0; }
+.lib-panel .item .text span .pinned { font-size: 10px; margin-right: 3px; vertical-align: 0; }
+.menu.ctx { top: 458px; right: auto; left: 200px; width: 200px; z-index: 6; }
