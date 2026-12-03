@@ -11,7 +11,7 @@
 - [国内源与 README](project-domestic-mirror.md) — dl.zephyrxiang.com/snug/；看下载量（snug ops stats 自己同步日志）；证书 2027-01-12 到期；README 结构、截图规格、camo 的坑；GitHub 简介随 README 同步改
 - [演示录制（进行中）](project-demo-recording.md) — 三块屏原画并排，正式素材和粗剪已就绪；全在 footage/（绝不进 git），主人说交接时才交给 kineto
 - [iPhone Duo 内屏比例](project-iphone-duo.md) — 2.11.1 发布（PR #73）：内屏按原生比例、外屏照常扣；#72 已回复，真机待作者验证
-- [UU远程 VIP 与别家远控](project-uu-vip.md) — 12-01 起多屏、虚拟屏纳入 VIP：对外立场以 README 为准、免费版不实测；接不接别家逐家由主人定（连连控 11-30 接入）
+- [UU远程 VIP 与别家远控](project-uu-vip.md) — 12-01 起多屏、虚拟屏纳入 VIP：对外立场以 README 为准、免费版不实测；接不接别家逐家由主人定（连连控 11-30 接入；RustDesk 走 PR #80，一定接、要仔细审）
 - [无显示器的 Mac（issue #8，已关）](project-headless-mac.md) — 手机屏会顶掉默认屏；退出入口已发布（CrossDesk 下退出不撤屏），替身主屏方案已定、缺实机验证
 - [多屏](project-multi-screen.md) — 三条原则、拍板、UU 与 macOS 实测、没做完的、开着的需求与 bug（#67 没看）；设计记录在 git 历史里
 - [分辨率](project-resolution.md) — #54、#66：11-27 拍板的交互与范围，随 2.10.0 发布、issue 已关；面板变小定为接受；还差真手机上试单指滑动
