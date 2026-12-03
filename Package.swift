@@ -34,6 +34,9 @@ let package = Package(
         .target(name: "RemoteAskLink", dependencies: ["SnugCore"], path: "Sources/Remotes/AskLink/Logic"),
         // 连连控：看进程和浮窗、盯推流日志（log 子进程）；--dump-remote、--check-remote 的实现
         .target(name: "RemoteAskLinkSystem", dependencies: ["RemoteAskLink", "SnugCore", "SnugSystem"], path: "Sources/Remotes/AskLink/System"),
+        // RustDesk：已授权桌面连接计数、输入标记和只读兼容自检
+        .target(name: "RemoteRustDesk", dependencies: ["SnugCore"], path: "Sources/Remotes/RustDesk/Logic"),
+        .target(name: "RemoteRustDeskSystem", dependencies: ["RemoteRustDesk", "SnugCore", "SnugSystem"], path: "Sources/Remotes/RustDesk/System"),
         .executableTarget(
             name: "Snug",
             dependencies: [
@@ -42,6 +45,7 @@ let package = Package(
                 "RemoteUUSystem",
                 "RemoteCrossDeskSystem",
                 "RemoteAskLinkSystem",
+                "RemoteRustDeskSystem",
                 .product(name: "PermissionFlow", package: "PermissionFlow"),
             ]
         ),
@@ -51,7 +55,8 @@ let package = Package(
         .testTarget(name: "RemoteUUTests", dependencies: ["RemoteUU", "SnugCore"], path: "Tests/Remotes/UU", resources: [.copy("Fixtures")]),
         .testTarget(name: "RemoteCrossDeskTests", dependencies: ["RemoteCrossDesk", "SnugCore"], path: "Tests/Remotes/CrossDesk", resources: [.copy("Fixtures")]),
         .testTarget(name: "RemoteAskLinkTests", dependencies: ["RemoteAskLink", "SnugCore"], path: "Tests/Remotes/AskLink", resources: [.copy("Fixtures")]),
+        .testTarget(name: "RemoteRustDeskTests", dependencies: ["RemoteRustDesk", "SnugCore"], path: "Tests/Remotes/RustDesk", resources: [.copy("Fixtures")]),
         // 契约测试：每家远控一个驱动，跑同一组断言（接入新远控时的验收清单）
-        .testTarget(name: "RemoteContractTests", dependencies: ["SnugCore", "RemoteUU", "RemoteCrossDesk", "RemoteAskLink"]),
+        .testTarget(name: "RemoteContractTests", dependencies: ["SnugCore", "RemoteUU", "RemoteCrossDesk", "RemoteAskLink", "RemoteRustDesk"]),
     ]
 )

@@ -36,4 +36,41 @@ struct RemoteAdapterTests {
         #expect(!source.matches(executablePath: "/Applications/甲.app/Contents/Helpers/JiaServerAgent"))
         #expect(!source.matches(executablePath: "/Applications/甲.app/Contents/Helpers/jiaserver"))
     }
+
+    @Test("指定事件记号时，进程名和记号都必须吻合；省略记号不会误认同进程的界面操作")
+    func markedEventSource() {
+        let source = InjectedEventSource(executableName: "SharedAgent", userData: 0x1234)
+        let path = "/Applications/甲.app/Contents/MacOS/SharedAgent"
+        #expect(source.matches(executablePath: path, userData: 0x1234))
+        #expect(!source.matches(executablePath: path))
+        #expect(!source.matches(executablePath: path, userData: 0))
+        #expect(!source.matches(executablePath: path, userData: 0x5678))
+        #expect(!source.matches(executablePath: "/tmp/OtherAgent", userData: 0x1234))
+        #expect(!source.matches(executablePath: "", userData: 0x1234))
+    }
+
+    @Test("未声明记号的已有来源继续只按进程认，事件携带什么记号都不影响", arguments: [Int64.min, 0, 0x1234, Int64.max])
+    func unmarkedEventSource(userData: Int64) {
+        #expect(fakeRemote.injector.matches(executablePath: "JiaServer", userData: userData))
+        #expect(!fakeRemote.injector.matches(executablePath: "OtherAgent", userData: userData))
+    }
+
+    @Test("同一个进程路径可以发出不同来源的事件，每次按当前记号判定")
+    func sameProcessDifferentMarkers() {
+        let sources = [InjectedEventSource(executableName: "SharedAgent", userData: 0x1234),
+                       InjectedEventSource(executableName: "SharedAgent", userData: 0x5678)]
+        let path = "/Applications/甲.app/Contents/MacOS/SharedAgent"
+        for (marker, expected) in [(Int64(0), nil), (0x1234, 0), (0x5678, 1), (0, nil), (0x1234, 0)] {
+            #expect(sources.firstIndex { $0.matches(executablePath: path, userData: marker) } == expected)
+        }
+        #expect(sources[0] != sources[1])
+    }
+
+    @Test("显式声明零记号不等于没声明；有符号记号完整保留", arguments: [Int64.min, 0, Int64.max])
+    func exactEventMarker(userData: Int64) {
+        let source = InjectedEventSource(executableName: "SharedAgent", userData: userData)
+        #expect(source.matches(executablePath: "SharedAgent", userData: userData))
+        #expect(!source.matches(executablePath: "SharedAgent", userData: userData == 0 ? 1 : 0))
+        #expect(source != InjectedEventSource(executableName: "SharedAgent"))
+    }
 }

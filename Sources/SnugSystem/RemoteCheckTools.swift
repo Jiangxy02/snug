@@ -99,7 +99,7 @@ public enum RemoteCheckTools {
     }
 
     /// 打出报告，把报告连同材料写进 ~/Library/Logs/Snug-<日志名小写>-check/（每次覆盖），有一项不通过以 1 退出
-    public static func conclude(_ items: [RemoteCheck.Item], remote: RemoteIdentity, hours: Int, at date: Date,
+    public static func conclude(_ items: [RemoteCheck.Item], remote: RemoteIdentity, hours: Int?, at date: Date,
                                 files: [String: String]) -> Int32 {
         let report = RemoteCheck.report(items, remote: remote, hours: hours, at: date)
         print(report)

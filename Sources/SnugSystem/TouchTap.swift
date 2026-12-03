@@ -144,12 +144,12 @@ private final class TapSession: @unchecked Sendable {
         return true
     }
 
-    private static let callback: CGEventTapCallBack = { _, type, event, info in
+    private static let callback: CGEventTapCallBack = { proxy, type, event, info in
         guard let info else { return Unmanaged.passUnretained(event) }
-        return Unmanaged<TapSession>.fromOpaque(info).takeUnretainedValue().handle(type, event)
+        return Unmanaged<TapSession>.fromOpaque(info).takeUnretainedValue().handle(type, event, proxy: proxy)
     }
 
-    private func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
+    private func handle(_ type: CGEventType, _ event: CGEvent, proxy: CGEventTapProxy) -> Unmanaged<CGEvent>? {
         let pass = Unmanaged.passUnretained(event)
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
@@ -160,16 +160,16 @@ private final class TapSession: @unchecked Sendable {
 
         let raw = PointerEvent(kind, at: event.location, time: ProcessInfo.processInfo.systemUptime)
         let step = pipeline.take(raw, from: source, regions: regions.withLock { $0 })
-        run(step, original: event)
+        run(step, original: event, proxy: proxy)
         return step.passOriginal ? pass : nil
     }
 
-    /// 照管线交出的一步做。original：这一步对应的原事件；超时拍没有
-    private func run(_ step: TouchStep, original: CGEvent?) {
+    /// 照管线交出的一步做。original / proxy 只在当前回调内使用；超时拍没有，不能把 proxy 存到定时器。
+    private func run(_ step: TouchStep, original: CGEvent?, proxy: CGEventTapProxy? = nil) {
         for action in step.actions {
             switch action {
             case .holdOriginal: heldPress = original?.copy()
-            case .perform(let command, let region): perform(command, current: original, region: region)
+            case .perform(let command, let region): perform(command, current: original, region: region, proxy: proxy)
             case .dropHeld: heldPress = nil
             }
         }
@@ -182,29 +182,29 @@ private final class TapSession: @unchecked Sendable {
         scheduleDeadline()
     }
 
-    private func perform(_ command: TouchCommand, current: CGEvent?, region: TouchRegion?) {
+    private func perform(_ command: TouchCommand, current: CGEvent?, region: TouchRegion?, proxy: CGEventTapProxy?) {
         switch command {
         case .replayPress:
-            TouchEvents.post(heldPress)
+            TouchEvents.post(heldPress, after: proxy)
             heldPress = nil
         case .replayCurrent:
             guard let current else {
                 Log.error("手势翻译要补发当前事件，可这一步没有原事件（超时拍）：跳过")
                 return
             }
-            TouchEvents.post(current.copy())
+            TouchEvents.post(current.copy(), after: proxy)
         case .rightClick(let point):
-            TouchEvents.rightClick(at: point).forEach(TouchEvents.post)
+            TouchEvents.rightClick(at: point).forEach { TouchEvents.post($0, after: proxy) }
         case .scroll(let step):
-            TouchEvents.post(TouchEvents.scroll(step))
+            TouchEvents.post(TouchEvents.scroll(step), after: proxy)
         case .closeWindow(let point):
             // 按钮位置是铺好时读的：点下去这一刻再问一次窗口服务器（不经过 App，很快），对不上就照常点
             if let button = region?.closeButton, button.isFrontmost(at: point, onScreen: Self.onScreen()) {
                 closeWindow(button.window)
             } else {
                 Log.info("点在屏上那个窗口原来的关闭按钮处，但那里已经不是它的关闭按钮（挪走、被盖住或全屏了），照常点击")
-                perform(.replayPress, current: current, region: region)
-                perform(.replayCurrent, current: current, region: region)
+                perform(.replayPress, current: current, region: region, proxy: proxy)
+                perform(.replayCurrent, current: current, region: region, proxy: proxy)
             }
         }
     }

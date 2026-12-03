@@ -39,11 +39,15 @@ enum TouchEvents {
         event.getIntegerValueField(.eventSourceUserData) == marker
     }
 
-    /// 打上记号再发：监听再看到它时原样放行
-    static func post(_ event: CGEvent?) {
+    /// 回调内从当前监听之后接回事件链，避免回放再次进入自己的识别；定时器生成的事件没有 proxy，仍按记号放行。
+    static func post(_ event: CGEvent?, after proxy: CGEventTapProxy? = nil) {
         guard let event else { return }
         event.setIntegerValueField(.eventSourceUserData, value: marker)
-        event.post(tap: .cgSessionEventTap)
+        if let proxy {
+            event.tapPostEvent(proxy)
+        } else {
+            event.post(tap: .cgSessionEventTap)
+        }
     }
 
     /// 右键按下、抬起
@@ -69,12 +73,12 @@ enum TouchEvents {
     }
 }
 
-/// 认远控注入的事件：按来源进程号查可执行文件路径，交给各家的 InjectedEventSource 判断，按进程号缓存。
+/// 认远控注入的事件：按来源进程号查可执行文件路径，和这条事件的记号一起交给各家的 InjectedEventSource 判断。
 /// 本机的触控板、鼠标不是它们发的，一律不认
 struct InjectedEvents {
     let injectors: [InjectedEventSource]
-    /// 查过的进程：第几家，nil = 不是远控
-    private var known: [pid_t: Int?] = [:]
+    /// 同一个进程也会发出界面事件，只缓存路径，不能缓存事件的归属
+    private var paths: [pid_t: String] = [:]
 
     init(injectors: [InjectedEventSource]) {
         self.injectors = injectors
@@ -84,13 +88,16 @@ struct InjectedEvents {
     mutating func source(of event: CGEvent) -> Int? {
         let pid = pid_t(event.getIntegerValueField(.eventSourceUnixProcessID))
         guard pid > 0 else { return nil }
-        if let cached = known[pid] { return cached }
-        var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
-        let length = Int(proc_pidpath(pid, &buffer, UInt32(buffer.count)))
-        let path = length > 0 ? String(decoding: buffer.prefix(length).map { UInt8(bitPattern: $0) }, as: UTF8.self) : ""
-        let match = injectors.firstIndex { $0.matches(executablePath: path) }
-        // 不能写 known[pid] = match：match 为 nil 时会删掉这一项，「查过、不是远控」就缓存不住
-        known.updateValue(match, forKey: pid)
-        return match
+        let path: String
+        if let cached = paths[pid] {
+            path = cached
+        } else {
+            var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
+            let length = Int(proc_pidpath(pid, &buffer, UInt32(buffer.count)))
+            path = length > 0 ? String(decoding: buffer.prefix(length).map { UInt8(bitPattern: $0) }, as: UTF8.self) : ""
+            paths[pid] = path
+        }
+        let userData = event.getIntegerValueField(.eventSourceUserData)
+        return injectors.firstIndex { $0.matches(executablePath: path, userData: userData) }
     }
 }
