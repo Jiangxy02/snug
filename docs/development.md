@@ -104,20 +104,21 @@ App 将本机已安装的 Snug 按同样方式切块，只按字节范围从最�
 
 ## 代码结构
 
-代码分为三层，加上可替换的远控适配器，依赖单向向下：
+代码分为三层，加上可替换的远控适配器和单独维护的功能模块，依赖单向向下：
 
 | 目标 | 内容 |
 | :--- | :--- |
 | `SnugCore` | 纯逻辑：远控适配层的端口与连接判定、会话、自检报告 `RemoteCheck`、走 ScreenCaptureKit 的远控共用的推流日志解析 `CaptureLog`、推流表 `CaptureStreams` 与自检条目 `CaptureCheck`（`Remote/`）、屏幕调度（见下）、屏幕适配 `ScreenFit`、可调分辨率 `ScreenResolution`、机型库 `DeviceCatalog`、字号分档 `ZoomSteps`、手势层（各家整理的端口 `TouchNormalizer`、分派 `TouchPipeline`、共用翻译 `TouchTranslator`，`Touch/`）、截图 `Screenshots`、还原记录、配置、日志、启动参数、更新包格式。系统能力抽象为协议，测试中使用假实现 |
-| `SnugSystem` | 系统层：`CGVirtualDisplay` 建屏与撤屏、辅助进程切换分辨率档位、设主屏与还原排列 `DisplayArrangementService`、辅助功能接口移动窗口、按进程发送字号快捷键、手势事件监听 `TouchTap`、ScreenCaptureKit 截图、盯推流日志 `CaptureLogWatcher`、远控自检的取证工具 `RemoteCheckTools` |
+| `SnugSystem` | 系统层：`CGVirtualDisplay` 建屏与撤屏、辅助进程切换分辨率档位、设主屏与摆屏 `DisplayArrangementService`、辅助功能接口移动窗口、按进程发送字号快捷键、手势事件监听 `TouchTap`、ScreenCaptureKit 截图、盯推流日志 `CaptureLogWatcher`、远控自检的取证工具 `RemoteCheckTools` |
 | `RemoteUU`、`RemoteUUSystem` | UU远程 的适配器：纯逻辑一个目标、调系统一个目标（见「远控适配层」） |
 | `RemoteCrossDesk`、`RemoteCrossDeskSystem` | CrossDesk 的适配器：按「共享桌面」电源断言判在场、手势整理（绝对鼠标的方言）、跟读日志推算各格推的屏（它只在启动时认屏）、兼容自检与诊断命令 |
 | `RemoteAskLink`、`RemoteAskLinkSystem` | 连连控的适配器：浮窗加推流两路判在场、按连上时列出的屏推算这次连接选不到哪几块（它每次连接时认屏）、兼容自检与诊断命令；手势直通 |
+| `Dock`、`DockSystem` | 程序坞不移入 Snug 屏幕：纯逻辑算程序坞在底部时拦哪几条底边、在两侧时把哪几块 Snug 屏挪到主屏另一头（`DockPlan`）；系统目标拦底边的 HID 层监听、盯程序坞换边、挪屏，对外只有 `DockKeeper.keep`。核心、系统层不认识它，只由 `AppController` 接线 |
 | `Snug` | 应用层：登记远控 `Remotes`、AppController、应用内更新 `Updater`、触摸模式屏上的 App 资源库（`Screens/`）、指示条与截图裁剪、设置（屏幕、触控、通用三页）、添加屏幕与屏幕详情、关于、桌面模式的 App 资源库（`Desktop/`）、欢迎页、菜单栏 |
 
 发布工具 `SnugRelease` 只依赖 `SnugCore`，由 `snug release` 调用。
 
-测试目标与代码目标对应。`SnugCoreTests` 测共用逻辑（含手势翻译的黄金母本），`RemoteUUTests`、`RemoteCrossDeskTests`、`RemoteAskLinkTests` 测各自的信号、手势整理（CrossDesk 用真机录制回放）和自检。`RemoteContractTests` 用同一组断言核对每家适配器。
+测试目标与代码目标对应。`SnugCoreTests` 测共用逻辑（含手势翻译的黄金母本），`RemoteUUTests`、`RemoteCrossDeskTests`、`RemoteAskLinkTests` 测各自的信号、手势整理（CrossDesk 用真机录制回放）和自检。`RemoteContractTests` 用同一组断言核对每家适配器。`DockTests` 测程序坞的拦法与挪屏，排布取自实测。
 
 ### 远控适配层
 

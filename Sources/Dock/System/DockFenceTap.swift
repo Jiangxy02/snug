@@ -1,34 +1,24 @@
-// 不让 Dock 搬上 Snug 屏的系统部分：一个 HID 层的事件监听，指针落在拦着的底边上就挪上一行（拦哪、挪到哪见 SnugCore.DockFence）。
-// 必须在 HID 层：Dock 认指针位置在事件过了 HID 层、进会话层之前（12-02 实测：在会话层改位置，指针跟着挪了，Dock 照样搬）。
+// 拦底边的系统部分：一个 HID 层的事件监听，指针落在拦着的底边上就挪上一行（拦哪、挪到哪见 Dock.DockFence）。
+// 必须在 HID 层：程序坞认指针位置在事件过了 HID 层、进会话层之前（12-02 实测：在会话层改位置，指针跟着挪了，程序坞照样搬）。
 // UU远程、连连控、CrossDesk 的鼠标事件都投在 HID 层（三家的 CGEventPost 都传 kCGHIDEventTap，查过可执行文件），这一层都看得到。
 // 不分来源，只看位置。跑在独立线程上：这一层的监听一慢，全机的鼠标都跟着卡，而主线程会被建屏、搬窗口卡住
 import CoreGraphics
+import Dock
 import Foundation
 import os
 import SnugCore
 
 @MainActor
-public final class DockFenceTap {
+final class DockFenceTap {
     private let listener = Listener()
 
-    public init() {}
-
-    /// 拦这几块 Snug 屏的底边（Mac 的主屏除外），一块都不用拦就停用监听。屏变了（建撤、换档、设主屏、重排）照样调。
-    /// 要拦却建不起监听（多半是没有辅助功能权限）时记一笔，下次调用再试
-    public func set(_ screens: [DisplayID]) {
-        let fence = DockFence(screens: Dictionary(uniqueKeysWithValues: screens.map { ($0, CGDisplayBounds($0)) }), main: CGMainDisplayID())
-        let before = listener.fence.withLock { current in
-            defer { current = fence }
-            return current
-        }
-        let fenced = fence.edges.keys.sorted()
-        if before?.edges.keys.sorted() ?? [] != fenced {
-            Log.info(fenced.isEmpty ? "程序坞不移入 Snug 屏幕：没有要拦的屏" : "程序坞不移入 Snug 屏幕：拦 \(fenced.map { "#\($0)" }.joined(separator: "、")) 的底边")
-        }
+    /// 拦这几条底边，一条都没有就停用监听。要拦却建不起监听（多半是没有辅助功能权限）时记一笔，下次调用再试
+    func set(_ fence: DockFence) {
+        listener.fence.withLock { $0 = fence }
         if fence.isEmpty {
             listener.pause()
         } else if !listener.resume() {
-            Log.error("程序坞不移入 Snug 屏幕开不起来：建事件监听失败（多半是没有辅助功能权限）")
+            Log.error("程序坞不移入 Snug 屏幕：建事件监听失败，底边拦不住（多半是没有辅助功能权限）")
         }
     }
 }
@@ -36,7 +26,7 @@ public final class DockFenceTap {
 /// 监听线程：第一次要拦时才建，之后一直留着；不用拦时停用监听（停用的监听不经手任何事件），要拦再开
 private final class Listener: @unchecked Sendable {
     /// 主线程写、监听线程读
-    let fence = OSAllocatedUnfairLock<DockFence?>(initialState: nil)
+    let fence = OSAllocatedUnfairLock(initialState: DockFence([:]))
     /// 监听：install 等它在监听线程上建好才返回，之后只读
     private var tap: CFMachPort?
 
@@ -81,12 +71,12 @@ private final class Listener: @unchecked Sendable {
     private func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
         let fence = fence.withLock { $0 }
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            // 自己停用的不重开：那时已经没有要拦的屏
-            if let tap, fence?.isEmpty == false {
+            // 自己停用的不重开：那时已经没有要拦的底边
+            if let tap, !fence.isEmpty {
                 CGEvent.tapEnable(tap: tap, enable: true)
                 Log.warn("程序坞不移入 Snug 屏幕的事件监听被系统停用（\(type == .tapDisabledByTimeout ? "回调超时" : "用户输入")），已重新开启")
             }
-        } else if let point = fence?.nudge(event.location) {
+        } else if let point = fence.nudge(event.location) {
             event.location = point
         }
         return Unmanaged.passUnretained(event)
