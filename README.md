@@ -93,7 +93,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **平板、电脑或横屏手机**：先在设置「屏幕」页添加对应屏幕，连接后选择该屏
 - **键盘、鼠标操作**：将该屏切换为桌面模式，参见 [两种模式](#modes)
 - **画质**：建议将远控画质调至最高；平板上仍偏软时，将分辨率调至「最清晰」，参见 [分辨率](#分辨率)
-- **CrossDesk、连连控**：重启与重连的时机参见 [已知限制](docs/limitations.md)
+- **CrossDesk、连连控**：重启与重连的时机参见 [已知限制](docs/guide/limitations.md)
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="欢迎页：用法与辅助功能授权"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="设置「通用」页：开机启动、权限与软件更新"><br><sub>欢迎页 · 设置：通用</sub></p>
 
@@ -147,7 +147,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **取消**：设置中改回「不改」、菜单栏「取消设为主屏」，或此屏「屏幕设置」中的「取消主屏」；回到 Mac 本机使用前请先取消
 - **远程结束**：此屏及屏上的窗口原样保留，下次连接接续使用；取消设为主屏或退出 Snug 后，窗口归位，主屏与排布自动还原
 
-常驻的原因参见 [工作原理](docs/how-it-works.md#设为主屏)。
+常驻的原因参见 [工作原理](docs/architecture/how-it-works.md#设为主屏)。
 
 ### 程序坞留在本机
 
@@ -292,7 +292,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <h1 id="limits">🚧 已知限制</h1>
 
-依赖 macOS 未公开接口，系统大版本更新后可能失效。Snug 为非官方软件，与 UU远程、CrossDesk、连连控及其开发者均无关，远控更新后部分功能可能受影响。各远控的识屏方式、手势差异等其余限制及对应办法，参见 [已知限制](docs/limitations.md)。
+依赖 macOS 未公开接口，系统大版本更新后可能失效。Snug 为非官方软件，与 UU远程、CrossDesk、连连控及其开发者均无关，远控更新后部分功能可能受影响。各远控的识屏方式、手势差异等其余限制及对应办法，参见 [已知限制](docs/guide/limitations.md)。
 
 <br>
 
@@ -324,8 +324,8 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 ```
 
 - 代码分三层：`SnugCore`（纯逻辑）→ `SnugSystem`（系统接口）→ `Snug`（界面）。UU远程、CrossDesk 和连连控的适配器位于 `Sources/Remotes`。
-- 全部命令、发布流程、启动参数与数据位置：[开发文档](docs/development.md)
-- 连接判定、窗口移动与手势翻译：[工作原理](docs/how-it-works.md)
+- 全部命令、发布流程、启动参数与数据位置：[开发文档](docs/development/README.md)
+- 连接判定、窗口移动与手势翻译：[工作原理](docs/architecture/how-it-works.md)
 
 **接入其他远控**：架构已调整就绪，核心不依赖任何一家远控，接一家新的只加它自己的适配器。欢迎提 PR 接入，或 fork 后自行接入：[接入新的远控](docs/remotes/README.md)
 

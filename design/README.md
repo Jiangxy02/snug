@@ -43,4 +43,4 @@ SNUG_WRITE_TOKENS=1 swift test --filter DesignTokensTests
 
 令牌分两套：`mac` 管 Mac 上的界面，`touch` 管手机和平板屏上的面板。带 `system` 的颜色在 Swift 里用对应的系统语义色（再带 `alpha` 的是这个系统色按深浅外观加透明度），`light` / `dark` 只给原型预览用。
 
-App 里的取值都来自生成的 `Sources/Snug/UI/DesignTokens.swift`（`MacTokens`、`TouchTokens`、`MotionTokens`），不手改；`DesignTokensTests` 校验它和 `design-tokens.json` 一致，忘了重新生成测试就过不了。界面改完用 `--render-<界面>` 渲染出来和原型对照（见 [docs/development.md](../docs/development.md#启动参数)）。
+App 里的取值都来自生成的 `Sources/Snug/UI/DesignTokens.swift`（`MacTokens`、`TouchTokens`、`MotionTokens`），不手改；`DesignTokensTests` 校验它和 `design-tokens.json` 一致，忘了重新生成测试就过不了。界面改完用 `--render-<界面>` 渲染出来和原型对照（见 [docs/development/README.md](../docs/development/README.md#启动参数)）。

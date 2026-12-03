@@ -1,6 +1,6 @@
 // 一块屏此刻该在，以及它该是什么样：ScreenPlan 按配置和会话算出来交给 DeskSet，
 // ScreenSet 按身份和比例建撤、在线换比例，DeskSet 按模式建 TouchDesk 或 DesktopDesk。
-// 谁也不认手机、平板、电脑：类别到模式、字号档的映射在 ScreenPlan（字号档见 DeviceKind.zoomGroup，见 docs/development.md「代码结构」）
+// 谁也不认手机、平板、电脑：类别到模式、字号档的映射在 ScreenPlan（字号档见 DeviceKind.zoomGroup，见 docs/development/README.md「代码结构」）
 import CoreGraphics
 import Foundation
 
@@ -47,7 +47,7 @@ public struct ScreenWish: Equatable, Sendable {
     public var behavior: ScreenBehavior
     /// 触摸模式下字号按哪一档记，ScreenPlan 按类别给
     public var zoomGroup: ZoomGroup
-    /// 建好后设为主屏、撤之前设回原来的主屏（最多一块，见 docs/how-it-works.md「设为主屏」）
+    /// 建好后设为主屏、撤之前设回原来的主屏（最多一块，见 docs/architecture/how-it-works.md「设为主屏」）
     public var main: Bool
     /// 提前准备的屏（设置里「提前准备虚拟屏」）：没人远程也在，给不随时认屏的远控（在它认屏之前就在）
     public var prepared: Bool
