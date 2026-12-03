@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-30T12:00:00.000Z
 ---
 
-行为以 `docs/how-it-works.md` 为准，结构见 `docs/development.md`。设计记录（取舍、V1～V12 实测表和原始数据）合并前删了：`git show 5bca1f6:docs/multi-screen.md`。
+行为以 `docs/architecture/how-it-works.md` 为准，结构见 `docs/development/README.md`。设计记录（取舍、V1～V12 实测表和原始数据）合并前删了：`git show 5bca1f6:docs/multi-screen.md`。
 
 **主人最在意的三条**：用户自由组合、不替用户限定怎么用；程序不主动读 UU 去识别设备（「主动去读会出问题、会很乱」），型号我们备齐、用户自己选；每块屏的生命周期各管各的。「一切以实际调试到、观测到的结果，去决定技术架构」：测出来和设计对不上就改设计。
 
