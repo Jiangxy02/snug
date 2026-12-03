@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-30T12:00:00.000Z
 ---
 
-**状态**：11-24 合并（PR #58，合并提交 0f3acb3），随 2.8.0 发布。作者 nexmoe 在 Twitter 转发过 Snug，带来近 10 万浏览，是项目恩人；PR 只是初版适配，大头（读源码、重写手势层、审查、真机实测）是我们做的（致谢口径见 [[feedback-contributor-credit]]）。用户文档 `docs/remotes/crossdesk.md`。
+**状态**：11-24 合并（PR #58，合并提交 0f3acb3），随 2.8.0 发布。作者 nexmoe 在 Twitter 转发过 Snug，带来近 10 万浏览，是项目恩人；PR 只是初版适配，大头（读源码、重写手势层、审查、真机实测）是我们做的（致谢口径见 [[feedback-contributor-credit]]）。用户文档 `docs/remotes/crossdesk/README.md`。
 
 **欠着的承诺**：kunkundi 在 kunkundi/crossdesk#200 回复「非常欢迎提交 PR」（热插拔与虚拟屏重新识别）；已在 #225 告知 Snug 已支持，并说了会按 #200 的思路提 PR。CrossDesk 显示器行为（带 v1.7.6 行号）、两轮真机录制、当时的工作清单都在已删的过程文档里：`git show a19034c:docs/remote-adapter/crossdesk/README.md`（第 3、4 节）。
 

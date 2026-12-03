@@ -32,7 +32,7 @@ struct AskLinkDriver: RemoteDriver {
         signals(overlay: true, capture: listed.sorted().map { .displayDescribed($0) } + [.captureStarted(stream: 1)], online: online, main: online.min())
     }
 
-    /// 触控模式（2026-11-30 安卓端实测，docs/remotes/asklink.md）：点按在落点发左键按下、20 毫秒后抬起；
+    /// 触控模式（2026-11-30 安卓端实测，docs/remotes/asklink/README.md）：点按在落点发左键按下、20 毫秒后抬起；
     /// 按住约半秒再拖，发按下处的左键按下、约 60 次每秒的拖动、抬起。按住约 1 秒它自己发右键，单指直接滑不发
     func touchEvents(_ gesture: FingerGesture) -> [PointerEvent] {
         let p = CGPoint(x: 200, y: 400)

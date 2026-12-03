@@ -100,7 +100,7 @@ App 将本机已安装的 Snug 按同样方式切块，只按字节范围从最�
 
 ## 远控兼容自检
 
-远控更新后，先用手机照常连一次（切到 Snug 的屏），再运行 `snug dev remote-check <远控>`，数秒内输出报告。判定：❌ 问题 · ⚠️ 需留意 · ✅ 正常 · ℹ️ 待下次核对；有问题时以非零状态退出。各家核对什么、取证材料在哪，见各自的适配说明（[UU远程](../remotes/uu.md#兼容自检)、[CrossDesk](../remotes/crossdesk.md#验证)、[连连控](../remotes/asklink.md#兼容自检)）。
+远控更新后，先用手机照常连一次（切到 Snug 的屏），再运行 `snug dev remote-check <远控>`，数秒内输出报告。判定：❌ 问题 · ⚠️ 需留意 · ✅ 正常 · ℹ️ 待下次核对；有问题时以非零状态退出。各家核对什么、取证材料在哪，见各自的适配说明（[UU远程](../remotes/uu/README.md#兼容自检)、[CrossDesk](../remotes/crossdesk/README.md#验证)、[连连控](../remotes/asklink/README.md#兼容自检)）。
 
 ## 代码结构
 

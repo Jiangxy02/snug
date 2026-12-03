@@ -1,6 +1,6 @@
-# RustDesk 自建服务器实测
+# RustDesk 自建服务器：搭建与实测
 
-接入 RustDesk（PR #80）的前置一步：在自建服务器上把 RustDesk 跑通，实测能否用、用多少带宽。实测日期 2026-12-03。
+接入 RustDesk（PR #80）的前置一步：在自建服务器上把 RustDesk 跑通，实测能否用、用多少带宽。实测日期 2026-12-03。接入方式见 [接入新的远控](../README.md)。
 
 ## 范围
 
@@ -15,7 +15,7 @@
 | :--- | :--- |
 | 服务器 | 腾讯云 CVM，北京，2 核 4 GB，Ubuntu 26.04 LTS；RustDesk Server OSS 1.1.16（官方 release 的 linux-amd64 二进制） |
 | 被控端 | MacBook Pro（M5 Pro），macOS 27.0.1，RustDesk 1.5.3；主屏 3024×1964，另接一块 4K 屏。校园网，RustDesk 自测 NAT 类型为对称型（`SYMMETRIC`），到服务器 16 毫秒。开着 Clash Verge（规则模式、TUN） |
-| 控制端一 | 安卓模拟器（API 35，[实验台](../../cli/lab/README.md)），RustDesk 1.5.3 APK，与 Mac 同一公网出口 |
+| 控制端一 | 安卓模拟器（API 35，[实验台](../../../cli/lab/README.md)），RustDesk 1.5.3 APK，与 Mac 同一公网出口 |
 | 控制端二 | iPhone，App Store 版 RustDesk，中国移动 4G |
 
 ## 服务器

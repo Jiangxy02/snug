@@ -1,6 +1,15 @@
 # 接入新的远控
 
-Snug 通过适配器对接远控。可参考 [UU远程](uu.md)、[CrossDesk](crossdesk.md) 和 [连连控](asklink.md) 的实现。
+Snug 通过适配器对接远控。每家一个目录，`README.md` 是它的适配说明；用上这家远控之前要做的准备（比如自建服务器）单独成篇，放在同一目录。
+
+| 目录 | 远控 | 文档 |
+| :--- | :--- | :--- |
+| [`uu/`](uu/) | UU远程 | [适配说明](uu/README.md) |
+| [`crossdesk/`](crossdesk/) | CrossDesk | [适配说明](crossdesk/README.md) |
+| [`asklink/`](asklink/) | 连连控 | [适配说明](asklink/README.md) |
+| [`rustdesk/`](rustdesk/) | RustDesk | [自建服务器：搭建与实测](rustdesk/self-hosted.md)，只支持自建服务器；适配说明随 PR #80 加入 |
+
+新接一家，可参考前三家的实现。
 
 ## 分层
 
@@ -27,7 +36,7 @@ Snug 通过适配器对接远控。可参考 [UU远程](uu.md)、[CrossDesk](cro
 | `RemoteObservation` | 在不在场：只在有正面证据时为真；控制端：认不出为空；推流屏：不知道为 nil；信号快照：写进连入、断开日志；选不到的显示器（`unreachableDisplays`）：不随时认屏的远控报此刻在线、它上次认屏时却没认到的，Snug 据此提示重启或重连它；随时认屏的为 nil，每次连接时认屏的没在连着时也为 nil |
 | `RemoteAdapter` | 静态的 `identity`（身份属于这家远控，登记处、诊断命令、运行中的实例都从这里取）；`init()`；`start()`、`stop()`；`sample(wallClock:)` 每拍调一次 |
 
-不在端口里的：屏幕让位、模式恢复、断开时序；主屏的常驻策略各家共用，只有「连上先推主屏」由 `opensOnMainScreen` 声明。这些按 UU远程 实测标定、各家暂时一样，留在共用代码里（[清单](uu.md#留在共用代码里的-uu-实测值)）；新的远控实测不同，改共用代码并补测试。手势的手感（防抖、长按时长、惯性）也在共用的翻译器里，各家只管把自家方言整理成标准手指输入；改翻译器时，`TouchGoldenMasterTests` 的摘要必须不变。注入事件目前只按进程名认：RustDesk 这类界面与服务同一个可执行文件的，要按别的特征认（RustDesk 是事件的 `eventSourceUserData`），得改核心的 `InjectedEventSource` 和系统层的 `InjectedEvents`（`TouchEvents.swift`）并补测试。
+不在端口里的：屏幕让位、模式恢复、断开时序；主屏的常驻策略各家共用，只有「连上先推主屏」由 `opensOnMainScreen` 声明。这些按 UU远程 实测标定、各家暂时一样，留在共用代码里（[清单](uu/README.md#留在共用代码里的-uu-实测值)）；新的远控实测不同，改共用代码并补测试。手势的手感（防抖、长按时长、惯性）也在共用的翻译器里，各家只管把自家方言整理成标准手指输入；改翻译器时，`TouchGoldenMasterTests` 的摘要必须不变。注入事件目前只按进程名认：RustDesk 这类界面与服务同一个可执行文件的，要按别的特征认（RustDesk 是事件的 `eventSourceUserData`），得改核心的 `InjectedEventSource` 和系统层的 `InjectedEvents`（`TouchEvents.swift`）并补测试。
 
 ## 步骤
 
@@ -54,7 +63,7 @@ Snug 通过适配器对接远控。可参考 [UU远程](uu.md)、[CrossDesk](cro
 
 ## 提交
 
-- **合进本仓库**：提 PR，写明接的是哪家远控、哪个版本，附 `snug dev check` 的结果和一次真机连接的 Snug.log 片段（连入到撤屏）；照 [uu.md](uu.md) 写一份 `docs/remotes/<名字小写>.md`（身份、信号、兼容自检、共用实测值是否相同）。作者手上只有 UU远程、CrossDesk、连连控，别家的真机验证靠提交者
+- **合进本仓库**：提 PR，写明接的是哪家远控、哪个版本，附 `snug dev check` 的结果和一次真机连接的 Snug.log 片段（连入到撤屏）；照 [UU远程 的适配说明](uu/README.md) 写一份 `docs/remotes/<名字小写>/README.md`（身份、信号、兼容自检、共用实测值是否相同），用上它之前要做的准备另写一篇放在同一目录。作者手上只有 UU远程、CrossDesk、连连控，别家的真机验证靠提交者
 - **自己维护**：fork 后照上面的步骤接；MIT 许可，保留 LICENSE 里的版权声明即可
 
 ## 几家并存
