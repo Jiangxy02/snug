@@ -343,7 +343,7 @@ snug release ship          # release: gate → notarize → GitHub Release and C
 Ports come from two kinds of developers:
 
 - **Official ports**: built by a remote desktop vendor to bring Snug to its own app
-- **Individual ports**: built by community developers to bring Snug to other platforms
+- **Individual ports**: built by community developers to bring Snug to other platforms or other remote apps
 
 **Official ports**
 
@@ -358,6 +358,7 @@ Ports come from two kinds of developers:
 | Windows 10 / 11 | [snug-win](https://github.com/nicocart/snug-win) | [nicocart](https://github.com/nicocart) | Snug 2.8.0 | C# / .NET 10 / WPF; supports UU Remote and CrossDesk |
 | Windows x64 | [Snug for Windows](https://github.com/rizetngan/snug-for-windows) | [rizetngan](https://github.com/rizetngan) | Snug 2.5.0 | C# / .NET 10 / WPF; stable release available |
 | Windows x64 | [snug-win-rust](https://github.com/mirakyux/snug-win-rust) | [mirakyux](https://github.com/mirakyux) | Snug 2.7.4 | Rewritten from Snug and snug-win; Rust / egui; single EXE with bundled driver |
+| macOS / Windows 11 | [rustdesk-snug](https://github.com/TangSY/rustdesk-snug) | [TangSY](https://github.com/TangSY) | Snug 2.12.0 | Adds RustDesk; Swift / Rust; Windows version in development, requires a patched RustDesk and a virtual display driver |
 
 All ports are developed, released, and maintained independently by their developers. This repository develops and tests only the macOS version and has not tested these ports; please report issues to the respective repositories.
 

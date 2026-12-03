@@ -345,7 +345,7 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 移植版本按开发方分为两类：
 
 - **官方适配**：远控厂商官方开发，将 Snug 接入自家远控
-- **个人移植**：社区开发者个人开发，将 Snug 移植至其他平台
+- **个人移植**：社区开发者个人开发，将 Snug 移植至其他平台或接入其他远控
 
 **官方适配**
 
@@ -360,6 +360,7 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 | Windows 10 / 11 | [snug-win](https://github.com/nicocart/snug-win) | [nicocart](https://github.com/nicocart) | Snug 2.8.0 | C# / .NET 10 / WPF；支持 UU远程 与 CrossDesk |
 | Windows x64 | [Snug for Windows](https://github.com/rizetngan/snug-for-windows) | [rizetngan](https://github.com/rizetngan) | Snug 2.5.0 | C# / .NET 10 / WPF；已发布正式版 |
 | Windows x64 | [snug-win-rust](https://github.com/mirakyux/snug-win-rust) | [mirakyux](https://github.com/mirakyux) | Snug 2.7.4 | 基于 Snug 与 snug-win 重写，Rust / egui；单个 EXE，内含驱动 |
+| macOS / Windows 11 | [rustdesk-snug](https://github.com/TangSY/rustdesk-snug) | [TangSY](https://github.com/TangSY) | Snug 2.12.0 | 接入 RustDesk；Swift / Rust；Windows 端为开发版，需适配版 RustDesk 与虚拟显示器驱动 |
 
 各移植版本由其开发方独立开发、发布与维护。本仓库仅开发与测试 macOS 版，未测试上述移植版本；使用问题请至对应仓库反馈。
 

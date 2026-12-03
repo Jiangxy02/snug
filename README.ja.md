@@ -343,7 +343,7 @@ snug release ship          # リリース：ゲート → 公証 → GitHub Rele
 移植版は開発元によって 2 種類に分かれます：
 
 - **公式対応版**：リモートデスクトップアプリの開発元が公式に開発し、自社アプリに Snug を対応させたもの
-- **個人移植版**：コミュニティの開発者が個人で開発し、Snug を他のプラットフォームへ移植したもの
+- **個人移植版**：コミュニティの開発者が個人で開発し、Snug を他のプラットフォームへ移植したり、他のリモートアプリに対応させたりしたもの
 
 **公式対応版**
 
@@ -358,6 +358,7 @@ snug release ship          # リリース：ゲート → 公証 → GitHub Rele
 | Windows 10 / 11 | [snug-win](https://github.com/nicocart/snug-win) | [nicocart](https://github.com/nicocart) | Snug 2.8.0 | C# / .NET 10 / WPF。UU远程 と CrossDesk に対応 |
 | Windows x64 | [Snug for Windows](https://github.com/rizetngan/snug-for-windows) | [rizetngan](https://github.com/rizetngan) | Snug 2.5.0 | C# / .NET 10 / WPF。安定版リリースあり |
 | Windows x64 | [snug-win-rust](https://github.com/mirakyux/snug-win-rust) | [mirakyux](https://github.com/mirakyux) | Snug 2.7.4 | Snug と snug-win をもとに書き直し。Rust / egui。ドライバー同梱の単一 EXE |
+| macOS / Windows 11 | [rustdesk-snug](https://github.com/TangSY/rustdesk-snug) | [TangSY](https://github.com/TangSY) | Snug 2.12.0 | RustDesk に対応。Swift / Rust。Windows 版は開発版で、対応版 RustDesk と仮想ディスプレイドライバーが必要 |
 
 各移植版は、それぞれの開発元が独立して開発・リリース・メンテナンスしています。このリポジトリは macOS 版のみを開発・テストしており、これらの移植版はテストしていません。問題は各リポジトリに報告してください。
 
