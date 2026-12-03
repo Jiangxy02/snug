@@ -2,9 +2,10 @@
 // 竖屏（宽 < 高）一栏：
 //   顶部固定一行：左边「‹ App 名」回到放着的窗口（放着窗口时才有，那一行一直留着，有没有返回键内容都不跳），右边「屏幕设置」；
 //   标题和搜索框跟着列表滚走，分段控件「运行中 / 全部」滚到顶就停住、一直看得见，滚回顶部时页眉完整恢复。
-//   - 运行中：在跑的 App，窗口挂在各自的 App 下（见 TouchAppCard）。放着窗口时它的 App 单列在最上面「当前 App」，其余在「其他 App」
-//   - 全部：本机所有 App 的图标网格，按字典序，正在运行的下方有圆点
-// 横屏（手机横拿、平板横屏）两栏：高度只有五六百点，左边 App 列表（小标题、搜索、分段控件），右边选中 App 的窗口，不用上下来回翻。
+//   - 运行中：在跑的 App，窗口挂在各自的 App 下（见 TouchAppCard），按置顶、最近用过排（见 AppList.ordered），露着时不换位置。
+//     放着窗口时它的 App 单列在最上面「当前 App」；有置顶的分出「置顶」一组；有这两样之一时其余在「其他 App」
+//   - 全部：本机所有 App 的图标网格，按字典序，正在运行的下方有圆点；有置顶时置顶的单列一组在最上面。这一页只陈列，置顶在 App 卡片上点
+// 横屏（手机横拿、平板横屏）两栏：高度只有五六百点，左边 App 列表（小标题、搜索、分段控件，有置顶时同样分两组），右边选中 App 的窗口，不用上下来回翻。
 // 平板屏右上角约 45 点压着 UU 的圆形菜单按钮（V6），右上角的按钮往左让开（读环境值 topTrailingClear，盖在上面的各页同样）。
 // - 搜索：见 TouchSearchPage
 // - 屏幕设置：模式、型号、分辨率、取消主屏、退出此屏幕，见 TouchScreenPage；两种模式的对照、型号、分辨率从它进，
@@ -87,6 +88,10 @@ struct TouchHomeView: View {
     private static let top = "top"
     private var panel: PanelState { state.panel(screen) }
     private var config: ScreenConfig? { state.screen(screen) }
+    /// 在跑的 App，按这块屏的列表露出时的顺序（见 AppCatalog.running(for:)）
+    private var listed: [RunningApp] { catalog.running(for: .touch(screen)) }
+    private var pins: [String] { state.config.pinnedApps }
+    private func isPinned(_ app: RunningApp) -> Bool { pins.contains(app.app.bundleID) }
 
     var body: some View {
         GeometryReader { geo in
@@ -181,7 +186,7 @@ struct TouchHomeView: View {
     @ViewBuilder private var page: some View {
         switch tab {
         case .running: runningPage
-        case .all: AllApps(catalog: catalog, quitting: panel.quitting, intents: intents)
+        case .all: AllApps(catalog: catalog, pins: pins, quitting: panel.quitting, intents: intents)
         }
     }
 
@@ -190,13 +195,17 @@ struct TouchHomeView: View {
             if let placed = panel.placed {
                 TitledSection("当前 App") { appCard(catalog.app(of: placed.window)) }
             }
-            let others = catalog.running.filter { $0.pid != panel.placed?.window.key.pid }
+            // 当前 App 置顶了也只在「当前 App」里，不重复
+            let others = listed.filter { $0.pid != panel.placed?.window.key.pid }
+            let pinned = others.filter(isPinned)
+            let rest = others.filter { !isPinned($0) }
             if !catalog.loaded {
                 EmptyState(symbol: nil, text: "正在读取")
             } else if others.isEmpty {
                 if panel.placed == nil { EmptyState(symbol: "square.grid.2x2", text: "没有正在运行的 App") }
-            } else if panel.placed != nil {
-                TitledSection("其他 App") { appCards(others) }
+            } else if panel.placed != nil || !pinned.isEmpty {
+                if !pinned.isEmpty { TitledSection("置顶") { appCards(pinned) } }
+                if !rest.isEmpty { TitledSection("其他 App") { appCards(rest) } }
             } else {
                 appCards(others)
             }
@@ -210,8 +219,8 @@ struct TouchHomeView: View {
     }
 
     private func appCard(_ app: RunningApp) -> some View {
-        AppCard(app: app, panel: panel, screenSymbol: config?.symbol ?? "iphone", confirming: $confirming, icon: catalog.icon(for: app.app), intents: intents,
-                explainZoom: { pages.open(.zoom) })
+        AppCard(app: app, pinned: isPinned(app), panel: panel, screenSymbol: config?.symbol ?? "iphone", confirming: $confirming,
+                icon: catalog.icon(for: app.app), intents: intents, explainZoom: { pages.open(.zoom) })
     }
 
     // MARK: 横屏两栏
@@ -247,10 +256,13 @@ struct TouchHomeView: View {
             .buttonStyle(PressableStyle())
             TabPicker(selection: $tab)
             ScrollView {
-                LazyVStack(spacing: TouchTokens.Space.xs) {
+                LazyVStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
                     switch tab {
-                    case .running: ForEach(catalog.running) { sideRow(running: $0) }
-                    case .all: ForEach(catalog.installed) { sideRow(installed: $0.app) }
+                    case .running:
+                        sideGroups(pinned: listed.filter(isPinned), others: listed.filter { !isPinned($0) }) { sideRow(running: $0) }
+                    case .all:
+                        let split = AppList.splitPinned(catalog.installed, pins: pins)
+                        sideGroups(pinned: split.pinned, others: split.others) { sideRow(installed: $0.app) }
                     }
                 }
             }
@@ -258,7 +270,7 @@ struct TouchHomeView: View {
             .overlay {
                 if !catalog.loaded || (tab == .all && catalog.installed.isEmpty) {
                     EmptyState(symbol: nil, text: "正在读取")
-                } else if tab == .running, catalog.running.isEmpty {
+                } else if tab == .running, listed.isEmpty {
                     EmptyState(symbol: "square.grid.2x2", text: "没有正在运行的 App")
                 }
             }
@@ -267,12 +279,36 @@ struct TouchHomeView: View {
         .padding(.top, TouchTokens.Space.margin)
     }
 
+    /// 左栏的列表：有置顶时分「置顶」「其他 App」两组，组名是小字；没有时不分组
+    @ViewBuilder
+    private func sideGroups<Item: Identifiable, Row: View>(pinned: [Item], others: [Item], @ViewBuilder row: @escaping (Item) -> Row) -> some View {
+        if pinned.isEmpty {
+            ForEach(others) { row($0) }
+        } else {
+            sideCaption("置顶")
+            ForEach(pinned) { row($0) }
+            if !others.isEmpty {
+                sideCaption("其他 App")
+                ForEach(others) { row($0) }
+            }
+        }
+    }
+
+    private func sideCaption(_ title: String) -> some View {
+        Text(title)
+            .font(TouchTokens.Font.caption.font)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, TouchTokens.Space.m)
+            .padding(.top, TouchTokens.Space.s)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     /// 选中的 App：没选过就是放着的窗口的 App，再不然第一个
     private var shown: RunningApp? {
         let pid = selected ?? panel.placed?.window.key.pid
-        if let pid, let app = catalog.running.first(where: { $0.pid == pid }) { return app }
+        if let pid, let app = listed.first(where: { $0.pid == pid }) { return app }
         if let placed = panel.placed { return catalog.app(of: placed.window) }
-        return catalog.running.first
+        return listed.first
     }
 
     private func sideRow(running app: RunningApp) -> some View {
@@ -386,9 +422,11 @@ private struct NoticeBanner: View {
 
 // MARK: 全部
 
-/// 本机所有 App：图标网格，4 列，按字典序；正在运行的下方有圆点，正在退出的点不了
+/// 本机所有 App：图标网格，4 列，按字典序；有置顶时置顶的（按置顶先后）单列「置顶」一组在最上面，其余在「其他 App」。
+/// 正在运行的下方有圆点，正在退出的点不了
 private struct AllApps: View {
     let catalog: AppCatalog
+    let pins: [String]
     let quitting: Set<Int32>
     let intents: any TouchIntents
 
@@ -398,25 +436,37 @@ private struct AllApps: View {
         if catalog.installed.isEmpty {
             EmptyState(symbol: nil, text: "正在读取")
         } else {
-            let running = Dictionary(catalog.running.map { ($0.app.bundleID, $0.pid) }, uniquingKeysWith: { first, _ in first })
-            LazyVGrid(columns: Self.columns, spacing: TouchTokens.Space.margin) {
-                ForEach(catalog.installed) { item in
-                    let pid = running[item.app.bundleID]
-                    Button { intents.open(item.app) } label: {
-                        VStack(spacing: TouchTokens.Space.s) {
-                            AppIcon(image: catalog.icon(for: item.app), size: 72)
-                            Text(item.app.name).font(TouchTokens.Font.label.font).lineLimit(1).frame(maxWidth: 116)
-                            Circle()
-                                .fill(.secondary)
-                                .frame(width: 6, height: 6)
-                                .opacity(pid == nil ? 0 : 1)
-                                .padding(.top, -TouchTokens.Space.xs)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressableStyle())
-                    .disabled(pid.map(quitting.contains) ?? false)
+            let split = AppList.splitPinned(catalog.installed, pins: pins)
+            if split.pinned.isEmpty {
+                grid(split.others)
+            } else {
+                VStack(alignment: .leading, spacing: TouchTokens.Space.xxl) {
+                    TitledSection("置顶") { grid(split.pinned) }
+                    if !split.others.isEmpty { TitledSection("其他 App") { grid(split.others) } }
                 }
+            }
+        }
+    }
+
+    private func grid(_ apps: [InstalledApp]) -> some View {
+        let running = Dictionary(catalog.running.map { ($0.app.bundleID, $0.pid) }, uniquingKeysWith: { first, _ in first })
+        return LazyVGrid(columns: Self.columns, spacing: TouchTokens.Space.margin) {
+            ForEach(apps) { item in
+                let pid = running[item.app.bundleID]
+                Button { intents.open(item.app) } label: {
+                    VStack(spacing: TouchTokens.Space.s) {
+                        AppIcon(image: catalog.icon(for: item.app), size: 72)
+                        Text(item.app.name).font(TouchTokens.Font.label.font).lineLimit(1).frame(maxWidth: 116)
+                        Circle()
+                            .fill(.secondary)
+                            .frame(width: 6, height: 6)
+                            .opacity(pid == nil ? 0 : 1)
+                            .padding(.top, -TouchTokens.Space.xs)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableStyle())
+                .disabled(pid.map(quitting.contains) ?? false)
             }
         }
     }

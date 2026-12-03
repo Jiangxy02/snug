@@ -27,11 +27,12 @@ struct AppRowLabel: View {
     var body: some View {
         HStack(spacing: TouchTokens.Space.l) {
             AppIcon(image: icon, size: TouchTokens.Size.listIcon)
+            // 字自己撑满剩下的宽，不用 Spacer：Spacer 前还要再隔一个 Space.l，右边有键时名字平白少 16 点
             VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
                 Text(title).font(TouchTokens.Font.headline.font).lineLimit(1)
                 Text(subtitle).font(TouchTokens.Font.body.font).foregroundStyle(subtitleColor).lineLimit(1)
             }
-            Spacer(minLength: TouchTokens.Space.s)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(Rectangle())
     }
@@ -75,18 +76,29 @@ struct RoundButton: View {
 /// 看着 capsule 高，好放进窗口那一行；上下各多算几点，点中的高度仍是 touchTarget
 struct PillButton: View {
     let title: String
+    /// 字前面的图标（「置顶」的图钉）：没开着时是灰的
+    var symbol: String?
     var destructive = false
+    /// 开着的开关键（「已置顶」）：蓝字、浅蓝底
+    var selected = false
     let action: () -> Void
 
     var body: some View {
         Button(role: destructive ? .destructive : nil, action: action) {
-            Text(title)
-                .font(TouchTokens.Font.body.font.weight(.medium))
-                .foregroundStyle(destructive ? Color.white : .primary)
-                .padding(.horizontal, TouchTokens.Space.margin)
-                .frame(height: TouchTokens.Size.capsule)
-                .background(destructive ? TouchTokens.Color.danger : TouchTokens.Color.background, in: Capsule())
-                .padding(.vertical, (TouchTokens.Size.touchTarget - TouchTokens.Size.capsule) / 2)
+            HStack(spacing: TouchTokens.Space.xs) {
+                if let symbol {
+                    Image(systemName: symbol).foregroundStyle(selected ? AnyShapeStyle(TouchTokens.Color.tint) : AnyShapeStyle(.secondary))
+                }
+                Text(title)
+            }
+            .font(TouchTokens.Font.body.font.weight(.medium))
+            .foregroundStyle(destructive ? Color.white : selected ? TouchTokens.Color.tint : .primary)
+            // 键不缩、字不折行：一行放不下时让左边的 App 名截断
+            .fixedSize()
+            .padding(.horizontal, TouchTokens.Space.margin)
+            .frame(height: TouchTokens.Size.capsule)
+            .background(destructive ? TouchTokens.Color.danger : selected ? TouchTokens.Color.tintFill : TouchTokens.Color.background, in: Capsule())
+            .padding(.vertical, (TouchTokens.Size.touchTarget - TouchTokens.Size.capsule) / 2)
         }
         .buttonStyle(PressableStyle())
     }
