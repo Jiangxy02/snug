@@ -1,4 +1,4 @@
-// 屏幕排布：各屏的原点、设主屏、按记下的原点摆回去。主屏就是原点在 (0, 0) 的那块屏，
+// 屏幕排布：各屏的原点、设主屏、按给的原点摆屏。主屏就是原点在 (0, 0) 的那块屏，
 // 设主屏 = 把它挪到 (0, 0)、别的屏跟着平移，相对位置不变。只对本次登录生效。
 // 会卡住：不在主线程上调（原作者实测），放到后台线程做完再回来
 import CoreGraphics
@@ -20,29 +20,13 @@ public final class DisplayArrangementService: DisplayArrangement {
         return error == .success
     }
 
-    public func restore(_ saved: [DisplayID: CGPoint]) async -> Bool {
+    public func place(_ origins: [DisplayID: CGPoint]) async -> Bool {
         let error = await Task.detached {
             let online = Self.origins()
-            return Self.configure(saved.filter { online[$0.key] != nil })
+            return Self.configure(origins.filter { online[$0.key] != nil })
         }.value
-        if error != .success { Log.error("摆回排布：CGError=\(error.rawValue)") }
+        if error != .success { Log.error("摆屏（\(origins.keys.sorted().map { "#\($0)" }.joined(separator: "、"))）：CGError=\(error.rawValue)") }
         return error == .success
-    }
-
-    /// 只摆新建的屏。设主屏的流程仍在 ScreenSet 里统一处理。
-    static func placeAwayFromDock(_ id: DisplayID, snug: Set<DisplayID>, dock: SideDockPlacement) async {
-        let result = await Task.detached { () -> (CGPoint, CGError)? in
-            guard CGDisplayIsInMirrorSet(id) == 0, let ids = Screens.standalone() else { return nil }
-            let bounds = Dictionary(uniqueKeysWithValues: ids.filter { CGDisplayIsActive($0) != 0 }.map { ($0, CGDisplayBounds($0)) })
-            guard let origin = dock.origin(for: id, screens: bounds, snug: snug, main: CGMainDisplayID()) else { return nil }
-            return (origin, configure([id: origin]))
-        }.value
-        guard let (origin, error) = result else { return }
-        if error == .success {
-            Log.info("侧边程序坞避让：把 Snug 屏 #\(id) 排到 (\(Int(origin.x)), \(Int(origin.y)))")
-        } else {
-            Log.error("侧边程序坞避让失败（Snug 屏 #\(id)，CGError=\(error.rawValue)）")
-        }
     }
 
     /// 每块在线屏此刻的原点（全局坐标，左上原点）。不含镜像组里的从属屏（见 Screens.standalone）：设主屏、摆回时

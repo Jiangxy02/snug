@@ -62,7 +62,7 @@ extension AppController: AppIntents {
 
     func setKeepDockOff(_ on: Bool) {
         guard changeConfig("程序坞不移入 Snug 屏幕 → \(on ? "开" : "关")", { $0.keepDockOff = on }) else { return }
-        syncDockFence()
+        syncDock()
     }
 
     func setMainScreen(_ id: ScreenID?) {

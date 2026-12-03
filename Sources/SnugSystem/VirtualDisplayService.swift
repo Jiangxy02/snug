@@ -27,12 +27,7 @@ public final class VirtualDisplayService: VirtualDisplays {
     /// 帮手进程：就是 Snug 自己，带 --set-mode / --restore-mode 运行
     private let helper: URL
 
-    private let keepSideDockOff: @MainActor () -> Bool
-
-    public init(helper: URL, keepSideDockOff: @escaping @MainActor () -> Bool) {
-        self.helper = helper
-        self.keepSideDockOff = keepSideDockOff
-    }
+    public init(helper: URL) { self.helper = helper }
 
     public func create(_ spec: ScreenSpec, _ fit: ScreenFit) async throws -> DisplayID {
         var madeAny = false
@@ -53,11 +48,6 @@ public final class VirtualDisplayService: VirtualDisplays {
             // 刚上线时模式还在变，等它定下来再看是哪一档
             try? await Task.sleep(for: .seconds(0.8))
             if width(id) != fit.baseWidth { await setWidth(id, fit.baseWidth) }
-            if keepSideDockOff(),
-               let orientation = CFPreferencesCopyAppValue("orientation" as CFString, "com.apple.dock" as CFString) as? String,
-               let dock = SideDockPlacement(rawValue: orientation) {
-                await DisplayArrangementService.placeAwayFromDock(id, snug: Set(displays.keys), dock: dock)
-            }
             return id
         }
         throw madeAny ? ScreenError.neverOnline : ScreenError.createFailed
