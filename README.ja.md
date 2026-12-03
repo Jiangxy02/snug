@@ -184,14 +184,15 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 モバイルデバイスから Mac のアプリを管理：検索、起動、切り替え、新規作成、閉じる、終了まで、デスクに戻ることなく行えます。
 
-- **実行中**（「运行中」）：実行中のアプリごとに 1 枚のカードを表示し、その下にウィンドウを一覧表示。どのディスプレイや Space にあっても、全画面でも最小化されていても、ここで見つかります
+- **実行中**（「运行中」）：実行中のアプリごとに 1 枚のカードを表示し、その下にウィンドウを一覧表示。最近使ったアプリほど上に表示（⌘Tab と同じ順序）。どのディスプレイや Space にあっても、全画面でも最小化されていても、ここで見つかります
+- **ピン留め**（「置顶」）：アプリのカードの「置顶」をタップすると最上部に固定され、ピン留めした順に並びます。「すべて」でも最上部に表示
 - **すべて**（「全部」）：Mac 上のすべてのアプリのグリッド。実行中でないアプリをタップすると起動します
 - **検索**：アプリ名とウィンドウタイトルを、中国語、英語、フルピンイン、ピンイン頭文字で検索。「bwl」でメモ（「备忘录」）が見つかります
 - **2 カラム**：横向きのスマートフォンとタブレットでは、左にアプリ、右に選択したアプリのウィンドウ
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.222fe1ef.png" width="30%" alt="実行中：アプリごとに 1 枚のカード、その下にウィンドウ"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="すべて：Mac 上のすべてのアプリのグリッド"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="検索：bwl でメモが見つかる"><br><sub>実行中 · すべて · ピンイン頭文字検索</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.3cdfa52e.png" width="30%" alt="実行中：ピン留めしたアプリが最上部、アプリごとに 1 枚のカード、その下にウィンドウ"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="すべて：Mac 上のすべてのアプリのグリッド"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="検索：bwl でメモが見つかる"><br><sub>実行中 · すべて · ピンイン頭文字検索</sub></p>
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.6c891790.png" width="52%" alt="横向きのスマートフォン：左にアプリ、右に選択したアプリのウィンドウ"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dabd1b2a.png" width="41%" alt="横向きのタブレット：左にアプリ、右に選択したアプリのウィンドウ"><br><sub>2 カラム · 横向きのスマートフォン · タブレット</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.37e8547a.png" width="52%" alt="横向きのスマートフォン：左にアプリ、右に選択したアプリのウィンドウ"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dd7bfb95.png" width="41%" alt="横向きのタブレット：左にアプリ、右に選択したアプリのウィンドウ"><br><sub>2 カラム · 横向きのスマートフォン · タブレット</sub></p>
 
 | 操作 | 方法 |
 | :--- | :--- |
@@ -231,7 +232,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **スマートフォンとタブレットの 2 段階**：スマートフォンは既定で 2 段階拡大、タブレットは既定で拡大なし。タッチモードのコンピュータ画面はタブレット扱い。既定の段階は設定の「触控」（タッチ）ページで調整
 - **その他のアプリ**：Snug は調整しません。その場に理由と手動で拡大縮小する方法を表示
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8949968f.png" width="30%" alt="文字サイズを調整できないアプリ：その場に理由と手動での拡大縮小方法を表示"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="文字サイズ：アプリの種類ごとに調整する・しない理由"><br><sub>左：調整できない場合は理由と方法を表示 · 右：「为什么？」（なぜ？）で種類ごとに説明</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8d995171.png" width="30%" alt="文字サイズを調整できないアプリ：その場に理由と手動での拡大縮小方法を表示"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="文字サイズ：アプリの種類ごとに調整する・しない理由"><br><sub>左：調整できない場合は理由と方法を表示 · 右：「为什么？」（なぜ？）で種類ごとに説明</sub></p>
 
 ### スクリーンショット
 
@@ -261,9 +262,10 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 - **場所ごとにグループ化**：実行中のウィンドウを「此屏幕」（この画面）「其他位置」（他の場所）「无窗口」（ウィンドウなし）の 3 グループに分け、グループ名がそのまま操作を示します：切り替え、この画面へ移動、起動。他の場所にあるウィンドウには所在の画面を表示
 - **ワンクリックで復元**：移動したウィンドウは「この画面」グループから元の場所に戻せます
+- **ピン留め**：行やアイコンを右クリックしてピン留め。タッチモードと共通で、ピン留めしたアプリには「已置顶」（ピン留め済み）と表示
 - **上部**：画面名とモードを表示し、ワンクリックでタッチモードに切り替え。すべて・検索はタッチモードと同じ
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.e3156ec6.png" width="38%" alt="デスクトップモードの App ライブラリ：左端のタブから開き、ウィンドウを場所ごとにグループ化、ワンクリックで切り替え・移動・復元"><br><sub>デスクトップモード：左端のタブから開く App ライブラリ</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.a0a583c4.png" width="38%" alt="デスクトップモードの App ライブラリ：左端のタブから開き、ウィンドウを場所ごとにグループ化、ワンクリックで切り替え・移動・復元"><br><sub>デスクトップモード：左端のタブから開く App ライブラリ</sub></p>
 
 <br>
 

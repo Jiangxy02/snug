@@ -184,14 +184,15 @@ One window fills the screen, with touch input translated into iPhone gestures; t
 
 The Mac's apps managed from a mobile device: find, open, switch, create, close, and quit, without returning to the desk.
 
-- **Running** (「运行中」): one card per running app, with its windows listed beneath; every window found here, on any display or Space, full-screen or minimized
+- **Running** (「运行中」): one card per running app, with its windows listed beneath; most recently used first, as in ⌘Tab; every window found here, on any display or Space, full-screen or minimized
+- **Pin** (「置顶」): tap Pin on an app's card to keep it at the top, in the order pinned; pinned apps also lead All
 - **All** (「全部」): a grid of every app on the Mac; tapping an app that isn't running launches it
 - **Search**: app names and window titles, in Chinese, English, full pinyin, or pinyin initials; "bwl" finds Notes (「备忘录」)
 - **Two columns**: on landscape phones and tablets, apps on the left, the selected app's windows on the right
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.222fe1ef.png" width="30%" alt="Running: one card per app, with its windows beneath"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="All: a grid of every app on the Mac"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="Search: bwl finds Notes"><br><sub>Running · All · Pinyin-initial search</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.3cdfa52e.png" width="30%" alt="Running: pinned apps at the top, one card per app, with its windows beneath"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="All: a grid of every app on the Mac"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="Search: bwl finds Notes"><br><sub>Running · All · Pinyin-initial search</sub></p>
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.6c891790.png" width="52%" alt="Landscape phone: apps on the left, the selected app's windows on the right"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dabd1b2a.png" width="41%" alt="Tablet in landscape: apps on the left, the selected app's windows on the right"><br><sub>Two columns · Landscape phone · Tablet</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.37e8547a.png" width="52%" alt="Landscape phone: apps on the left, the selected app's windows on the right"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dd7bfb95.png" width="41%" alt="Tablet in landscape: apps on the left, the selected app's windows on the right"><br><sub>Two columns · Landscape phone · Tablet</sub></p>
 
 | Action | How |
 | :--- | :--- |
@@ -231,7 +232,7 @@ Required phone settings: absolute mouse mode in CrossDesk, touch input mode in A
 - **Phone and tablet tiers**: enlarged 2 steps by default on phones, not enlarged on tablets; computer screens in touch mode count as tablets. Default steps set on the Touch page (「触控」) of Settings
 - **Other apps**: not adjusted by Snug; the reason and how to zoom manually shown in place
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8949968f.png" width="30%" alt="An app whose text size cannot be adjusted: the reason and how to zoom manually, shown in place"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="Text size: why each kind of app is or is not adjusted"><br><sub>Left: the reason and method shown when text cannot be adjusted · Right: 「为什么？」 (Why?) explained by app type</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8d995171.png" width="30%" alt="An app whose text size cannot be adjusted: the reason and how to zoom manually, shown in place"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="Text size: why each kind of app is or is not adjusted"><br><sub>Left: the reason and method shown when text cannot be adjusted · Right: 「为什么？」 (Why?) explained by app type</sub></p>
 
 ### Screenshots
 
@@ -261,9 +262,10 @@ A slim tab on the screen's left edge, opened with a tap; for switching and movin
 
 - **Grouped by location**: running windows in three groups, 「此屏幕」 (This Screen), 「其他位置」 (Elsewhere), and 「无窗口」 (No Windows), each named for its action: switch, move to this screen, open; windows elsewhere labeled with their screen
 - **One-click restore**: windows moved in restored to their original place from the This Screen group
+- **Pin**: right-click a row or icon to pin, shared with touch mode; pinned apps marked 「已置顶」 (Pinned)
 - **Top**: the screen's name and mode, with one-click switching to touch mode; All and Search as in touch mode
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.e3156ec6.png" width="38%" alt="The App Library in desktop mode: opened from the left-edge tab, windows grouped by location, one click to switch, move over, or restore"><br><sub>Desktop mode: the App Library from the left-edge tab</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.a0a583c4.png" width="38%" alt="The App Library in desktop mode: opened from the left-edge tab, windows grouped by location, one click to switch, move over, or restore"><br><sub>Desktop mode: the App Library from the left-edge tab</sub></p>
 
 <br>
 
