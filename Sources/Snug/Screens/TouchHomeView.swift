@@ -97,7 +97,7 @@ struct TouchHomeView: View {
         GeometryReader { geo in
             ZStack {
                 switch pages.page {
-                case .search: SearchPage(catalog: catalog, search: pages, panel: panel, intents: intents)
+                case .search: SearchPage(catalog: catalog, running: listed, search: pages, panel: panel, intents: intents)
                 case .screen: TouchScreenPage(screen: screen, state: state, pages: pages, intents: intents)
                 case .modes: TouchModesPage(pages: pages)
                 case .zoom: TouchZoomPage(pages: pages)

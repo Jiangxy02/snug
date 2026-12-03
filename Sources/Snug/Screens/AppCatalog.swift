@@ -1,9 +1,9 @@
 // App 资源库的统一数据源：在跑的 App 和各自的窗口、本机装着的 App、App 图标，各块屏上的资源库（触摸模式的面板，桌面模式的浮层）
-// 都只从这里读，控制器决定「点一个 App 做什么」也看这里。系统读取在 SnugSystem（AppService、WindowService、ActivationWatch）。
-// 在跑的 App 永远是标准顺序（置顶、激活先后、窗口层次，规则见 AppList.ordered）；App 被激活一直在记，不管有没有人要。
+// 都只从这里读，控制器决定「点一个 App 做什么」也看这里。系统读取在 SnugSystem（AppService、WindowService、AppActivityWatch）。
+// 在跑的 App 永远是标准顺序（置顶、激活先后、窗口层次，规则见 AppList.ordered）；App 被激活、退出一直在记，不管有没有人要。
 // 谁露着资源库谁就要它（want），露着的有一个就每 1.5 秒刷新在跑的 App；装着的 App 每次有人要时读一次。
 // 露着的列表不换位置（见 AppList.keepingOrder）：每个列表露出后第一次刷新时记下标准顺序，之后只增删，收起再露出取新的，
-// 几块屏、两种模式互不牵连；用户点了置顶（setPins）当场重排。都收起就停；
+// 几块屏、两种模式互不牵连；露出那一刻先拿现成的记录重排一次，第一帧就对；用户点了置顶（setPins）当场重排。都收起就停；
 // 要它的都在放窗口时暂停（列表被盖住，刷了也看不见，还和搬窗口排同一条队）；
 // 桌面模式的资源库还要每个窗口在哪块屏（spots）：有它要时在同一轮里紧跟着列表读，一次拷全系统的窗口表；
 // 一次远程结束就清空，下次从头读。退掉的 App、关掉的窗口，DeskSet 一确认就从这里去掉，不等下一轮
@@ -17,10 +17,10 @@ import SnugSystem
 final class AppCatalog {
     static let refreshInterval: TimeInterval = 1.5
 
-    /// 标准顺序（见 AppList.ordered）：点一个 App 做什么、搜索都看它；露着的列表读 running(for:)
+    /// 标准顺序（见 AppList.ordered）：点一个 App 做什么看它；露着的列表（含搜索结果）读 running(for:)
     private(set) var running: [RunningApp]
     /// 各个露着的列表此刻的顺序：露出后第一次刷新时记下标准顺序，之后只增删、不换位置
-    private(set) var lists: [Owner: [RunningApp]] = [:]
+    private var lists: [Owner: [RunningApp]] = [:]
     /// 字典序
     private(set) var installed: [InstalledApp]
     /// 第一次刷新完成前显示「正在读取」，不显示「没有」
@@ -44,11 +44,11 @@ final class AppCatalog {
     @ObservationIgnored private var forgotten = 0
     /// 置顶的 App（bundle ID，按置顶的先后），同配置里的（AppController 改完配置交过来）
     @ObservationIgnored private var pins: [String]
-    /// 这次运行里 App 被激活的先后（pid，最近的在前）。Snug 启动前的拿不到，那些 App 按窗口层次排（见 AppList.ordered）
+    /// 这次运行里 App 被激活的先后（pid，最近的在前），退出了就去掉。Snug 启动前的拿不到，那些 App 按窗口层次排（见 AppList.ordered）
     @ObservationIgnored private var recent: [Int32] = []
     /// 上一轮读到的屏上窗口层次：置顶变了当场重排时用
     @ObservationIgnored private var frontToBack: [UInt32] = []
-    @ObservationIgnored private var activations: ActivationWatch?
+    @ObservationIgnored private var activity: AppActivityWatch?
     /// 重启的循环先发布一次窗口位置，不等整轮 AX 扫描
     @ObservationIgnored private var spotsFirst = false
 
@@ -61,7 +61,8 @@ final class AppCatalog {
         installed = []
         loaded = false
         spots = [:]
-        activations = ActivationWatch { [weak self] pid in self?.activated(pid) }
+        activity = AppActivityWatch(onActivate: { [weak self] in self?.activated($0) },
+                                    onTerminate: { [weak self] pid in self?.recent.removeAll { $0 == pid } })
     }
 
     /// 渲染样例用：固定的内容，不刷新
@@ -79,6 +80,8 @@ final class AppCatalog {
     /// 露着资源库：busy 是这块屏正在放窗口、打开 App（列表被盖住）；spots 是还要每个窗口在哪块屏（桌面模式的资源库）
     func want(_ owner: Owner, busy: Bool = false, spots: Bool = false) {
         let hadSpots = locating
+        // 新露出的：先拿现成的激活记录、置顶重排一次，第一帧就对（刚放过窗口的 App 已在最前）；第一轮刷新再补新开、退出的
+        if demand[owner] == nil { reorder() }
         demand[owner] = Demand(busy: busy, spots: spots)
         // 新出现的窗口位置需求（切回「运行中」、从忙恢复）立刻开一轮，不等当前 1.5 秒的等待
         if locating, !hadSpots {
@@ -102,8 +105,14 @@ final class AppCatalog {
     func setPins(_ pins: [String]) {
         guard pins != self.pins else { return }
         self.pins = pins
-        running = order(running)
-        for owner in lists.keys { lists[owner] = running }
+        reorder()
+        lists = lists.mapValues { _ in running }
+    }
+
+    /// 拿现成的在跑 App 按标准顺序重排，不等刷新
+    private func reorder() {
+        let next = order(running)
+        if next != running { running = next }
     }
 
     private func activated(_ pid: Int32) {
@@ -148,8 +157,6 @@ final class AppCatalog {
                     }
                     spotsFirst = false
                     guard forgotten == before else { continue }
-                    let alive = Set(fresh.map(\.pid))
-                    recent.removeAll { !alive.contains($0) }
                     frontToBack = layers
                     let next = order(fresh)
                     if next != running { running = next }
@@ -200,7 +207,7 @@ final class AppCatalog {
     func forget(_ gone: DeskSet.Gone) {
         forgotten += 1
         running = Self.removing(gone, from: running)
-        for owner in lists.keys { lists[owner] = lists[owner].map { Self.removing(gone, from: $0) } }
+        lists = lists.mapValues { Self.removing(gone, from: $0) }
     }
 
     private static func removing(_ gone: DeskSet.Gone, from apps: [RunningApp]) -> [RunningApp] {

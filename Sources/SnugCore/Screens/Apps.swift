@@ -118,7 +118,7 @@ public enum AppList {
     }
 
     /// 列表露着时不换位置：手指正要点，卡片挪了位置就会点到别的上（放上来的窗口拿到焦点，下次刷新就会排到最前）。
-    /// 还在的 App 和窗口按原来的顺序、用新的内容；新出现的接在后面；没了的去掉。每个露着的列表各记各的（见 AppCatalog.lists）
+    /// 还在的 App 和窗口按原来的顺序、用新的内容；新出现的接在后面；没了的去掉。每个露着的列表各记各的（见 AppCatalog.running(for:)）
     public static func keepingOrder(of shown: [RunningApp], updatedWith fresh: [RunningApp]) -> [RunningApp] {
         let latest = Dictionary(fresh.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
         let known = Set(shown.map(\.pid))

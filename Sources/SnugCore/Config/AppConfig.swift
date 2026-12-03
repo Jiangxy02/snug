@@ -24,7 +24,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var updateSource = UpdateSource.tencent
     /// 上次运行的版本：和这次不一样说明刚换了版本，启动时弹「关于 Snug」
     public var lastVersion: Version?
-    /// 置顶的 App（bundle ID），按置顶的先后：资源库里排在最前（见 AppList.ordered、pinnedFirst）。不预设，一个都没置顶时不写进配置
+    /// 置顶的 App（bundle ID），按置顶的先后：资源库里排在最前（见 AppList.ordered、AppList.splitPinned）。不预设，一个都没置顶时不写进配置
     public var pinnedApps: [String] = []
 
     /// 新加的屏的序列号从这里起，每块一段（主号加两个备用）。和 2.5 以前手机屏的 200_000_108 起的那组、实验用的 999_000_xxx 都不重

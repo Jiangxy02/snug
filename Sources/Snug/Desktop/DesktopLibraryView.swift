@@ -296,8 +296,7 @@ struct DesktopLibraryView: View {
 
     /// 窗口行的第二行：App 名、置顶了写「已置顶」，再跟上 detail（全屏、位于哪里）
     private func about(_ window: WindowInfo, _ detail: String?) -> String {
-        let pinned = window.bundleID.map { state.config.pinnedApps.contains($0) } == true
-        return [window.app, pinned ? "已置顶" : nil, detail].compactMap { $0 }.joined(separator: " · ")
+        [window.app, isPinned(catalog.app(of: window).app) ? "已置顶" : nil, detail].compactMap { $0 }.joined(separator: " · ")
     }
 
     private func isPinned(_ app: AppInfo) -> Bool { state.config.pinnedApps.contains(app.bundleID) }
