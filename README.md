@@ -186,14 +186,15 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 在移动端管理 Mac 上的 App：查找、打开、切换、新建、关闭与退出，无需回到电脑前。
 
-- **运行中**：每个运行中的 App 一张卡片，窗口列于其下；无论位于哪块屏幕、哪个桌面空间，全屏或最小化，均可在此找到
+- **运行中**：每个运行中的 App 一张卡片，窗口列于其下；最近使用的排在最前（同 ⌘Tab）；无论位于哪块屏幕、哪个桌面空间，全屏或最小化，均可在此找到
+- **置顶**：轻点 App 卡片上的「置顶」，固定于最上方，按置顶先后排列；「全部」中同样列于最上方
 - **全部**：本机全部 App 的图标网格；轻点未运行的 App 即打开
 - **搜索**：匹配 App 名称与窗口标题，支持中文、英文、拼音全拼与首字母，如「bwl」对应「备忘录」
 - **左右两栏**：横屏手机与平板上，左栏为 App，右栏为所选 App 的窗口
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.222fe1ef.png" width="30%" alt="运行中：每个 App 一张卡片，窗口列于其下"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="全部：本机全部 App 的图标网格"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="搜索：输入 bwl 找到备忘录"><br><sub>运行中 · 全部 · 拼音首字母搜索</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.3cdfa52e.png" width="30%" alt="运行中：置顶的 App 列于最上方，每个 App 一张卡片，窗口列于其下"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="全部：本机全部 App 的图标网格"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="搜索：输入 bwl 找到备忘录"><br><sub>运行中 · 全部 · 拼音首字母搜索</sub></p>
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.6c891790.png" width="52%" alt="横屏手机：App 资源库左栏为 App，右栏为所选 App 的窗口"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dabd1b2a.png" width="41%" alt="平板横屏：App 资源库左栏为 App，右栏为所选 App 的窗口"><br><sub>左右两栏 · 横屏手机 · 平板</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.37e8547a.png" width="52%" alt="横屏手机：App 资源库左栏为 App，右栏为所选 App 的窗口"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dd7bfb95.png" width="41%" alt="平板横屏：App 资源库左栏为 App，右栏为所选 App 的窗口"><br><sub>左右两栏 · 横屏手机 · 平板</sub></p>
 
 | 操作 | 方式 |
 | :--- | :--- |
@@ -233,7 +234,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **手机、平板两档**：手机默认放大 2 级，平板默认不放大；电脑屏幕使用触摸模式时按平板计。默认级数在设置「触控」页调整
 - **其他 App**：Snug 不代为调整，原位置写明原因及自行缩放的方法
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8949968f.png" width="30%" alt="无法调整字号的 App：原位置写明原因与自行缩放的方法"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="调整字号：各类 App 调整或不调整的原因"><br><sub>左：无法调整时写明原因与方法 · 右：「为什么？」逐类说明</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8d995171.png" width="30%" alt="无法调整字号的 App：原位置写明原因与自行缩放的方法"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="调整字号：各类 App 调整或不调整的原因"><br><sub>左：无法调整时写明原因与方法 · 右：「为什么？」逐类说明</sub></p>
 
 ### 截图
 
@@ -263,9 +264,10 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 - **按位置分组**：运行中的窗口分为「此屏幕」「其他位置」「无窗口」三组，组名即操作：切换、移到此屏幕、打开；其他位置的窗口写明所在屏幕
 - **一键还原**：移入的窗口在「此屏幕」一组中还原至原处
+- **置顶**：在行或图标上右键「置顶」，与触摸模式共用；置顶的 App 注明「已置顶」
 - **顶部**：写明屏幕名称与模式，一键切换到触摸模式；全部、搜索同触摸模式
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.e3156ec6.png" width="38%" alt="桌面模式 App 资源库：左边缘小竖条打开，窗口按所在位置分组，一键切换、移到此屏幕、还原"><br><sub>桌面模式：左边缘小竖条打开 App 资源库</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.a0a583c4.png" width="38%" alt="桌面模式 App 资源库：左边缘小竖条打开，窗口按所在位置分组，置顶的注明「已置顶」，一键切换、移到此屏幕、还原"><br><sub>桌面模式：左边缘小竖条打开 App 资源库</sub></p>
 
 <br>
 
