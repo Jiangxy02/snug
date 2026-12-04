@@ -52,6 +52,8 @@ package struct RustDeskTouch: TouchNormalizer {
         case .move:
             guard phase != .idle, event.location != last else { return .ignored }
             return drag(at: event.location, time: event.time)
+        case .rightDown, .rightUp:
+            return .ignored
         }
     }
 

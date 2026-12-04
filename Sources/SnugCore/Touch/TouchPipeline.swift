@@ -9,10 +9,14 @@ public struct TouchStep: Equatable, Sendable {
     public var passOriginal = true
     /// 按顺序执行
     public var actions: [TouchAction] = []
+    /// 整理纠正了原事件的位置（远控发的位置不对）时，纠正后的位置：扣住、补发原事件都放到这里，翻译器用的也是它。
+    /// nil = 没纠正。原样放行的原事件不动：没交给翻译器的，Snug 不改
+    public var correctedLocation: CGPoint?
 
-    public init(passOriginal: Bool = true, actions: [TouchAction] = []) {
+    public init(passOriginal: Bool = true, actions: [TouchAction] = [], correctedLocation: CGPoint? = nil) {
         self.passOriginal = passOriginal
         self.actions = actions
+        self.correctedLocation = correctedLocation
     }
 
     public static let pass = TouchStep()
@@ -67,6 +71,7 @@ public struct TouchPipeline: Sendable {
         let normalized = normalizers[source].normalize(event)
         feed(normalized.before, into: &step, regions: regions)
         guard let current = normalized.current else { return step }
+        if current.location != event.location { step.correctedLocation = current.location }
         let response = translate(current, regions: regions)
         if current.kind == .press, !response.passOriginal { step.actions.append(.holdOriginal) }
         step.actions += response.commands.map { .perform($0, in: pressed) }

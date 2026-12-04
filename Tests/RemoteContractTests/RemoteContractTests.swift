@@ -117,6 +117,15 @@ struct RemoteContractTests {
         #expect(got == driver.outcome(gesture))
     }
 
+    @Test("这家不看的事件原样放行：不扣住、不补发，也不碰翻译器", arguments: drivers)
+    func unconsumedEvents(driver: any RemoteDriver) {
+        var pipeline = TouchPipeline(normalizers: [driver.identity.normalizer])
+        let phone = TouchRegion(frame: CGRect(x: 0, y: 0, width: 540, height: 950), scale: 1)
+        for kind in PointerEvent.Kind.allCases where !driver.identity.normalizer.consumes.contains(kind) {
+            #expect(pipeline.take(PointerEvent(kind, at: CGPoint(x: 200, y: 400), time: 10), from: 0, regions: [phone]) == .pass)
+        }
+    }
+
     @Test("它自己的 App 不出现在资源库里", arguments: drivers)
     func excludedFromLibrary(driver: any RemoteDriver) {
         let own = InstalledApp(AppInfo(bundleID: driver.appBundleID, name: driver.identity.displayName, path: "/Applications/x.app"), english: "x")

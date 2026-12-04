@@ -10,7 +10,7 @@ enum TouchEvents {
     /// eventSourceUserData 里的记号（'SNUG'）
     private static let marker: Int64 = 0x534E_5547
 
-    /// 监听的掩码：各家整理要看的事件种类（只有直通时是鼠标左键三种）
+    /// 监听的掩码：各家整理要看的事件种类的并集（直通只要鼠标左键三种）
     static func mask(for kinds: Set<PointerEvent.Kind>) -> CGEventMask {
         kinds.reduce(CGEventMask(0)) { $0 | (1 << eventType(of: $1).rawValue) }
     }
@@ -21,6 +21,8 @@ enum TouchEvents {
         case .leftDown: .leftMouseDown
         case .leftDrag: .leftMouseDragged
         case .leftUp: .leftMouseUp
+        case .rightDown: .rightMouseDown
+        case .rightUp: .rightMouseUp
         }
     }
 
@@ -30,6 +32,8 @@ enum TouchEvents {
         case .leftMouseDown: .leftDown
         case .leftMouseDragged: .leftDrag
         case .leftMouseUp: .leftUp
+        case .rightMouseDown: .rightDown
+        case .rightMouseUp: .rightUp
         default: nil
         }
     }

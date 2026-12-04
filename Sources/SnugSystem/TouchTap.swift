@@ -166,6 +166,12 @@ private final class TapSession: @unchecked Sendable {
 
     /// 照管线交出的一步做。original：这一步对应的原事件；超时拍没有
     private func run(_ step: TouchStep, original: CGEvent?) {
+        // 整理纠正了位置：扣住、补发的用挪到纠正位置的拷贝（放行的原事件在 handle 里原样交回）
+        var original = original
+        if let location = step.correctedLocation, let copy = original?.copy() {
+            copy.location = location
+            original = copy
+        }
         for action in step.actions {
             switch action {
             case .holdOriginal: heldPress = original?.copy()

@@ -118,6 +118,9 @@ package struct CrossDeskTouch: TouchNormalizer {
                 before.append(TouchInput(.recognized(.hold), at: event.location, time: event.time))
             }
             return Normalized(before: before, current: TouchInput(.release, at: event.location, time: event.time))
+        case .rightDown, .rightUp:
+            // 不在 consumes 里，管线不会交来
+            return Normalized(before: before, current: nil)
         }
     }
 
