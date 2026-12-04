@@ -1,5 +1,5 @@
 // 问 RustDesk 已授权的远程桌面连接数（报文见 RustDeskWire）。每拍在主线程同步问一次：实测 200 次中位 0.16ms、最长 0.56ms，
-// 读写各带超时，RustDesk 卡住时一拍最多耽误这么久。只读：不改 socket，不碰 RustDesk 的配置
+// 读写各带超时，RustDesk 卡住时一拍最多耽误这么久（连着问不到就退避，见 RustDeskBackoff）。只读：不改 socket，不碰 RustDesk 的配置
 import Darwin
 import Foundation
 import RemoteRustDesk
@@ -24,8 +24,8 @@ enum RustDeskIPC {
         }
     }
 
-    /// 已授权的远程桌面连接数；RustDesk 没在运行（socket 不在、没人听）为 0
-    static func connections() throws -> Int {
+    /// 已授权的远程桌面连接数；没人听（socket 不在、拒绝连接）为 nil：RustDesk 没在运行，或者换了 socket 路径
+    static func connections() throws -> Int? {
         let fd = socket(AF_UNIX, SOCK_STREAM, 0)
         guard fd >= 0 else { throw Failure.system("建 socket", errno) }
         defer { close(fd) }
@@ -36,7 +36,7 @@ enum RustDeskIPC {
               setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &noSignal, socklen_t(MemoryLayout<Int32>.size)) == 0 else {
             throw Failure.system("设超时", errno)
         }
-        guard try connect(fd) else { return 0 }
+        guard try connect(fd) else { return nil }
         try send(fd, RustDeskWire.request)
         return try RustDeskWire.connections(in: receive(fd))
     }

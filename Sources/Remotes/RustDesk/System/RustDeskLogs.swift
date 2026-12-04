@@ -9,19 +9,21 @@ enum RustDeskLogs {
     /// 正在写的那几份：运行时跟着读新追加的行（LogTail）
     static let current = directories.map { $0.appendingPathComponent("RustDesk_rCURRENT.log") }
 
-    /// 自检回看：since 之后写过的几份（滚动出去的改名加了时间戳，RustDesk_r2026-12-03_07-13-53.log），原文按时间顺序拼起来；
-    /// 一份都没有为 nil。有却读不了的在标准错误说明
+    /// 自检回看：since 之后写过的几份（滚动出去的改名加了时间戳，RustDesk_r2026-12-03_07-13-53.log），原文按时间顺序拼起来。
+    /// 这段时间 RustDesk 没写过日志为空；两个目录都读不了（没装过、没权限）为 nil。有却读不了的文件在标准错误说明
     static func lines(since: Date) -> [String]? {
         var files: [(url: URL, modified: Date)] = []
+        var listed = false
         for directory in directories {
-            let urls = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+            guard let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey]) else { continue }
+            listed = true
             for url in urls where url.lastPathComponent.hasPrefix("RustDesk_r") && url.pathExtension == "log" {
                 guard let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
                       modified >= since else { continue }
                 files.append((url, modified))
             }
         }
-        guard !files.isEmpty else { return nil }
+        guard listed else { return nil }
         var lines: [String] = []
         for file in files.sorted(by: { $0.modified < $1.modified }) {
             do {

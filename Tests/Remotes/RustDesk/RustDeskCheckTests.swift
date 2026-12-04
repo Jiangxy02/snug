@@ -19,7 +19,7 @@ private let detected = sessionStarts.map { snug($0.addingTimeInterval(0.5), "检
 private let snugScreens = [snug(sessionStarts[0], "「RustDesk实验屏」#123 已建好（540 宽）")]
 
 private func facts(version: String? = RustDeskRemote.verifiedVersion, programs: [String] = ["Contents/MacOS/RustDesk", "Contents/MacOS/service"],
-                   found: Set<String> = Set([RustDeskCheck.connectionQuery] + RustDeskLogLine.phrases),
+                   found: Set<String> = Set([RustDeskWire.query] + RustDeskLogLine.phrases),
                    connections: RustDeskCheck.Connections = .count(0), log: [String]? = nil, snugLog: [String] = detected + snugScreens,
                    config: String? = "[options]\ncustom-rendezvous-server = 'example.invalid'\n") throws -> RustDeskCheck.Facts {
     let log = try log ?? RustDeskFixtures.log("rustdesk-log-20261203").map(String.init)
@@ -48,7 +48,7 @@ struct RustDeskCheckTests {
         #expect(items.first?.status == .fail)
     }
 
-    @Test("程序里没了问连接数那一句、或此刻问不到：会话信号不通过（判在场全靠它）")
+    @Test("程序里没了问连接数那一句、此刻问不到、RustDesk 开着 IPC 却没人听：会话信号不通过（判在场全靠它）")
     func sessionSignalBroken() throws {
         let renamed = RustDeskCheck.evaluate(try facts(found: Set(RustDeskLogLine.phrases)))
         #expect(item("会话信号", in: renamed)?.status == .fail)
@@ -56,6 +56,14 @@ struct RustDeskCheckTests {
         #expect(item("会话信号", in: unreadable)?.status == .fail)
         #expect(item("会话信号", in: unreadable)?.detail.contains("等了 100ms 没回") == true)
         #expect(RemoteCheck.exitCode(unreadable) == 1)
+        #expect(item("会话信号", in: RustDeskCheck.evaluate(try facts(connections: .notListening(running: true))))?.status == .fail)
+    }
+
+    @Test("RustDesk 没在运行：IPC 没核对到，只提醒")
+    func notRunning() throws {
+        let items = RustDeskCheck.evaluate(try facts(connections: .notListening(running: false)))
+        #expect(item("会话信号", in: items)?.status == .warn)
+        #expect(RemoteCheck.exitCode(items) == 0)
     }
 
     @Test("主程序改了名：注入进程不通过（手势全部退成原样放行）")
@@ -65,7 +73,7 @@ struct RustDeskCheckTests {
 
     @Test("日志改了写法：只提醒（判在场不靠它）")
     func phrasesChanged() throws {
-        let items = RustDeskCheck.evaluate(try facts(found: [RustDeskCheck.connectionQuery]))
+        let items = RustDeskCheck.evaluate(try facts(found: [RustDeskWire.query]))
         #expect(item("日志写法", in: items)?.status == .warn)
     }
 
@@ -77,14 +85,26 @@ struct RustDeskCheckTests {
         #expect(sessions.detail.contains("Snug 认出 2 次"))
     }
 
-    @Test("回看期间没有远程、读不到日志：远程记录提醒，不报推流屏")
+    @Test("回看期间没写过日志（没有远程）、日志目录读不了：远程记录提醒，说法不同，不报推流屏")
     func nothingToCompare() throws {
         let quiet = RustDeskCheck.evaluate(try facts(log: [], snugLog: []))
+        #expect(item("远程记录", in: quiet)?.status == .warn)
         #expect(item("远程记录", in: quiet)?.detail.contains("没有远程") == true)
         #expect(item("推流屏", in: quiet) == nil)
         var missing = try facts()
         missing.log = nil
-        #expect(item("远程记录", in: RustDeskCheck.evaluate(missing))?.status == .warn)
+        let unreadable = try #require(item("远程记录", in: RustDeskCheck.evaluate(missing)))
+        #expect(unreadable.status == .warn)
+        #expect(unreadable.detail.contains("读不了"))
+    }
+
+    @Test("取证材料只留回看起点之后、认得出的行：别的句子（带对方地址的）、续行、更早的都不留")
+    func evidence() {
+        let kept = "[2026-12-03 19:00:16.252131 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor2"
+        let lines = ["[2026-12-03 18:00:00.000000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor0",
+                     "[2026-12-03 19:00:15.000000 -08:00] INFO [src/server/connection.rs:1] Connection opened from peer",
+                     "    at src/server/connection.rs:1507", kept]
+        #expect(RustDeskCheck.evidence(lines, since: since) == [kept])
     }
 
     @Test("没设自建 ID 服务器：提醒只支持自建服务器；读不到配置只说明")

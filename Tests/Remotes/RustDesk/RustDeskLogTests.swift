@@ -30,8 +30,6 @@ struct RustDeskLogTests {
                                 "    at src/server/connection.rs:1507"] {
             #expect(RustDeskLogLine(line) == nil, "\(line)")
         }
-        #expect(RustDeskLogLine.date(ofLine: "[2026-12-03 18:59:47.377397 -08:00] INFO x") != nil)
-        #expect(RustDeskLogLine.date(ofLine: "    at src/server/connection.rs:1507") == nil)
     }
 
     @Test("实测日志回放：连上推主屏 #1，换到实验屏 #123，撤掉正在看的屏改推 #124，断开；重连从主屏 #1 开始；实验屏 #125 设成主屏后重连推它，撤掉它回到 #1")

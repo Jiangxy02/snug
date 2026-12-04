@@ -5,14 +5,8 @@ import Foundation
 import SnugCore
 
 package enum RustDeskCheck {
-    /// RustDesk 开推前后这么久内 Snug 记到连入，就算认出来了
-    static let matchWindow: TimeInterval = 15
-    /// 没认出的时刻最多列这么多个
-    static let listed = 5
     /// 停推后隔这么久内又开推，算同一次远程：显示器一变、换编码，在推的那路停了重开，中间只隔一百多毫秒
     static let restartGap: TimeInterval = 2
-    /// 问连接数那一句在程序里的名字（serde 的变体名）：没了就是改了协议
-    package static let connectionQuery = "VideoConnCount"
     /// 设置里「ID 服务器」存在 RustDesk2.toml 的 [options] 下这一项
     static let serverOption = "custom-rendezvous-server"
 
@@ -28,7 +22,7 @@ package enum RustDeskCheck {
         /// 在 RustDesk 的程序里找得到的句子（问连接数那一句、日志里认的几句，原文）
         package var foundInProgram: Set<String>
         package var connections: Connections
-        /// 被控端日志的原文（旧的在前）；一份都没有为 nil
+        /// 被控端日志里回看起点之后写过的几份，原文（旧的在前）；日志目录读不了为 nil
         package var log: [String]?
         /// Snug 日志的原文（滚动过的旧日志在前）
         package var snugLog: [String]
@@ -52,6 +46,8 @@ package enum RustDeskCheck {
     /// 此刻问到的已授权远程桌面连接数
     package enum Connections: Equatable, Sendable {
         case count(Int)
+        /// IPC 没人听（socket 不在）；running：RustDesk 此刻在不在运行
+        case notListening(running: Bool)
         /// 问不到，带原因
         case unreadable(String)
     }
@@ -59,28 +55,24 @@ package enum RustDeskCheck {
     package static func describe(_ connections: Connections) -> String {
         switch connections {
         case .count(let count): "连接数：\(count)"
+        case .notListening(let running): "连接数：IPC 没人听（RustDesk \(running ? "在运行" : "没在运行")）"
         case .unreadable(let reason): "连接数：问不到（\(reason)）"
         }
     }
 
-    /// timeZone：报告里的时刻按它写
-    package static func evaluate(_ f: Facts, in timeZone: TimeZone = .current) -> [RemoteCheck.Item] {
+    package static func evaluate(_ f: Facts) -> [RemoteCheck.Item] {
         guard let version = f.version else { return [RemoteCheck.notInstalled(RustDeskRemote.identity, bundleID: RustDeskRemote.bundleID)] }
         let lines = f.log.map { $0.compactMap { RustDeskLogLine($0[...]) }.filter { $0.date >= f.since } }
         let snug = SnugLogDigest(lines: f.snugLog, since: f.since, remote: RustDeskRemote.identity.logName)
         var items = [RemoteCheck.installed(RustDeskRemote.identity, version: version, verified: RustDeskRemote.verifiedVersion, scope: "最近 \(f.hours) 小时"),
-                     injector(f), connections(f), phrases(f), server(f), sessions(lines, snug, f, in: timeZone)]
+                     injector(f), connections(f), phrases(f), server(f), sessions(lines, snug, f)]
         if let lines, let item = displays(lines, snug) { items.append(item) }
         return items
     }
 
-    /// 回看起点之后的原文（取证材料里只放这一段）；认不出时间的行跟着上一行走
-    package static func recent(_ lines: [String], since: Date) -> [String] {
-        var keep = false
-        return lines.filter { line in
-            if let date = RustDeskLogLine.date(ofLine: line[...]) { keep = date >= since }
-            return keep
-        }
+    /// 取证材料里的日志：只放回看起点之后、Snug 认得出的那几行。其余的行里有对方地址、服务器地址和本机 ID
+    package static func evidence(_ lines: [String], since: Date) -> [String] {
+        lines.filter { RustDeskLogLine($0[...]).map { $0.date >= since } ?? false }
     }
 
     /// 配置里设没设自建 ID 服务器：只看 [options] 下那一项有没有值，不读值本身
@@ -111,14 +103,18 @@ package enum RustDeskCheck {
 
     /// 判在场全靠这一问：程序里没了这一句、或者问不到，连接检测就失效
     private static func connections(_ f: Facts) -> RemoteCheck.Item {
-        guard f.foundInProgram.contains(connectionQuery) else {
+        guard f.foundInProgram.contains(RustDeskWire.query) else {
             return RemoteCheck.Item(status: .fail, title: "会话信号",
-                                    detail: "程序里找不到「\(connectionQuery)」：RustDesk 改了本机 IPC，Snug 认不出远程（连接检测全部失效）")
+                                    detail: "程序里找不到「\(RustDeskWire.query)」：RustDesk 改了本机 IPC，Snug 认不出远程（连接检测全部失效）")
         }
         switch f.connections {
         case .count(let count):
             return RemoteCheck.Item(status: .ok, title: "会话信号",
                                     detail: "本机 IPC 问得到已授权的远程桌面连接数，Snug 按它判在场；此刻 \(count == 0 ? "没人远程" : "\(count) 个连接")")
+        case .notListening(running: true):
+            return RemoteCheck.Item(status: .fail, title: "会话信号", detail: "RustDesk 开着，本机 IPC 却没人听：换了 socket 路径？Snug 认不出远程（连接检测全部失效）")
+        case .notListening(running: false):
+            return RemoteCheck.Item(status: .warn, title: "会话信号", detail: "RustDesk 没在运行，本机 IPC 没核对到：打开 RustDesk 再跑")
         case .unreadable(let reason):
             return RemoteCheck.Item(status: .fail, title: "会话信号", detail: "本机 IPC 问不到连接数（\(reason)），Snug 认不出远程")
         }
@@ -135,9 +131,9 @@ package enum RustDeskCheck {
     }
 
     /// RustDesk 每次从不推到开推（停推超过 restartGap 才算，见上），就是一次远程开始：Snug 有没有记到连入
-    private static func sessions(_ lines: [RustDeskLogLine]?, _ snug: SnugLogDigest, _ f: Facts, in timeZone: TimeZone) -> RemoteCheck.Item {
+    private static func sessions(_ lines: [RustDeskLogLine]?, _ snug: SnugLogDigest, _ f: Facts) -> RemoteCheck.Item {
         guard let lines else {
-            return RemoteCheck.Item(status: .warn, title: "远程记录", detail: "读不到 RustDesk 的日志（~/Library/Logs/RustDesk），远程记录与推流屏无从核对")
+            return RemoteCheck.Item(status: .warn, title: "远程记录", detail: "读不了 RustDesk 的日志目录（~/Library/Logs/RustDesk），远程记录与推流屏无从核对")
         }
         var active: Set<Int> = []
         var idleSince: Date?
@@ -153,21 +149,8 @@ package enum RustDeskCheck {
             case .streamDisplay: break
             }
         }
-        let detected = snug.detections.map(\.date)
-        if began.isEmpty {
-            return detected.isEmpty
-                ? RemoteCheck.Item(status: .warn, title: "远程记录", detail: "最近 \(f.hours) 小时没有远程，无从核对：用手机连一次再跑")
-                : RemoteCheck.Item(status: .warn, title: "远程记录",
-                                   detail: "Snug 记到 \(detected.count) 次连入，RustDesk 日志里一次开推都没有：日志写法可能改了（判在场不受影响，认推流屏会受影响）")
-        }
-        let missed = began.filter { b in !detected.contains { abs($0.timeIntervalSince(b)) <= matchWindow } }
-        let counts = "RustDesk 开推 \(began.count) 次"
-        guard missed.isEmpty else {
-            let times = missed.prefix(listed).map { RemoteCheck.clock($0, in: timeZone) }.joined(separator: "、") + (missed.count > listed ? " 等" : "")
-            return RemoteCheck.Item(status: .warn, title: "远程记录",
-                                    detail: "\(counts)，Snug 认出 \(began.count - missed.count) 次；没认出的在 \(times)：Snug 当时开着的话就是连接检测出了问题（对照取证材料里的 snug.log）")
-        }
-        return RemoteCheck.Item(status: .ok, title: "远程记录", detail: "\(counts)，Snug 都认出了")
+        return RemoteCheck.sessions(began: began, detected: snug.detections.map(\.date), remote: RustDeskRemote.identity, event: "开推",
+                                    affects: "认推流屏", retry: "用手机连一次", hours: f.hours)
     }
 
     /// 日志里推过哪几块屏，其中有没有 Snug 的：屏号认不出来，多屏时资源库刷新、交还键盘就不准

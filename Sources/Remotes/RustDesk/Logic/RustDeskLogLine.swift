@@ -37,8 +37,8 @@ package struct RustDeskLogLine: Equatable, Sendable {
         self.event = event
     }
 
-    /// 任意一行（认不认得这句都行）的时刻；不以时间戳开头的行（多行报错的续行）为 nil
-    package static func date(ofLine line: Substring) -> Date? {
+    /// 行首时间戳的时刻；不以时间戳开头的行（多行报错的续行）为 nil
+    private static func date(ofLine line: Substring) -> Date? {
         guard line.first == "[", let close = line.firstIndex(of: "]") else { return nil }
         return date(line[line.index(after: line.startIndex)..<close])
     }

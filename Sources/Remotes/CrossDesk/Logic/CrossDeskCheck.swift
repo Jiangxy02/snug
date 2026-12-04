@@ -5,11 +5,6 @@ import Foundation
 import SnugCore
 
 package enum CrossDeskCheck {
-    /// CrossDesk 开始共享，前后这么久内 Snug 记到连入，就算认出来了
-    static let matchWindow: TimeInterval = 15
-    /// 没认出的时刻最多列这么多个
-    static let listed = 5
-
     /// 系统部分（CrossDeskCheckRun）收集到的事实
     package struct Facts: Sendable {
         package var hours: Int
@@ -127,20 +122,10 @@ package enum CrossDeskCheck {
         let dated = lines.compactMap { line in line.date(in: f.timeZone).map { (date: $0, event: line.event) } }.filter { $0.date.timeIntervalSince(f.since) >= 0 }
         let began = dated.filter { $0.event == .sharingBegan }.map(\.date)
         let detected = SnugLogDigest(lines: f.snugLog, since: f.since, remote: CrossDeskRemote.identity.logName).detections.map(\.date)
-        if began.isEmpty {
-            return detected.isEmpty
-                ? RemoteCheck.Item(status: .warn, title: "远程记录", detail: "最近 \(f.hours) 小时没有远程，无从核对：用手机连一次（切到 Snug 的屏）再跑")
-                : RemoteCheck.Item(status: .warn, title: "远程记录",
-                                   detail: "Snug 记到 \(detected.count) 次连入，CrossDesk 日志里一次「开始共享」都没有：日志写法可能改了（判在场不受影响，认屏会受影响）")
-        }
-        let missed = began.filter { b in !detected.contains { abs($0.timeIntervalSince(b)) <= matchWindow } }
-        let counts = "CrossDesk 开始共享 \(began.count) 次"
-        guard missed.isEmpty else {
-            let times = missed.prefix(listed).map { RemoteCheck.clock($0, in: f.timeZone) }.joined(separator: "、") + (missed.count > listed ? " 等" : "")
-            return RemoteCheck.Item(status: .warn, title: "远程记录",
-                                    detail: "\(counts)，Snug 认出 \(began.count - missed.count) 次；没认出的在 \(times)：Snug 当时开着的话就是连接检测出了问题（对照取证材料里的 snug.log）")
-        }
-        return RemoteCheck.Item(status: .ok, title: "远程记录", detail: "\(counts)，Snug 都认出了" + releaseDelay(dated))
+        var item = RemoteCheck.sessions(began: began, detected: detected, remote: CrossDeskRemote.identity, event: "开始共享", affects: "认屏",
+                                        retry: "用手机连一次（切到 Snug 的屏）", hours: f.hours, in: f.timeZone)
+        if item.status == .ok { item.detail += releaseDelay(dated) }
+        return item
     }
 
     /// 最后一台断开到放断言隔了多久：Snug 收尾就晚这么久

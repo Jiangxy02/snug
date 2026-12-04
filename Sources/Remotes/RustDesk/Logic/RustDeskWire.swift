@@ -5,6 +5,8 @@
 import Foundation
 
 package enum RustDeskWire {
+    /// 问的那一句（serde 的变体名）：请求、回包、兼容自检到程序里找的都是它
+    package static let query = "VideoConnCount"
     /// 回包正文的上限：一句计数用不了这么多，超了说明对端不是在回这一句
     static let maxBody = 4096
 
@@ -21,7 +23,7 @@ package enum RustDeskWire {
 
     /// 问连接数的那一帧：正文 31 字节，一字节长度头
     package static let request: Data = {
-        let body = Data(#"{"t":"VideoConnCount","c":null}"#.utf8)
+        let body = Data(#"{"t":"\#(query)","c":null}"#.utf8)
         return Data([UInt8(body.count << 2)]) + body
     }()
 
@@ -40,7 +42,7 @@ package enum RustDeskWire {
     /// 回包正文里的连接数
     package static func connections(in body: Data) throws -> Int {
         struct Reply: Decodable { let t: String; let c: Int }
-        guard let reply = try? JSONDecoder().decode(Reply.self, from: body), reply.t == "VideoConnCount", reply.c >= 0 else {
+        guard let reply = try? JSONDecoder().decode(Reply.self, from: body), reply.t == query, reply.c >= 0 else {
             throw Failure.unexpectedReply
         }
         return reply.c

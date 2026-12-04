@@ -2,7 +2,7 @@
 // 并把原始材料写进 ~/Library/Logs/Snug-rustdesk-check/（每次覆盖，见 RemoteCheckTools）：程序里找没找到 Snug 认的那几句、此刻的连接数、
 // 这段时间 Snug 的日志和此刻的屏。RustDesk 的日志里有对方地址、服务器地址和本机 ID，取证材料只放 Snug 认的那几行；配置一个字都不写。
 // 只读：不碰 RustDesk、不碰屏幕
-import Foundation
+import AppKit
 import RemoteRustDesk
 import SnugCore
 import SnugSystem
@@ -17,11 +17,12 @@ package enum RustDeskCheckRun {
         var files: [String: String] = [:]
 
         let installed = RemoteCheckTools.installedApp(bundleID: RustDeskRemote.bundleID)
-        let sought = [RustDeskCheck.connectionQuery] + RustDeskLogLine.phrases
+        let sought = [RustDeskWire.query] + RustDeskLogLine.phrases
         let scan = installed.map { RemoteCheckTools.scanBundle($0.url, for: sought.reduce(into: [:]) { $0[$1] = Data($1.utf8) }) }
         let connections: RustDeskCheck.Connections
         do {
-            connections = .count(try RustDeskIPC.connections())
+            connections = try RustDeskIPC.connections().map { .count($0) }
+                ?? .notListening(running: !NSRunningApplication.runningApplications(withBundleIdentifier: RustDeskRemote.bundleID).isEmpty)
         } catch {
             connections = .unreadable("\(error)")
         }
@@ -30,7 +31,7 @@ package enum RustDeskCheckRun {
             + [RustDeskCheck.describe(connections)]).joined(separator: "\n")
 
         let log = RustDeskLogs.lines(since: since)
-        if let log { files["rustdesk.log"] = RustDeskCheck.recent(log, since: since).filter { RustDeskLogLine($0[...]) != nil }.joined(separator: "\n") }
+        if let log { files["rustdesk.log"] = RustDeskCheck.evidence(log, since: since).joined(separator: "\n") }
         let snugLines = RemoteCheckTools.snugLog()
         files["snug.log"] = SnugLogDigest.recent(snugLines, since: since).joined(separator: "\n")
         files["displays.txt"] = RemoteCheckTools.displayLines().joined(separator: "\n")
