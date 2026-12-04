@@ -41,7 +41,7 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin /usr/bin/open -n -g .snug/build/Snug.app
 **2. 开模拟器、打开远控、开始录**：
 
 ```bash
-snug dev lab emu boot                    # 无窗口，切到 adb root
+snug dev lab emu boot                    # 无窗口，切到 adb root；测 RustDesk 加 --soft，否则它的画面全黑
 snug dev lab emu open ry.asklink.mobile/org.libsdl.app.Other.SplashActivity
 snug dev lab rec start e2e AskLink       # 录远控进程：推流日志、浮窗和显示器、注入的事件
 ```
@@ -77,6 +77,8 @@ snug dev lab emu touch 1 180 620 180 300 0.5 0.6    # 按住 0.6 秒再往上拖
 ```
 
 `emu touch` 打出按下、开始移动、抬起的时刻。`snug-events.txt` 里是 Snug 发出的滚动：开始 1 次、跟随 71 次、结束 1 次，接着 43 帧惯性。列表上按住再拖，成了带惯性的滚动。
+
+Snug 自己造的事件（滚动、右键）带 Snug 的进程号；补发的点按是远控原事件的拷贝，进程号还是远控的，记在 `rec` 的 `events.txt` 里。`events.txt` 排在 Snug 之后，看到的是补发后的位置。要和远控发出的原样对比（比如核对 RustDesk 的按键位置有没有纠正），在 Snug 打开之后另开一个 `snug dev lab events --head --pid <远控的进程号>`。
 
 **6. 收尾**：结束远程、停录、关模拟器、退出测试版、从访达重开正式版，最后确认没有留下屏：
 
@@ -148,8 +150,8 @@ for i, (start, name) in enumerate(marks):
 | 此刻的信号、推的哪块屏 | `Snug --dump-remote <远控>` |
 | 远控列了哪些屏、推的哪块 | `rec` 的 `capture.ndjson` |
 | 远控的浮窗出没出、电源断言 | `rec` 的 `poll.txt` |
-| 远控把手势变成了什么 | `rec` 的 `events.txt` |
-| Snug 把手势翻译成了什么 | `lab events --pid <Snug 的进程号>` |
+| 远控把手势变成了什么 | Snug 没开时 `rec` 的 `events.txt`；开着时在它之后开 `lab events --head --pid <远控的进程号>` |
+| Snug 把手势翻译成了什么 | `lab events --pid <Snug 的进程号>`（滚动、右键），`rec` 的 `events.txt`（补发的点按） |
 | 设置有没有被误改 | `~/Library/Application Support/Snug/config.json` |
 
 ## 边界

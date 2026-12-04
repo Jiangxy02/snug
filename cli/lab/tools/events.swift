@@ -1,19 +1,23 @@
 // 只听不改：记录远控注入 Mac 的鼠标事件，本机触控板、鼠标不记。用 lab events 调：
 //   events --pid <进程号> [秒]      按来源进程认（UU、连连控：注入事件的就是它的进程）
 //   events --marker <8 个字符> [秒]  按 eventSourceUserData 认（CrossDesk 打 "CROSSDES"）
+//   events --head …                  插在监听链最前面，看 Snug 改之前的原事件。监听越晚开越靠前：Snug 开着时要在它之后开。
+//                                    不带它就在最后面，看到的是 Snug 扣下、补发、纠正位置之后的
 // 一行一个事件：「时刻 种类 (x,y) …」，时刻是墙钟到毫秒（和 rec 的记号、推流日志对得上），滚轮另记行数、像素、相位；ts 是 CGEvent 的纳秒时间戳，录成回放夹具时用
 import CoreGraphics
 import Foundation
 
-let args = CommandLine.arguments
-guard args.count >= 3, ["--pid", "--marker"].contains(args[1]) else {
-    print("用法：events --pid <进程号> | --marker <8 个字符> [秒]")
+var args = Array(CommandLine.arguments.dropFirst())
+let head = args.first == "--head"
+if head { args.removeFirst() }
+guard args.count >= 2, ["--pid", "--marker"].contains(args[0]) else {
+    print("用法：events [--head] --pid <进程号> | --marker <8 个字符> [秒]")
     exit(2)
 }
-let pid = args[1] == "--pid" ? Int64(args[2]) : nil
+let pid = args[0] == "--pid" ? Int64(args[1]) : nil
 // "CROSSDES" → 0x43524f5353444553：8 个 ASCII 字符按大端拼成一个整数
-let marker = args[1] == "--marker" ? args[2].utf8.prefix(8).reduce(Int64(0)) { $0 << 8 | Int64($1) } : nil
-let limit = args.count > 3 ? Double(args[3]) ?? 600 : 600
+let marker = args[0] == "--marker" ? args[1].utf8.prefix(8).reduce(Int64(0)) { $0 << 8 | Int64($1) } : nil
+let limit = args.count > 2 ? Double(args[2]) ?? 600 : 600
 let clock = DateFormatter()
 clock.dateFormat = "HH:mm:ss.SSS"
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -47,7 +51,7 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
     return Unmanaged.passUnretained(event)
 }
 
-guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .tailAppendEventTap, options: .listenOnly,
+guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: head ? .headInsertEventTap : .tailAppendEventTap, options: .listenOnly,
                                   eventsOfInterest: mask, callback: callback, userInfo: nil) else {
     print("建不起事件监听：给跑它的终端开「辅助功能」或「输入监控」")
     exit(2)

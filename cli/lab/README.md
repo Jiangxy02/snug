@@ -44,6 +44,8 @@ snug dev lab rec stop <名>
 
 单独用：`lab events --pid <进程号> [秒]` 或 `--marker <8 个字符>`（CrossDesk 是 `CROSSDES`）；`lab screens`、`lab screens windows <pid>`。
 
+`events` 默认排在监听链最后，Snug 开着时看到的是它处理过的：扣下的没有，补发的在纠正后的位置。要看远控发出的原样，加 `--head`，并且在 Snug 之后开（越晚开的越靠前）。
+
 ## 远控的 MCP
 
 `lab mcp <工具> ['{"参数":"值"}'] …` 在同一个桥进程里按顺序调，默认连连控，`LAB_MCP` 换命令。连连控的 MCP 能发起、断开远程，查会话状态，但不能连本机自己，也没有截图和输入。

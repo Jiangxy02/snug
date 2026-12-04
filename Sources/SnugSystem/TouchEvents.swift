@@ -43,11 +43,14 @@ enum TouchEvents {
         event.getIntegerValueField(.eventSourceUserData) == marker
     }
 
-    /// 打上记号再发：监听再看到它时原样放行
-    static func post(_ event: CGEvent?) {
+    /// 打上记号再发。proxy：在监听的回调里就从它发，插在本监听之后，自己不会再看到；
+    /// 补发的原事件只能这样发：远控在事件上写过 eventSourceUserData 的（RustDesk 写 100），拷贝上改不掉、打不上记号，
+    /// 从 session 层发出去，监听会当成远控的新事件又扣又补，没完没了（实测 2026-12-03，见 docs/remotes/rustdesk）。
+    /// 回调外（惯性、超时拍）发的都是 Snug 自己新建的事件，记号打得上
+    static func post(_ event: CGEvent?, after proxy: CGEventTapProxy?) {
         guard let event else { return }
         event.setIntegerValueField(.eventSourceUserData, value: marker)
-        event.post(tap: .cgSessionEventTap)
+        if let proxy { event.tapPostEvent(proxy) } else { event.post(tap: .cgSessionEventTap) }
     }
 
     /// 右键按下、抬起
