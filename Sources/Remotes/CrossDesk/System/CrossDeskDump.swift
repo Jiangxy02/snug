@@ -40,7 +40,7 @@ package enum CrossDeskDump {
         }
         print("各格此刻推的屏：\(whole.summary ?? "没认到")；此刻选不到：\(unreachable(whole))")
         // 运行时那条路（只读日志末尾、跟着新追加的行）：算出的格子应和上面整份回放的一致
-        var tail = CrossDeskLogTail()
+        var tail = LogTail(url: CrossDeskLogs.current)
         var live = CrossDeskSlots()
         do {
             for line in try tail.poll() { live.take(line) }
