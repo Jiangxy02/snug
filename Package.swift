@@ -34,8 +34,9 @@ let package = Package(
         .target(name: "RemoteAskLink", dependencies: ["SnugCore"], path: "Sources/Remotes/AskLink/Logic"),
         // 连连控：看进程和浮窗、盯推流日志（log 子进程）；--dump-remote、--check-remote 的实现
         .target(name: "RemoteAskLinkSystem", dependencies: ["RemoteAskLink", "SnugCore", "SnugSystem"], path: "Sources/Remotes/AskLink/System"),
-        // RustDesk：已授权桌面连接计数、输入标记和只读兼容自检
+        // RustDesk：IPC 回的连接数判在场、手势整理（按键位置纠正、长按右键）、跟读被控端日志认推流屏、兼容自检的判定
         .target(name: "RemoteRustDesk", dependencies: ["SnugCore"], path: "Sources/Remotes/RustDesk/Logic"),
+        // RustDesk：问本机 IPC、读日志文件；--dump-remote、--check-remote 的实现
         .target(name: "RemoteRustDeskSystem", dependencies: ["RemoteRustDesk", "SnugCore", "SnugSystem"], path: "Sources/Remotes/RustDesk/System"),
         // 程序坞不移入 Snug 屏幕：两个目标，照远控适配器的分法。核心、系统层不认识它，只由 App 接线（AppController）
         // 程序坞在底部拦哪几条底边、在两侧挪哪几块屏（纯逻辑，可以单独测）

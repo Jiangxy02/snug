@@ -1,4 +1,5 @@
-// 主线程只取有保鲜期限的快照；文件、进程核对及 IPC 均在后台完成。
+// RustDesk 的适配器：每拍问一次 IPC 判在场，同步（见 RustDeskIPC）；
+// 再看一眼被控端日志新长出来的行，跟着它在推哪块屏（RustDeskStreams）
 import Foundation
 import RemoteRustDesk
 import SnugCore
@@ -7,65 +8,62 @@ import SnugSystem
 @MainActor
 package final class RustDeskRemoteAdapter: RemoteAdapter {
     package static let identity = RustDeskRemote.identity
-    private var task: Task<Void, Never>?
-    private var snapshot: RustDeskSample?
-    private var executablePath: String?
-    private var running = false
-    private var generation = 0
-    private var lastFailure: String?
+    /// 上一拍问不到连接数的原因：只在开始问不到、原因变了、恢复时记，不每拍刷日志
+    private var ipcFailure: String?
+    private var tails = RustDeskLogs.current.map { LogTail(url: $0) }
+    /// 上一拍读不了的日志和原因，同上
+    private var logFailure: String?
+    private var streams = RustDeskStreams()
 
     package init() {}
 
-    package func start() {
-        stop()
-        running = true
-        // Launch Services 查询只做一次；包文件核对放进后台任务。
-        executablePath = RemoteCheckTools.installedApp(bundleID: RustDeskRemote.bundleID)?.url
-            .appendingPathComponent("Contents/MacOS/\(RustDeskRemote.executableName)").path
-        schedule()
-    }
-
-    package func stop() {
-        running = false
-        generation += 1
-        task?.cancel()
-        task = nil
-        snapshot = nil
-        lastFailure = nil
-    }
+    package func start() {}
+    package func stop() {}
 
     package func sample(wallClock: Date) -> RemoteObservation {
-        schedule()
-        return RustDeskRemote.observation(connectionCount: snapshot?.count(at: RustDeskIPC.now))
+        let connections = self.connections()
+        // 没人连着时清掉记的推流：被控端崩溃没打停推的、Snug 启动时从日志末尾读到的旧会话，都说明不了下一次
+        if connections ?? 0 == 0 { streams = RustDeskStreams() }
+        let before = streams.streamed
+        readLogs()
+        if streams.streamed != before, let display = streams.streamed { Log.info("RustDesk 推的屏：#\(display)") }
+        return RustDeskRemote.observation(connections: connections, streamed: streams.streamed)
     }
 
-    private func schedule() {
-        guard running, task == nil, let executablePath else { return }
-        let token = generation
-        task = Task.detached(priority: .utility) { [weak self] in
-            let count: Int?
-            let failure: String?
+    /// 问不到为 nil
+    private func connections() -> Int? {
+        var failure: String?
+        var count: Int?
+        do {
+            count = try RustDeskIPC.connections()
+        } catch {
+            failure = "\(error)"
+        }
+        if failure != ipcFailure {
+            if let failure { Log.error("问不到 RustDesk 的连接数（\(failure)）：认不出它的远程，之后每拍照问") }
+            else { Log.info("RustDesk 的连接数又问得到了") }
+        }
+        ipcFailure = failure
+        return count
+    }
+
+    /// 两份各读各的：一份读不了（比如目录被 sudo 建成了 root 的）不耽误另一份
+    private func readLogs() {
+        var failures: [String] = []
+        for index in tails.indices {
             do {
-                count = try RustDeskIPC.connectionCount(executablePath: executablePath)
-                failure = nil
+                for line in try tails[index].poll() {
+                    if let event = RustDeskLogLine(line)?.event { streams.take(event) }
+                }
             } catch {
-                count = nil
-                failure = String(describing: error)
+                failures.append("\(tails[index].url.path)：\(error)")
             }
-            guard !Task.isCancelled else { return }
-            let completedAt = RustDeskIPC.now
-            await self?.completed(count: count, failure: failure, completedAt: completedAt, generation: token)
         }
-    }
-
-    private func completed(count: Int?, failure: String?, completedAt: TimeInterval, generation token: Int) {
-        guard running, generation == token else { return }
-        task = nil
-        snapshot = RustDeskSample(connectionCount: count, completedAt: completedAt)
-        if failure != lastFailure {
-            if let failure { Log.error("RustDesk 会话信号读不到：\(failure)") }
-            else if lastFailure != nil { Log.info("RustDesk 本地 IPC 又读得到了") }
+        let failure = failures.isEmpty ? nil : failures.joined(separator: "；")
+        if failure != logFailure {
+            if let failure { Log.error("读不了 RustDesk 的日志（\(failure)）：跑着被控端的若是这份，就看不出它在推哪块屏") }
+            else { Log.info("RustDesk 的日志又读得到了") }
         }
-        lastFailure = failure
+        logFailure = failure
     }
 }

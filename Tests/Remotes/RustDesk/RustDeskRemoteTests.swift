@@ -1,54 +1,37 @@
+import Foundation
 import RemoteRustDesk
 import SnugCore
 import Testing
 
-@Suite("RustDesk：只认已授权远程桌面会话与注入来源")
+@Suite("RustDesk 身份与观测")
 struct RustDeskRemoteTests {
-    @Test("零、读不到和非法计数都不在场")
-    func absent() {
-        for count in [nil, 0, -1] as [Int?] {
-            let observation = RustDeskRemote.observation(connectionCount: count)
-            #expect(!observation.present)
-            #expect(observation.controllers.isEmpty)
-            #expect(observation.streamedDisplay == nil)
-            #expect(observation.unreachableDisplays == nil)
-            #expect(!observation.evidence.isEmpty)
-        }
-    }
-
-    @Test("只知道计数时不编造设备或推流屏")
-    func present() {
-        let observation = RustDeskRemote.observation(connectionCount: 2)
-        #expect(observation.present)
-        #expect(observation.controllers.isEmpty)
-        #expect(observation.streamedDisplay == nil)
-        #expect(observation.evidence.contains("2"))
-    }
-
-    @Test("身份：按进程名认注入，监听左键序列与move")
+    @Test("身份：注入按进程名 RustDesk 认（界面和被控端同一个可执行文件，界面不发鼠标事件）；随时认屏，连上先推主屏")
     func identity() {
         let identity = RustDeskRemote.identity
-        #expect(identity.bundleIDs == ["com.carriez.rustdesk"])
-        #expect(identity.screenDiscovery == .anytime)
-        #expect(!identity.opensOnMainScreen)
-        #expect(identity.normalizer.consumes == [.leftDown, .leftDrag, .leftUp, .move])
+        #expect(identity.bundleIDs == [RustDeskRemote.bundleID])
         #expect(identity.injector.matches(executablePath: "/Applications/RustDesk.app/Contents/MacOS/RustDesk"))
-        var touch = RustDeskTouch()
-        let result = touch.normalize(PointerEvent(.leftDown, at: .zero, time: 0))
-        #expect(result.current?.kind == .press && result.before.isEmpty)
+        #expect(!identity.injector.matches(executablePath: "/Applications/RustDesk.app/Contents/MacOS/service"))
+        #expect(ObjectIdentifier(identity.normalizer) == ObjectIdentifier(RustDeskTouch.self))
+        #expect(identity.screenDiscovery == .anytime)
+        #expect(identity.opensOnMainScreen)
     }
 
-    @Test("自检区分安装、程序缺失、协议不可读与待真机验证")
-    func checks() {
-        let absent = RustDeskCheck.evaluate(.init(version: nil, hasExecutable: false, connectionCount: nil, failure: nil))
-        #expect(RemoteCheck.exitCode(absent) == 1)
-        let good = RustDeskCheck.evaluate(.init(version: "1.5.3", hasExecutable: true, connectionCount: 0, failure: nil))
-        #expect(RemoteCheck.exitCode(good) == 0)
-        #expect(good.contains { $0.status == .warn && $0.title == "实机验收" })
-        let failed = RustDeskCheck.evaluate(.init(version: "1.5.3", hasExecutable: true, connectionCount: nil, failure: "连接超时"))
-        #expect(RemoteCheck.exitCode(failed) == 1)
-        #expect(failed.contains { $0.status == .fail && $0.detail.contains("连接超时") })
-        let missing = RustDeskCheck.evaluate(.init(version: "1.5.3", hasExecutable: false, connectionCount: 0, failure: nil))
-        #expect(RemoteCheck.exitCode(missing) == 1)
+    @Test("有已授权的桌面连接才算在场；读不到不算；控制端认不出，报空")
+    func presence() {
+        #expect(RustDeskRemote.observation(connections: 2, streamed: nil).present)
+        #expect(!RustDeskRemote.observation(connections: 0, streamed: nil).present)
+        let unreadable = RustDeskRemote.observation(connections: nil, streamed: nil)
+        #expect(!unreadable.present)
+        #expect(unreadable.evidence == "桌面连接=读不到")
+        #expect(RustDeskRemote.observation(connections: 1, streamed: nil).controllers.isEmpty)
+    }
+
+    @Test("推流屏只在有人连着时报：没连着时日志里残留的推流说明不了现在")
+    func streamedOnlyWhilePresent() {
+        let watching = RustDeskRemote.observation(connections: 1, streamed: 126)
+        #expect(watching.streamedDisplay == 126)
+        #expect(watching.evidence == "桌面连接=1 推流=#126")
+        #expect(RustDeskRemote.observation(connections: 0, streamed: 126).streamedDisplay == nil)
+        #expect(RustDeskRemote.observation(connections: nil, streamed: 126).streamedDisplay == nil)
     }
 }

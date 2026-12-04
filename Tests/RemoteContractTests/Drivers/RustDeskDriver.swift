@@ -2,44 +2,47 @@ import CoreGraphics
 import RemoteRustDesk
 import SnugCore
 
-/// 根据 2026-12-01 iOS Touch mode 真机录制定义单指点击与滚动契约。
+/// RustDesk：连接数是本机 IPC 回的数，推流屏从被控端日志的几行认（这里写成日志原文，经它自己的解析）。
+/// 手势按触摸模式的发法（源码 flutter/lib/common/widgets/remote_input.dart，实测见 docs/remotes/rustdesk）：
+/// 先把光标移到手指处，再发按键；按键的位置常是上一次的光标位置（被控端取系统此刻的光标，还没挪过去）
 struct RustDeskDriver: RemoteDriver {
     let identity = RustDeskRemote.identity
     let namesControllers = false
-    let reportsStreamedDisplay = false
+    let reportsStreamedDisplay = true
     let injectorPath = "/Applications/RustDesk.app/Contents/MacOS/RustDesk"
     let appBundleID = RustDeskRemote.bundleID
 
-    func idle() -> RemoteObservation { RustDeskRemote.observation(connectionCount: 0) }
-    func unreadable() -> RemoteObservation { RustDeskRemote.observation(connectionCount: nil) }
-    func connected(controllers: [String]) -> RemoteObservation {
-        RustDeskRemote.observation(connectionCount: max(1, controllers.count))
+    func idle() -> RemoteObservation { RustDeskRemote.observation(connections: 0, streamed: nil) }
+    func unreadable() -> RemoteObservation { RustDeskRemote.observation(connections: nil, streamed: nil) }
+    func connected(controllers: [String]) -> RemoteObservation { RustDeskRemote.observation(connections: 1, streamed: nil) }
+
+    func streaming(_ display: DisplayID) -> RemoteObservation {
+        var streams = RustDeskStreams()
+        let log = ["[2026-12-03 19:07:23.700000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor2",
+                   "[2026-12-03 19:07:23.700100 -08:00] DEBUG [src/server/video_service.rs:487] #displays=3, current=2, origin: (-1080, 0), width=2160, height=4680, cpus=15/15, name:\(display)"]
+        log.compactMap { RustDeskLogLine($0[...])?.event }.forEach { streams.take($0) }
+        return RustDeskRemote.observation(connections: 1, streamed: streams.streamed)
     }
-    func streaming(_ display: DisplayID) -> RemoteObservation { connected(controllers: []) }
+
     func reaching(listed: Set<DisplayID>, online: Set<DisplayID>) -> RemoteObservation? { nil }
 
-    /// 根据实测事件形态合成契约输入；真实坐标和时序保存在 RemoteRustDeskTests 的录制 fixture。
     func touchEvents(_ gesture: FingerGesture) -> [PointerEvent] {
-        let p = CGPoint(x: 200, y: 400)
-        let down = PointerEvent(.leftDown, at: p, time: 10)
+        let finger = CGPoint(x: 200, y: 400), stale = CGPoint(x: 480, y: 120)
+        let moved = PointerEvent(.move, at: finger, time: 10)
         switch gesture {
-        case .tap: return [down, PointerEvent(.leftUp, at: p, time: 10.02)]
-        // 原生长按右键不进入 PointerEvent；可能附带的孤立左键抬起必须忽略。
-        case .holdRelease: return [PointerEvent(.leftUp, at: p, time: 11)]
-        // 不把原生右键拖动虚构为左键轨迹，也不宣称 Snug 已适配。
-        case .holdDrag: return []
+        case .tap: return [moved, PointerEvent(.leftDown, at: stale, time: 10.001), PointerEvent(.leftUp, at: stale, time: 10.002)]
+        // 手机认出长按就发右键，松手时多一个左键抬起；按住再拖也一样，之后的拖动不发
+        case .holdRelease, .holdDrag:
+            return [moved, PointerEvent(.rightDown, at: stale, time: 10.6), PointerEvent(.rightUp, at: stale, time: 10.601),
+                    PointerEvent(.leftUp, at: finger, time: 11)]
         case .slide:
-            return [down, PointerEvent(.leftDrag, at: CGPoint(x: 200, y: 490), time: 10.8),
-                    PointerEvent(.leftUp, at: CGPoint(x: 200, y: 490), time: 11)]
+            return [moved, PointerEvent(.leftDown, at: stale, time: 10.001), PointerEvent(.move, at: CGPoint(x: 200, y: 430), time: 10.05),
+                    PointerEvent(.leftDrag, at: CGPoint(x: 200, y: 490), time: 10.3), PointerEvent(.leftUp, at: CGPoint(x: 200, y: 490), time: 10.4)]
         }
     }
 
-    /// Snug 只转换已录到完整左键序列的点击与滑动，原生右键手势不计入生成动作。
+    /// 长按拖在手机上已经成了右键（onLongPress 发右键，之后的拖动不发），选不了字
     func outcome(_ gesture: FingerGesture) -> GestureOutcome {
-        switch gesture {
-        case .tap: gesture.standard
-        case .slide: GestureOutcome(scrolls: 1)
-        case .holdRelease, .holdDrag: GestureOutcome()
-        }
+        gesture == .holdDrag ? GestureOutcome(rightClicks: 1) : gesture.standard
     }
 }

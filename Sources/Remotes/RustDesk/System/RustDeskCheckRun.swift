@@ -1,4 +1,7 @@
-// 命令行诊断只查询此刻的计数，不启动远控、不读取日志或配置。
+// --check-remote rustdesk [小时]：RustDesk 兼容自检（snug dev remote-check rustdesk 调）。收集事实交给 RustDeskCheck 判定、打出报告，
+// 并把原始材料写进 ~/Library/Logs/Snug-rustdesk-check/（每次覆盖，见 RemoteCheckTools）：程序里找没找到 Snug 认的那几句、此刻的连接数、
+// 这段时间 Snug 的日志和此刻的屏。RustDesk 的日志里有对方地址、服务器地址和本机 ID，取证材料只放 Snug 认的那几行；配置一个字都不写。
+// 只读：不碰 RustDesk、不碰屏幕
 import Foundation
 import RemoteRustDesk
 import SnugCore
@@ -6,35 +9,35 @@ import SnugSystem
 
 @MainActor
 package enum RustDeskCheckRun {
+    static let config = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Preferences/com.carriez.RustDesk/RustDesk2.toml")
+
     package static func run(hours: Int) -> Int32 {
-        let facts = facts()
-        let items = RustDeskCheck.evaluate(facts)
-        return RemoteCheckTools.conclude(items, remote: RustDeskRemote.identity, hours: hours, at: Date(), files: [:])
-    }
+        let now = Date()
+        let since = now.addingTimeInterval(-TimeInterval(hours) * 3600)
+        var files: [String: String] = [:]
 
-    static func facts() -> RustDeskCheck.Facts {
         let installed = RemoteCheckTools.installedApp(bundleID: RustDeskRemote.bundleID)
-        let executable = installed?.url.appendingPathComponent("Contents/MacOS/\(RustDeskRemote.executableName)").path
-        let exists = executable.map { FileManager.default.isExecutableFile(atPath: $0) } ?? false
-        var count: Int?
-        var failure: String?
-        if let executable, exists {
-            do { count = try RustDeskIPC.connectionCount(executablePath: executable) }
-            catch { failure = String(describing: error) }
+        let sought = [RustDeskCheck.connectionQuery] + RustDeskLogLine.phrases
+        let scan = installed.map { RemoteCheckTools.scanBundle($0.url, for: sought.reduce(into: [:]) { $0[$1] = Data($1.utf8) }) }
+        let connections: RustDeskCheck.Connections
+        do {
+            connections = .count(try RustDeskIPC.connections())
+        } catch {
+            connections = .unreadable("\(error)")
         }
-        return RustDeskCheck.Facts(version: installed.map { $0.version ?? "未知" }, hasExecutable: exists,
-                                  connectionCount: count, failure: failure)
-    }
-}
+        files["rustdesk-program.txt"] = ([installed.map { "RustDesk：\($0.url.path)（\($0.version ?? "版本未知")）" } ?? "RustDesk：没装"]
+            + sought.map { "「\($0)」：\(scan?.hits[$0]?.joined(separator: "、") ?? "没找到")" }
+            + [RustDeskCheck.describe(connections)]).joined(separator: "\n")
 
-@MainActor
-package enum RustDeskDump {
-    package static func run() -> Int32 {
-        let facts = RustDeskCheckRun.facts()
-        print("RustDesk 版本：\(facts.version ?? "未安装")（协议源码核对：\(RustDeskRemote.sourceVersion)）")
-        print("会话观测：\(RustDeskRemote.observation(connectionCount: facts.connectionCount).evidence)")
-        if let failure = facts.failure { print("读取结果：\(failure)") }
-        print("手势：触摸模式单指拖动转滚动（需开启 Snug 触控手势）；原生右键和滚轮旁路；当前推流屏：未知；不读取服务器配置和设备身份")
-        return facts.connectionCount == nil ? 1 : 0
+        let log = RustDeskLogs.lines(since: since)
+        if let log { files["rustdesk.log"] = RustDeskCheck.recent(log, since: since).filter { RustDeskLogLine($0[...]) != nil }.joined(separator: "\n") }
+        let snugLines = RemoteCheckTools.snugLog()
+        files["snug.log"] = SnugLogDigest.recent(snugLines, since: since).joined(separator: "\n")
+        files["displays.txt"] = RemoteCheckTools.displayLines().joined(separator: "\n")
+
+        let facts = RustDeskCheck.Facts(hours: hours, since: since, version: installed.map { $0.version ?? "未知" }, programs: scan?.programs ?? [],
+                                        foundInProgram: Set(scan?.hits.keys.map { $0 } ?? []), connections: connections, log: log,
+                                        snugLog: snugLines.map(String.init), config: try? String(contentsOf: config, encoding: .utf8))
+        return RemoteCheckTools.conclude(RustDeskCheck.evaluate(facts), remote: RustDeskRemote.identity, hours: hours, at: now, files: files)
     }
 }
