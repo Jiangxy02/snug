@@ -7,16 +7,21 @@
 // 被控端处理按键不看坐标，enigo 取系统此刻的光标位置（src/server/input_service.rs、macos_impl.rs 的 mouse_down），
 // 紧跟在移动后面时系统还没挪过去，按键就落在上一次的位置（不开 Snug 点按 36 次错 4 次，iPhone 录制 18 次错 13 次）。
 // 所以这里的规则只有一句：按键落在 RustDesk 上一次把光标移到的地方。
-// 长按发的右键交给翻译器当「长按松手」，在纠正后的位置补一个右键，原来那对作废
+// 长按发的右键交给翻译器当「长按松手」，在纠正后的位置补一个右键，原来那对作废。
+// 手机已经认好了手势，Snug 不再按到达的间隔重判：没挪过就抬起的左键是点按，抬起用按下的时刻（网络把抬起拖晚了也不会变成长按）
 import Foundation
 import SnugCore
 
 package struct RustDeskTouch: TouchNormalizer {
     package static let consumes: Set<PointerEvent.Kind> = [.move, .leftDown, .leftDrag, .leftUp, .rightDown, .rightUp]
 
-    /// 这一按：左键（挪过没有）还是右键
+    /// 这一按是什么
     private enum Press: Equatable {
-        case left(moved: Bool)
+        /// 左键还没挪过：手机认好的点按，记着按下的时刻
+        case tap(since: TimeInterval)
+        /// 左键按下后挪过：滑动
+        case slide
+        /// 右键：手机认出的长按
         case right
     }
 
@@ -30,25 +35,47 @@ package struct RustDeskTouch: TouchNormalizer {
         switch event.kind {
         case .move, .leftDrag:
             cursor = event.location
-            // 按着左键时的移动也是滑动的一段：enigo 看系统的按键状态决定发移动还是拖动，刚按下时系统还没记上
-            guard case .left(let moved) = press else { return .ignored }
-            press = .left(moved: true)
+            // 按着左键时的移动也是滑动的一段：enigo 看系统的按键状态决定发移动还是拖动，按下被 Snug 扣着、或刚按下系统还没记上时发的是移动
             let drag = TouchInput(.drag, at: event.location, time: event.time)
-            return moved ? Normalized(current: drag) : Normalized(before: [TouchInput(.recognized(.slide), at: event.location, time: event.time)], current: drag)
+            switch press {
+            case .tap:
+                press = .slide
+                return Normalized(before: [TouchInput(.recognized(.slide), at: event.location, time: event.time)], current: drag)
+            case .slide: return Normalized(current: drag)
+            case .right, nil: return .ignored
+            }
         case .leftDown, .rightDown:
-            guard press == nil else { return .ignored }
-            press = event.kind == .leftDown ? .left(moved: false) : .right
-            return Normalized(current: TouchInput(.press, at: cursor ?? event.location, time: event.time))
+            let before = lostRelease(event)
+            press = event.kind == .leftDown ? .tap(since: event.time) : .right
+            return Normalized(before: before, current: TouchInput(.press, at: cursor ?? event.location, time: event.time))
         case .leftUp:
+            let at = cursor ?? event.location
+            switch press {
+            case .tap(let since):
+                press = nil
+                return Normalized(current: TouchInput(.release, at: at, time: since))
+            case .slide:
+                press = nil
+                return Normalized(current: TouchInput(.release, at: at, time: event.time))
             // 长按、双指之后多出的那个抬起没有对应的按下：不交翻译器
-            guard case .left = press else { return .ignored }
-            press = nil
-            return Normalized(current: TouchInput(.release, at: cursor ?? event.location, time: event.time))
+            case .right, nil: return .ignored
+            }
         case .rightUp:
             guard press == .right else { return .ignored }
             press = nil
             let at = cursor ?? event.location
             return Normalized(before: [TouchInput(.recognized(.hold), at: at, time: event.time)], current: TouchInput(.release, at: at, time: event.time))
+        }
+    }
+
+    /// 按着时又来按下：上一下的抬起丢了（监听被系统停用过；手机上单指滑到一半加成三指，RustDesk 不发抬起）。
+    /// 当成滑动收掉：不点、不出右键，扣着的按下作废，翻译器从这一下重新来
+    private func lostRelease(_ event: PointerEvent) -> [TouchInput] {
+        let at = cursor ?? event.location, time = event.time
+        switch press {
+        case nil: return []
+        case .slide: return [TouchInput(.release, at: at, time: time)]
+        case .tap, .right: return [TouchInput(.recognized(.slide), at: at, time: time), TouchInput(.release, at: at, time: time)]
         }
     }
 }

@@ -53,13 +53,38 @@ struct RustDeskTouchTests {
         #expect(run.problems.isEmpty)
     }
 
-    @Test("没按着时的移动、拖动、抬起（双指之后多出的那个）都不交翻译器；按着时又来的按下也不交")
+    @Test("没按着时的移动、拖动、抬起（双指之后多出的那个）都不交翻译器")
     func strays() {
         var run = RustDeskRun()
-        run.feed([e(.move, finger, 0), e(.leftDrag, stale, 0.1), e(.leftUp, stale, 0.2), e(.rightUp, stale, 0.3),
-                  e(.leftDown, finger, 1), e(.rightDown, finger, 1.1), e(.leftUp, finger, 1.2)])
-        #expect(run.kinds == [.press, .release])
-        #expect(run.ignored.map(\.kind) == [.move, .leftDrag, .leftUp, .rightUp, .rightDown])
+        run.feed([e(.move, finger, 0), e(.leftDrag, stale, 0.1), e(.leftUp, stale, 0.2), e(.rightUp, stale, 0.3)])
+        #expect(run.inputs.isEmpty)
+        #expect(run.ignored.map(\.kind) == [.move, .leftDrag, .leftUp, .rightUp])
+    }
+
+    @Test("上一下的抬起丢了，又来按下：上一下当滑动收掉（点按、滑动、长按都一样），这一下照常；合标准语法")
+    func lostRelease() {
+        let next = CGPoint(x: 300, y: 600)
+        for (first, closing) in [([e(.leftDown, finger, 0.001)], [TouchInput.Kind.recognized(.slide), .release]),
+                                 ([e(.leftDown, finger, 0.001), e(.move, stale, 0.05)], [.release]),
+                                 ([e(.rightDown, finger, 0.6)], [.recognized(.slide), .release])] {
+            var run = RustDeskRun()
+            run.feed([e(.move, finger, 0)] + first)
+            let before = run.inputs.count
+            run.feed([e(.leftDown, next, 1), e(.leftUp, next, 1.001)])
+            #expect(Array(run.kinds.dropFirst(before)) == closing + [.press, .release], "\(first.map(\.kind))")
+            #expect(run.problems.isEmpty, "\(run.problems)")
+        }
+    }
+
+    @Test("手机认好的点按，抬起晚到也还是点击：抬起用按下的时刻，翻译器不会判成长按")
+    func lateReleaseStaysTap() {
+        let phone = TouchRegion(frame: CGRect(x: 0, y: 0, width: 540, height: 950), scale: 1)
+        var pipeline = TouchPipeline(normalizers: [RustDeskTouch.self])
+        _ = pipeline.take(e(.move, finger, 0), from: 0, regions: [phone])
+        _ = pipeline.take(e(.leftDown, stale, 0.001), from: 0, regions: [phone])
+        let up = pipeline.take(e(.leftUp, stale, 0.8), from: 0, regions: [phone])
+        #expect(up.actions.contains(.perform(.replayCurrent, in: phone)))
+        #expect(!up.actions.contains { if case .perform(.rightClick, _) = $0 { true } else { false } })
     }
 
     @Test("经管线点按：交给翻译器的、补发的原事件都在手指处（TouchStep 带上纠正后的位置）")
