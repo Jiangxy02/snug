@@ -1,7 +1,7 @@
 // 只听不改：记录远控注入 Mac 的鼠标事件，本机触控板、鼠标不记。用 lab events 调：
 //   events --pid <进程号> [秒]      按来源进程认（UU、连连控：注入事件的就是它的进程）
 //   events --marker <8 个字符> [秒]  按 eventSourceUserData 认（CrossDesk 打 "CROSSDES"）
-//   events --head …                  插在监听链最前面，看 Snug 改之前的原事件。监听越晚开越靠前：Snug 每次远程开始、开手势翻译时重装监听，要在这之后开。
+//   events --head …                  插在监听链最前面，看 Snug 改之前的原事件。监听越晚开越靠前：要在 Snug 最近一条「手势翻译已开启」之后开。
 //                                    不带它就在最后面，看到的是 Snug 扣下、补发、纠正位置之后的
 // 一行一个事件：「时刻 种类 (x,y) …」，时刻是墙钟到毫秒（和 rec 的记号、推流日志对得上），滚轮另记行数、像素、相位；ts 是 CGEvent 的纳秒时间戳，录成回放夹具时用
 import CoreGraphics
@@ -10,14 +10,15 @@ import Foundation
 var args = Array(CommandLine.arguments.dropFirst())
 let head = args.first == "--head"
 if head { args.removeFirst() }
-guard args.count >= 2, ["--pid", "--marker"].contains(args[0]) else {
+// 认不出的参数直接报错：写错了悄悄按默认跑，--head 没生效也看不出来
+guard (2...3).contains(args.count), ["--pid", "--marker"].contains(args[0]), args.count == 2 || Double(args[2]) != nil else {
     print("用法：events [--head] --pid <进程号> | --marker <8 个字符> [秒]")
     exit(2)
 }
 let pid = args[0] == "--pid" ? Int64(args[1]) : nil
 // "CROSSDES" → 0x43524f5353444553：8 个 ASCII 字符按大端拼成一个整数
 let marker = args[0] == "--marker" ? args[1].utf8.prefix(8).reduce(Int64(0)) { $0 << 8 | Int64($1) } : nil
-let limit = args.count > 2 ? Double(args[2]) ?? 600 : 600
+let limit = args.dropFirst(2).first.flatMap(Double.init) ?? 600
 let clock = DateFormatter()
 clock.dateFormat = "HH:mm:ss.SSS"
 setvbuf(stdout, nil, _IOLBF, 0)

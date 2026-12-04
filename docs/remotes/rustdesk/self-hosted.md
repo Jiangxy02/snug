@@ -62,10 +62,10 @@
 
 - 服务器自建在国内机房（到被控端 16 毫秒）时，RustDesk 直连、中转都可用。4G 加对称型 NAT 只能走中转，真机体感依然流畅。
 - 中转时每个会话经服务器双向各约 0.6–3 Mbps，随画质和画面变化；直连不经服务器。4G 连回校园网这类对称型 NAT 环境大概率走中转，服务器带宽按中转算。
-- 断网后 RustDesk 自己约一分钟才连回，长于共用的 15 秒重连等待。断网后建屏、撤屏的表现，在适配实测里核对。
+- 断网后 RustDesk 自己约一分钟才连回，长于共用的 15 秒重连等待。断网时被控端约 31 秒才判断开，之后按共用的 15 秒等待撤屏，RustDesk 连回算新的一次远程；适配实测只测了正常断开，断网下的建屏、撤屏没测（见 [适配说明](README.md#验证)）。
 
 ## 实测时的坑
 
 - **Clash Verge TUN**：RustDesk 把 TUN 地址 `198.18.0.1` 当成本机局域网地址上报。两端同一公网出口时判为局域网直连，连到代理上被重置（`Reset by the peer`），也不退回中转。给服务器地址加一条走物理网卡网关的主机路由即可（`sudo route -n add -host <服务器地址> <网关>`，重启或换网后失效）。TUN 还会在本地接下 TCP 连接，`nc -z` 测端口会误报开放，测端口要从别的机器发、在服务器上抓包。
-- **模拟器图形**：`-gpu host` 下 RustDesk 画面全黑，但数据照常在传，会话录像解出的帧是正常的；`-gpu swiftshader_indirect` 正常。实验台默认是 `-gpu host`，适配时一并改。
+- **模拟器图形**：`-gpu host` 下 RustDesk 画面全黑，但数据照常在传，会话录像解出的帧是正常的；`-gpu swiftshader_indirect` 正常。测 RustDesk 时实验台开机加 `--soft`（`snug dev lab emu boot --soft`）。
 - **模拟器输入长串**：填 Key 前先 `adb shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_A` 全选再输。键盘弹起会把对话框往上推，点位跟着变。

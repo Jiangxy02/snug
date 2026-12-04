@@ -44,7 +44,7 @@ snug dev lab rec stop <名>
 
 单独用：`lab events --pid <进程号> [秒]` 或 `--marker <8 个字符>`（CrossDesk 是 `CROSSDES`）；`lab screens`、`lab screens windows <pid>`。
 
-`events` 默认排在监听链最后，Snug 开着时看到的是它处理过的：扣下的没有，补发的在纠正后的位置。要看远控发出的原样，加 `--head`，并且在 Snug 开手势翻译之后开（越晚开的越靠前；Snug 每次远程开始都重装监听，日志里是「手势翻译已开启」）。
+`events` 默认排在监听链最后，Snug 开着时看到的是它处理过的：扣下的没有，补发的在纠正后的位置。要看远控发出的原样，加 `--head`，并且在 Snug 最近一次开手势翻译之后开（越晚开的越靠前）。Snug 开监听时日志里是「手势翻译已开启」：屏是连上才建的，每次远程都开一次；屏常驻时跨远程不重开；关了再开触控手势、裁剪截图时也会重开。这一句再出现，`--head` 就要重开。
 
 ## 远控的 MCP
 
@@ -57,4 +57,5 @@ snug dev lab rec stop <名>
 - 开发版 Snug 建屏、挪窗口都是真的：用 `--probe-screens` 建的实验屏按 Ctrl-C（`pkill -INT`）撤
 - 远控的控制面板盖在画面上时，关面板别点它右上角的关闭：11-30 连连控疑似点穿到了画面后 Snug 屏右上角的按钮。点面板外的空白处
 - 连连控安卓端：`emu open ry.asklink.mobile/org.libsdl.app.Other.SplashActivity`；「Devices」页展开分组、点这台 Mac、点「Remote Control」即连上；控制面板在画面右下角齿轮，「Current Monitor」选屏，左下角切输入模式
+- RustDesk 安卓端：远程画面上的点按、滑动用 `emu touch`（点按写 `emu touch 1 x y x y 0.05`）。`emu tap`、`emu swipe` 的事件它在画面上不认：点按什么都不发，滑动变成挪画面（12-03 实测，原因没查）；长按 `emu long` 和菜单照常能用。画面挪走了用工具栏「⋮ → Reset canvas」复位
 - 端到端（测试版 Snug 加模拟器）的步骤见 [端到端闭环](../../docs/development/end-to-end.md)，连连控那一轮的结果见 [连连控适配说明](../../docs/remotes/asklink/README.md#验证)

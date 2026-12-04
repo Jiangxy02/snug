@@ -9,7 +9,7 @@ Snug 通过适配器对接远控。每家一个目录，`README.md` 是它的适
 | [`asklink/`](asklink/) | 连连控 | [适配说明](asklink/README.md) |
 | [`rustdesk/`](rustdesk/) | RustDesk | [适配说明](rustdesk/README.md)、[自建服务器：搭建与实测](rustdesk/self-hosted.md)；只支持自建服务器 |
 
-新接一家，可参考前三家的实现。
+新接一家，可参考已接几家的实现。
 
 ## 分层
 
@@ -64,7 +64,7 @@ Snug 通过适配器对接远控。每家一个目录，`README.md` 是它的适
 
 ## 提交
 
-- **合进本仓库**：提 PR，写明接的是哪家远控、哪个版本，附 `snug dev check` 的结果和一次真机连接的 Snug.log 片段（连入到撤屏）；照 [UU远程 的适配说明](uu/README.md) 写一份 `docs/remotes/<名字小写>/README.md`（身份、信号、兼容自检、共用实测值是否相同），用上它之前要做的准备另写一篇放在同一目录。作者手上只有 UU远程、CrossDesk、连连控，别家的真机验证靠提交者
+- **合进本仓库**：提 PR，写明接的是哪家远控、哪个版本，附 `snug dev check` 的结果和一次真机连接的 Snug.log 片段（连入到撤屏）；照 [UU远程 的适配说明](uu/README.md) 写一份 `docs/remotes/<名字小写>/README.md`（身份、信号、兼容自检、共用实测值是否相同），用上它之前要做的准备另写一篇放在同一目录。作者手上能验证的只有已接的几家，别家的真机验证靠提交者
 - **自己维护**：fork 后照上面的步骤接；MIT 许可，保留 LICENSE 里的版权声明即可
 
 ## 几家并存
