@@ -38,6 +38,15 @@ private struct SlideFromMoves: TouchNormalizer {
     }
 }
 
+/// 假的整理：远控发的位置偏了 (+10, +20)，整理按真实位置交给翻译器
+private struct ShiftedPresses: TouchNormalizer {
+    static let consumes: Set<PointerEvent.Kind> = [.leftDown, .leftUp]
+    mutating func normalize(_ event: PointerEvent) -> Normalized {
+        let at = CGPoint(x: event.location.x - 10, y: event.location.y - 20)
+        return Normalized(current: TouchInput(event.kind == .leftDown ? .press : .release, at: at, time: event.time))
+    }
+}
+
 /// 假的整理：什么都不管
 private struct IgnoresAll: TouchNormalizer {
     static let consumes: Set<PointerEvent.Kind> = [.leftDown, .leftUp]
@@ -65,6 +74,7 @@ struct TouchPipelineTests {
     func ignored() {
         var p = TouchPipeline(normalizers: [DirectTouch.self, IgnoresAll.self])
         #expect(p.take(event(.move, 100, 300, 0), from: 0, regions: [phone]) == .pass)
+        #expect(p.take(event(.rightDown, 100, 300, 0), from: 0, regions: [phone]) == .pass)
         #expect(p.take(event(.leftDown, 100, 300, 0), from: 5, regions: [phone]) == .pass)
         #expect(p.take(event(.leftDown, 100, 300, 0), from: 1, regions: [phone]) == .pass)
         #expect(p.take(event(.leftUp, 100, 300, 0.1), from: 1, regions: [phone]) == .pass)
@@ -81,6 +91,25 @@ struct TouchPipelineTests {
         // 屏外：放行，不留拷贝；抬起照样作废（本来就没有）
         #expect(p.take(event(.leftDown, 900, 300, 1), from: 0, regions: [phone]) == .pass)
         #expect(p.take(event(.leftUp, 900, 300, 1.1), from: 0, regions: [phone]) == TouchStep(passOriginal: true, actions: [.dropHeld]))
+    }
+
+    @Test("整理纠正了位置：这一步带上纠正后的位置，扣住、补发的原事件放到那里；位置没变的不带")
+    func correctedLocation() {
+        var p = TouchPipeline(normalizers: [ShiftedPresses.self])
+        let down = p.take(event(.leftDown, 110, 320, 0), from: 0, regions: [phone])
+        #expect(down == TouchStep(passOriginal: false, actions: [.holdOriginal], correctedLocation: CGPoint(x: 100, y: 300)))
+        let up = p.take(event(.leftUp, 110, 320, 0.1), from: 0, regions: [phone])
+        #expect(up.correctedLocation == CGPoint(x: 100, y: 300))
+        #expect(up.actions == [.perform(.replayPress, in: phone), .perform(.replayCurrent, in: phone), .dropHeld])
+        var direct = TouchPipeline(normalizers: [DirectTouch.self])
+        #expect(direct.take(event(.leftDown, 100, 300, 0), from: 0, regions: [phone]).correctedLocation == nil)
+    }
+
+    @Test("范围按纠正后的位置取：远控发的位置在屏外、真实位置在屏里，照屏里的一按走")
+    func regionByCorrectedLocation() {
+        var p = TouchPipeline(normalizers: [ShiftedPresses.self])
+        let step = p.take(event(.leftDown, 545, 300, 0), from: 0, regions: [phone])
+        #expect(!step.passOriginal)
     }
 
     @Test("范围在交给翻译器的按下那一刻取：之后范围变了（屏撤了、换档），这一按照旧按原来的范围走；关闭按钮的指令带着那块范围")

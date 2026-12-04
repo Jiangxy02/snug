@@ -14,7 +14,8 @@ metadata:
 - **约定**：每家两个目标 `Remote<家>`（纯逻辑，只 import Foundation、SnugCore）+ `Remote<家>System`，测试目标 `Remote<家>Tests` 在 `Tests/Remotes/<家>`；适配器类型叫 `<家>RemoteAdapter`，身份是它的静态 `identity`；只在 `Sources/Snug/App/Remotes.swift` 登记；契约驱动 `Tests/RemoteContractTests/Drivers/<家>Driver.swift`。`snug dev check` 先跑 `check_remote_boundaries`，漏一条就失败；名字检查按 `Sources/Remotes` 下的目录名按子串查核心、系统层、核心测试，某家的出处只能写在单独一行的注释里（`@Test` 描述里也不行），撞上无关子串加进放行表 `allowed`
 - **诊断命令**：`snug dev remote-check <家>`、`--dump-remote` / `--check-remote`
 - **契约测试的手势**：驱动的 `touchEvents` 交这家注入的原始事件；远控手机端做不到标准结果的在 `outcome` 里照实声明（连连控：长按松手是它自己发的右键、单指滑不发、按住再拖成滚动）
-- **注入事件只按进程名认**（`InjectedEventSource.executableName`）：界面与服务同一个可执行文件的远控（如 RustDesk，要按 `eventSourceUserData` 认）得改核心和 `TouchEvents.swift` 的 `InjectedEvents`
+- **注入事件只按进程名认**（`InjectedEventSource.executableName`）：界面和注入同一个可执行文件的（RustDesk），查源码确认界面不发鼠标事件，照样按进程名认，不用记号
+- **补发原事件从监听回调的 proxy 发**（12-03）：远控在事件上写了 `eventSourceUserData` 的（RustDesk 写 100），拷贝上改不掉、打不上 Snug 的记号，从 session 层补发会被自己的监听当成新事件，闭环里无限循环。回调外只发 Snug 新建的事件。要看远控原样发了什么，在最近一条「手势翻译已开启」之后开 `snug dev lab events --head`（屏连上才建时每次远程都重开监听，常驻屏跨远程不重开）
 - **技术债（没做）**：系统层几处判断没有测试——`CaptureLogWatcher`（现在在 SnugSystem）退避重启、`ControllerReader` 结果新鲜度、`UUAccessibility` 环检测与节点上限、`TouchTap` 分派，要先抽成纯值类型
 
 **Why:** 社区接别家远控时，要能只看文档和契约测试就接进来，不碰核心。

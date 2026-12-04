@@ -3,6 +3,7 @@
 import Foundation
 import RemoteAskLinkSystem
 import RemoteCrossDeskSystem
+import RemoteRustDeskSystem
 import RemoteUUSystem
 import SnugCore
 
@@ -26,6 +27,7 @@ enum Remotes {
         Entry(adapter: UURemoteAdapter.self, dump: UUDump.run, check: UUCheckRun.run(hours:)),
         Entry(adapter: CrossDeskRemoteAdapter.self, dump: CrossDeskDump.run, check: CrossDeskCheckRun.run(hours:)),
         Entry(adapter: AskLinkRemoteAdapter.self, dump: AskLinkDump.run, check: AskLinkCheckRun.run(hours:)),
+        Entry(adapter: RustDeskRemoteAdapter.self, dump: RustDeskDump.run, check: RustDeskCheckRun.run(hours:)),
     ]
 
     static var names: [String] { all.map(\.name) }

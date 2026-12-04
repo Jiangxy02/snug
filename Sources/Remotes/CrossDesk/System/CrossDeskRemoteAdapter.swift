@@ -10,7 +10,7 @@ package final class CrossDeskRemoteAdapter: RemoteAdapter {
     package static let identity = CrossDeskRemote.identity
     /// 上一拍查不了电源断言：只在开始查不了、恢复时各记一次，不每拍刷日志
     private var unreadable = false
-    private var tail = CrossDeskLogTail()
+    private var tail = LogTail(url: CrossDeskLogs.current)
     private var slots = CrossDeskSlots()
     /// 上一拍的 CrossDesk 进程；还没看过为 nil
     private var hosts: Set<Int32>?
@@ -43,7 +43,7 @@ package final class CrossDeskRemoteAdapter: RemoteAdapter {
         let now = Set(CrossDeskHost.processes().map(\.processIdentifier))
         if let before = hosts, before != now {
             // 换了进程从头读：新进程登记得晚时，它启动那几句可能早一拍已经读过了，只清格子的话这个实例就再也记不上
-            tail = CrossDeskLogTail()
+            tail = LogTail(url: CrossDeskLogs.current)
             slots = CrossDeskSlots()
             Log.info("CrossDesk 进程：\(now.isEmpty ? "没在运行" : now.sorted().map(String.init).joined(separator: "、"))")
         }

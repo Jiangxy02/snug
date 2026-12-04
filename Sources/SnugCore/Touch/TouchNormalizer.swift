@@ -11,6 +11,8 @@ public struct PointerEvent: Equatable, Sendable {
         /// 不按键的移动
         case move
         case leftDown, leftDrag, leftUp
+        /// 右键：有的远控在手机上认出长按后直接发右键，整理要看它才能纠正位置
+        case rightDown, rightUp
     }
 
     public var kind: Kind
@@ -72,7 +74,7 @@ public struct DirectTouch: TouchNormalizer {
         case .leftDown: Normalized(current: TouchInput(.press, at: event.location, time: event.time))
         case .leftDrag: Normalized(current: TouchInput(.drag, at: event.location, time: event.time))
         case .leftUp: Normalized(current: TouchInput(.release, at: event.location, time: event.time))
-        case .move: .ignored
+        case .move, .rightDown, .rightUp: .ignored
         }
     }
 }

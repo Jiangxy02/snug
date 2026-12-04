@@ -15,7 +15,7 @@ lab_usage() {
 snug dev lab：实验台（用法和各家远控探测到的结论见 cli/lab/README.md）
 
   emu setup                    下载命令行工具、模拟器、Android 15 arm64 镜像，建 AVD snug-controller（一次性）
-  emu boot [--window] | stop   开机（默认无窗口，切到 adb root）/ 关机
+  emu boot [--window] [--soft] | stop   开机（默认无窗口，切到 adb root；--soft 软件渲染）/ 关机
   emu shot <名>                截图，打印缩略图路径
   emu tap|long|swipe|key …     单指点按、长按、滑动、按键（坐标用 360×800 截图里的）
   emu touch <手指数> …         多点触控、按住后再移动
@@ -71,10 +71,18 @@ lab_emu() {
       fi
       print "✅ 模拟器就绪：snug dev lab emu boot" ;;
     boot)
-      # --window：要人在模拟器里操作（登录）时开窗口；平时不开，少占 WindowServer
-      local window=(-no-window); [[ ${1:-} == --window ]] && window=()
+      # --window：要人在模拟器里操作（登录）时开窗口；平时不开，少占 WindowServer。
+      # --soft：软件渲染。RustDesk 在默认的 host 渲染下画面全黑（数据照传，录屏里画面正常），测它要加
+      local window=(-no-window) gpu=host arg
+      for arg in "$@"; do
+        case $arg in
+          --window) window=() ;;
+          --soft) gpu=swiftshader_indirect ;;
+          *) die "snug dev lab emu boot [--window] [--soft]" ;;
+        esac
+      done
       mkdir -p $LAB
-      nohup emulator -avd $AVD $window -no-audio -no-boot-anim -gpu host -no-snapshot-save > $LAB/emulator.log 2>&1 &
+      nohup emulator -avd $AVD $window -no-audio -no-boot-anim -gpu $gpu -no-snapshot-save > $LAB/emulator.log 2>&1 &
       adb wait-for-device
       until [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; do sleep 1; done
       # root 才能写 /dev/input 注入多点触控
@@ -98,7 +106,7 @@ lab_emu() {
       adb shell sh /data/local/tmp/lab-touch.sh ;;
     install) adb install -r -g "$(caller_path "${1:?用法：snug dev lab emu install <apk>}")" ;;
     open) adb shell am start -W -n ${1:?用法：snug dev lab emu open <包名/活动>} >/dev/null ;;
-    *) die "snug dev lab emu setup|boot [--window]|stop|shot|tap|swipe|long|key|touch|install|open" ;;
+    *) die "snug dev lab emu setup|boot [--window] [--soft]|stop|shot|tap|swipe|long|key|touch|install|open" ;;
   esac
 }
 

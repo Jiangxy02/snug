@@ -1,6 +1,6 @@
 // 手势层和 CGEvent 之间的读写：接管哪几种事件、事件类型对应 PointerEvent 的哪一种、拼要补发的事件、打上记号发出去；
 // InjectedEvents 认事件是哪家远控注入的。监听线程和按 TouchStep 执行在 TouchTap。
-// 补发的事件打上记号：拷贝出来的事件保留远控的进程号，不打记号会被自己再接管一次，来回打转
+// 补发、新建的事件不能回到自己的监听里：回调里发的从 proxy 发，插在本监听之后；回调外（惯性、超时拍）只发 Snug 新建的事件，打上记号放行（见 post）
 import CoreGraphics
 import Darwin
 import Foundation
@@ -10,7 +10,7 @@ enum TouchEvents {
     /// eventSourceUserData 里的记号（'SNUG'）
     private static let marker: Int64 = 0x534E_5547
 
-    /// 监听的掩码：各家整理要看的事件种类（只有直通时是鼠标左键三种）
+    /// 监听的掩码：各家整理要看的事件种类的并集（直通只要鼠标左键三种）
     static func mask(for kinds: Set<PointerEvent.Kind>) -> CGEventMask {
         kinds.reduce(CGEventMask(0)) { $0 | (1 << eventType(of: $1).rawValue) }
     }
@@ -21,6 +21,8 @@ enum TouchEvents {
         case .leftDown: .leftMouseDown
         case .leftDrag: .leftMouseDragged
         case .leftUp: .leftMouseUp
+        case .rightDown: .rightMouseDown
+        case .rightUp: .rightMouseUp
         }
     }
 
@@ -30,6 +32,8 @@ enum TouchEvents {
         case .leftMouseDown: .leftDown
         case .leftMouseDragged: .leftDrag
         case .leftMouseUp: .leftUp
+        case .rightMouseDown: .rightDown
+        case .rightMouseUp: .rightUp
         default: nil
         }
     }
@@ -39,11 +43,14 @@ enum TouchEvents {
         event.getIntegerValueField(.eventSourceUserData) == marker
     }
 
-    /// 打上记号再发：监听再看到它时原样放行
-    static func post(_ event: CGEvent?) {
+    /// 打上记号再发。proxy：在监听的回调里就从它发，插在本监听之后，自己不会再看到；
+    /// 补发的原事件只能这样发：远控在事件上写过 eventSourceUserData 的（RustDesk 写 100），拷贝上改不掉、打不上记号，
+    /// 从 session 层发出去，监听会当成远控的新事件又扣又补，没完没了（实测 2026-12-03，见 docs/remotes/rustdesk）。
+    /// 回调外（惯性、超时拍）发的都是 Snug 自己新建的事件，记号打得上
+    static func post(_ event: CGEvent?, after proxy: CGEventTapProxy?) {
         guard let event else { return }
         event.setIntegerValueField(.eventSourceUserData, value: marker)
-        event.post(tap: .cgSessionEventTap)
+        if let proxy { event.tapPostEvent(proxy) } else { event.post(tap: .cgSessionEventTap) }
     }
 
     /// 右键按下、抬起
