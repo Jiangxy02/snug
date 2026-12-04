@@ -1,6 +1,6 @@
 // 手势层和 CGEvent 之间的读写：接管哪几种事件、事件类型对应 PointerEvent 的哪一种、拼要补发的事件、打上记号发出去；
 // InjectedEvents 认事件是哪家远控注入的。监听线程和按 TouchStep 执行在 TouchTap。
-// 补发的事件打上记号：拷贝出来的事件保留远控的进程号，不打记号会被自己再接管一次，来回打转
+// 补发、新建的事件不能回到自己的监听里：回调里发的从 proxy 发，插在本监听之后；回调外（惯性、超时拍）只发 Snug 新建的事件，打上记号放行（见 post）
 import CoreGraphics
 import Darwin
 import Foundation

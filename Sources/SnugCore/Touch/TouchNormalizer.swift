@@ -7,7 +7,7 @@ import Foundation
 
 /// 远控注入的一个原始指针事件：系统层从 CGEvent 读出的中性形态
 public struct PointerEvent: Equatable, Sendable {
-    public enum Kind: Hashable, Sendable, CaseIterable {
+    public enum Kind: Hashable, Sendable {
         /// 不按键的移动
         case move
         case leftDown, leftDrag, leftUp

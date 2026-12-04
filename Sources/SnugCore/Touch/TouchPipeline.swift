@@ -9,8 +9,8 @@ public struct TouchStep: Equatable, Sendable {
     public var passOriginal = true
     /// 按顺序执行
     public var actions: [TouchAction] = []
-    /// 整理纠正了原事件的位置（远控发的位置不对）时，纠正后的位置：扣住、补发原事件都放到这里，翻译器用的也是它。
-    /// nil = 没纠正。原样放行的原事件不动：没交给翻译器的，Snug 不改
+    /// 整理交出的位置和原事件的不同时，交出的位置（比如 RustDesk 的按键落在旧位置，按之前的移动纠正）：
+    /// 扣住、补发原事件都放到这里，翻译器用的也是它。nil = 相同。原样放行的原事件不动：Snug 不改放行的事件
     public var correctedLocation: CGPoint?
 
     public init(passOriginal: Bool = true, actions: [TouchAction] = [], correctedLocation: CGPoint? = nil) {

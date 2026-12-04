@@ -74,6 +74,7 @@ struct TouchPipelineTests {
     func ignored() {
         var p = TouchPipeline(normalizers: [DirectTouch.self, IgnoresAll.self])
         #expect(p.take(event(.move, 100, 300, 0), from: 0, regions: [phone]) == .pass)
+        #expect(p.take(event(.rightDown, 100, 300, 0), from: 0, regions: [phone]) == .pass)
         #expect(p.take(event(.leftDown, 100, 300, 0), from: 5, regions: [phone]) == .pass)
         #expect(p.take(event(.leftDown, 100, 300, 0), from: 1, regions: [phone]) == .pass)
         #expect(p.take(event(.leftUp, 100, 300, 0.1), from: 1, regions: [phone]) == .pass)
