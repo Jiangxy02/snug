@@ -37,6 +37,11 @@ let package = Package(
         // RustDesk：已授权桌面连接计数、输入标记和只读兼容自检
         .target(name: "RemoteRustDesk", dependencies: ["SnugCore"], path: "Sources/Remotes/RustDesk/Logic"),
         .target(name: "RemoteRustDeskSystem", dependencies: ["RemoteRustDesk", "SnugCore", "SnugSystem"], path: "Sources/Remotes/RustDesk/System"),
+        // 程序坞不移入 Snug 屏幕：两个目标，照远控适配器的分法。核心、系统层不认识它，只由 App 接线（AppController）
+        // 程序坞在底部拦哪几条底边、在两侧挪哪几块屏（纯逻辑，可以单独测）
+        .target(name: "Dock", dependencies: ["SnugCore"], path: "Sources/Dock/Logic"),
+        // HID 层的事件监听、盯程序坞换边、挪屏
+        .target(name: "DockSystem", dependencies: ["Dock", "SnugCore"], path: "Sources/Dock/System"),
         .executableTarget(
             name: "Snug",
             dependencies: [
@@ -46,12 +51,14 @@ let package = Package(
                 "RemoteCrossDeskSystem",
                 "RemoteAskLinkSystem",
                 "RemoteRustDeskSystem",
+                "DockSystem",
                 .product(name: "PermissionFlow", package: "PermissionFlow"),
             ]
         ),
         // 发版工具（只由 snug release 调）：打更新包、写 update.json。和 App 共用 SnugCore 里的包格式
         .executableTarget(name: "SnugRelease", dependencies: ["SnugCore"]),
         .testTarget(name: "SnugCoreTests", dependencies: ["SnugCore"]),
+        .testTarget(name: "DockTests", dependencies: ["Dock", "SnugCore"], path: "Tests/Dock"),
         .testTarget(name: "RemoteUUTests", dependencies: ["RemoteUU", "SnugCore"], path: "Tests/Remotes/UU", resources: [.copy("Fixtures")]),
         .testTarget(name: "RemoteCrossDeskTests", dependencies: ["RemoteCrossDesk", "SnugCore"], path: "Tests/Remotes/CrossDesk", resources: [.copy("Fixtures")]),
         .testTarget(name: "RemoteAskLinkTests", dependencies: ["RemoteAskLink", "SnugCore"], path: "Tests/Remotes/AskLink", resources: [.copy("Fixtures")]),

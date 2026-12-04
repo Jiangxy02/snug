@@ -346,7 +346,7 @@ figure.frame figcaption b { display: block; color: var(--board-ink); font: var(-
 .t-app { display: flex; align-items: center; gap: var(--touch-space-l); padding: var(--touch-space-m) var(--touch-space-l); }
 .t-app img { width: var(--touch-size-list-icon); height: var(--touch-size-list-icon); }
 .t-app .text { flex: 1; min-width: 0; }
-.t-app b { display: block; font: var(--touch-font-headline); }
+.t-app b { display: block; font: var(--touch-font-headline); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t-app small { color: var(--touch-secondary-label); font: var(--touch-font-body); }
 /* 胶囊形的文字键：App 卡片上的「新窗口」「退出」，再点一下确认时的「取消 / 退出」，同一种 */
 .t-actions { display: flex; gap: var(--touch-space-s); flex: none; }
@@ -526,3 +526,14 @@ figure.frame figcaption b { display: block; color: var(--board-ink); font: var(-
 .t-reasons .text { display: flex; flex-direction: column; gap: var(--touch-space-xs); min-width: 0; }
 .t-reasons .text b { font: var(--touch-font-body); font-weight: 600; }
 .t-reasons .text span { font: var(--touch-font-label); font-weight: 400; color: var(--touch-secondary-label); }
+
+/* 置顶（#70）：「置顶」键（胶囊键加图钉，置顶了变蓝写「已置顶」）；卡片一张张叠开；全部页分组后的格子间距收紧；横屏列表里的组名；桌面模式右键菜单 */
+.t-pill-btn.pin { gap: var(--touch-space-xs); }
+.t-pill-btn.pin .sym { font-size: 18px; color: var(--touch-secondary-label); }
+.t-pill-btn.pin.on { color: var(--touch-tint); background: var(--touch-tint-fill); }
+.t-pill-btn.pin.on .sym { color: var(--touch-tint); }
+.touch.phone-portrait.short { height: auto; padding-bottom: var(--touch-space-xxl); }
+.t-stack { display: flex; flex-direction: column; gap: var(--touch-space-m); }
+.t-grid.tight { margin-top: 0; }
+.split .side .apps .cap { font: var(--touch-font-caption); color: var(--touch-secondary-label); padding: var(--touch-space-s) var(--touch-space-m) 0; }
+.menu.ctx { top: 458px; right: auto; left: 200px; width: 200px; z-index: 6; }

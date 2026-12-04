@@ -8,9 +8,9 @@ metadata:
   modified: 2026-12-02T05:55:20.129Z
 ---
 
-**远控更新后先跑 `snug dev remote-check <家>`**（uu、crossdesk、asklink）：几秒出报告，原始材料在 `~/Library/Logs/Snug-<家>-check/`，核对项见各家 docs/remotes/<家>.md，核对完改该家的 `verifiedVersion`（11-30：UU 4.48.1、CrossDesk v1.7.7-20261124、连连控 4.4.0）。**UU 4.49.1 已出**（#69 报告人在用），本机还是 4.48.1，没核对。
+**远控更新后先跑 `snug dev remote-check <家>`**（uu、crossdesk、asklink）：几秒出报告，原始材料在 `~/Library/Logs/Snug-<家>-check/`，核对项见各家 docs/remotes/<家>/README.md，核对完改该家的 `verifiedVersion`（11-30：UU 4.48.1、CrossDesk v1.7.7-20261124、连连控 4.4.0）。**UU 4.49.1 已出**（#69 报告人在用），本机还是 4.48.1，没核对。
 
-大部分实测结论已在代码注释、`docs/how-it-works.md`、`docs/remotes/uu.md` 里（事件形态、两路推流、换比例要切走再切回、控制端表、2 倍门槛、互换窗口等），改代码前先读注释，别回退。这里只留仓库里没有的。
+大部分实测结论已在代码注释、`docs/architecture/how-it-works.md`、`docs/remotes/uu/README.md` 里（事件形态、两路推流、换比例要切走再切回、控制端表、2 倍门槛、互换窗口等），改代码前先读注释，别回退。这里只留仓库里没有的。
 
 **UU**
 - 新连接一律从连上那一刻的主屏开始，不记上次选的屏、不跟指针（11-16 多次实测），所以「默认进某块屏」只能靠设主屏常驻
@@ -40,13 +40,13 @@ metadata:
 - **窗口在不在按编号查**（11-25，#63）：`CGWindowListCopyWindowInfo(.optionIncludingWindow)` 只报此刻显示着的窗口，藏起来、最小化、App 被隐藏、进出全屏那 0.5 秒都报没有；`CGWindowListCreateDescriptionFromArray` 按编号查才报「在、未显示」，只有真关、App 重建窗口、App 被杀才查不到（测试窗口 2955 次采样一次不丢）。exists 已改，随 2.9.1 发布
 - 点关闭只收起来的 App（orderOut，飞书、微信、企业微信）：系统给的辅助功能列表和远程令牌都找不到这个窗口，挪不动；最小化、App 被隐藏的找得到、挪得动。AppKit 窗口 orderOut 后之前拿到的辅助功能对象永久失效（再显示也不恢复），所以别靠留对象判死活
 - 进出全屏的动画：约 0.5 秒窗口不属于任何桌面空间（`SLSCopySpacesForWindows` 为空）、不显示，末尾 10～50 毫秒的读数和 orderOut 完全一样（同一空间、没排在屏上、辅助功能列表里没有），单次读数分不清，只能隔过动画再看
-- 窗口实验法（草稿区不持久，要用再写）：自己写个最小宽度 1060 的测试 App（Info.plist + swiftc，用分布式通知遥控 orderOut / 最小化 / 隐藏 / 重建）；后台启动、没激活过的 App 窗口不显示，起的时候激活一次、再把焦点还回去；实验屏用身份 999000001、切档照 Snug 用短命子进程。端到端：开发版 `--preview-screens`，资源库的行用辅助功能 AXPress，底部小横条是图片，只能按坐标点（点前查修饰键）
-- 焦点实测（12-01，程序在 `.snug/lab/focus/`，结论在 docs/follow-new-window.md）的坑：Chrome 脚本的 `front window` 会指到主人原有的窗口（改过主人一个标签页，已后退恢复），只认脚本自己建的窗口；主人的 Chrome 常开全屏，新窗口跟着全屏、页面弹窗开成标签页；Safari 不让脚本控制；没有 NSApplication 的进程收不到屏幕变化，屏幕列表不更新；切空间的动画里窗口服务器报的是滑动中的位置；合成点击会重置「多久没人动键鼠」
+- 窗口实验法（草稿区不持久，要用再写）：自己写个最小宽度 1060 的测试 App（Info.plist + swiftc，用分布式通知遥控 orderOut / 最小化 / 隐藏 / 重建）；后台启动、没激活过的 App 窗口不显示，起的时候激活一次、再把焦点还回去；实验屏用身份 999000001、切档照 Snug 用短命子进程。端到端：开发版 `--preview-screens`，资源库的行用辅助功能 AXPress，底部小横条是图片，只能按坐标点（点前查修饰键）。桌面模式的小竖条、浮层的键也能 AXPress；右键菜单对行发 AXShowMenu（返回 -25204 是菜单开着等不到返回，属正常），菜单项挂在 App 元素下、不在窗口里，再 AXPress；搜索框设 AXValue 就能搜，不用键盘事件。想让手机屏的列表收起再露出：放一个窗口，再用辅助功能把它最小化（12-03 #70 这样测完排序、置顶）
+- 焦点实测（12-01，程序在 `.snug/lab/focus/`，结论在 docs/proposals/follow-new-window.md）的坑：Chrome 脚本的 `front window` 会指到主人原有的窗口（改过主人一个标签页，已后退恢复），只认脚本自己建的窗口；主人的 Chrome 常开全屏，新窗口跟着全屏、页面弹窗开成标签页；Safari 不让脚本控制；没有 NSApplication 的进程收不到屏幕变化，屏幕列表不更新；切空间的动画里窗口服务器报的是滑动中的位置；合成点击会重置「多久没人动键鼠」
 - 系统按「这组屏幕」记每个窗口的位置和大小，换排布时套回来，没放上屏的窗口也可能被改大小（11-18）
 - 每个新身份第一次上线多一份 ICC，测完列给主人清
 - **跑 `--probe-screens` 前先看 Snug.log 有没有远程会话**：12-01 主人用 iPad 连着 UU 时我建了三块实验屏，系统按「这组屏幕」把他的屏拨到 3482×2612，约 1 秒后 UU 断开（疑似被打断，没确认是不是主人自己断的）。有会话就等结束再测
 
-**程序坞搬家实测**（12-02，结论在 how-it-works「程序坞不移入」）：合成 `mouseMoved` 投 HID 层、停在屏最下面一行就能复现，约 0.27 秒搬过去，不用真手机。程序坞在哪块屏看 Dock 进程第 20 层那扇铺满整屏的窗口，`CoreDockGetRect` 会给旧值。在外接屏左下角压不动，推测是触发区只在程序坞那一段宽度内，不代表没有触发条件。改程序坞位置要 `killall Dock`，重启后它可能落到别的屏；测完 `defaults delete com.apple.dock orientation`，再把它搬回来。别为验证去设主屏：确认框写明会把主屏上的窗口都搬到 Snug 屏
+**程序坞搬家实测**（12-02，结论在 how-it-works「程序坞不移入」）：合成 `mouseMoved` 投 HID 层、停在屏最下面一行就能复现，约 0.27 秒搬过去，不用真手机。程序坞在哪块屏看 Dock 进程第 20 层那扇铺满整屏的窗口，`CoreDockGetRect` 会给旧值。在外接屏左下角压不动，推测是触发区只在程序坞那一段宽度内，不代表没有触发条件。改程序坞位置要 `killall Dock`，重启后它可能落到别的屏；测完 `defaults delete com.apple.dock orientation`，再把它搬回来。设主屏的实测要主人点头（会把主屏上的窗口换到 Snug 屏）：先列窗口，测试配置里写 `mainScreen` 加 `keepScreensReady` 直接起测试版，不过确认框；退出测试版时 Snug 自己摆回排布、撤屏，测完对一遍窗口（12-03 这样测过，全部复原）。**侧边**（12-03）：程序坞放左右两侧时落在紧贴主屏那条侧边的屏上（上下错开也算；主屏上下方的、隔空当的接不走），2.12.1 当时漏看了「改到左侧后程序坞已在 Snug 屏上」。换方向用 `CoreDockSetOrientationAndPinning`（同系统设置、不重启程序坞）；`UserDefaults(suiteName: "com.apple.dock")` 的 KVO 收得到别的进程改方向，要先读一次再订阅。CG 摆屏只在叠上时改位置，留空当照样接受。zsh 里 `$var` 不按空格拆参数，传坐标用 `${=var}`
 
 **ColorSync**：每块屏用固定身份（`ScreenConfig.serials`，新屏从 `AppConfig.serialBase` 起），实验屏用 999_000_001 起。colorsyncd 占 CPU 时先数 `/Library/ColorSync/Profiles/Displays/` 下 Snug 的 ICC 有没有变多。删 `.icc` 只给清单和命令，主人自己 sudo
 

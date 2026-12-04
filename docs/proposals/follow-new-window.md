@@ -1,6 +1,6 @@
 # 跟上新窗口（设计记录）
 
-讨论中的设计记录，2026-12-01 起。借 PR #76 讨论，按触摸、桌面两种模式落地（模式本身已做完，见 [how-it-works](how-it-works.md)「屏幕列表」）。拍板的写进「已定」，没定的写进「待定」，对着这份改。做完后结论并进 how-it-works 和记忆，本文删掉。
+讨论中的设计记录，2026-12-01 起。借 PR #76 讨论，按触摸、桌面两种模式落地（模式本身已做完，见 [how-it-works](../architecture/how-it-works.md)「屏幕列表」）。拍板的写进「已定」，没定的写进「待定」，对着这份改。做完后结论并进 how-it-works 和记忆，本文删掉。
 
 **状态（12-01 主人定）：先不做，PR #76 先不合。** 实测后的改法都是在补丁上打补丁，最干净的做法还没想明白，先放着。下面的草案、实测结果和另一个方向留着，以后接着想。
 
@@ -10,7 +10,7 @@
 
 PR #76（ComeyLi，分支 `feat/follow-new-window`，head `0c78b2d`）：微信点开图片弹出的「图片和视频」开在 Mac 原屏，手机上看不到；关掉后落回资源库。PR 让触摸模式的屏跟上 App 新开的窗口，关了沿「足迹」回到原来那个，只管触摸模式。
 
-现状状态机、场景走查、问题清单见 [`design/follow-new-window-states.html`](../design/follow-new-window-states.html) 第一部。
+现状状态机、场景走查、问题清单见 [`design/follow-new-window-states.html`](../../design/follow-new-window-states.html) 第一部。
 
 ## 现状的问题
 

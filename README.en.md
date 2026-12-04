@@ -91,7 +91,7 @@ Follow the column for your remote desktop app; after the first setup, connect as
 - **Tablet, computer, or landscape phone**: add the screen on the Screens page of Settings first, then choose it after connecting
 - **Keyboard and mouse**: switch the screen to desktop mode; see [Two Modes](#modes)
 - **Picture quality**: set the remote app's picture quality to the highest; if a tablet still looks soft, set the resolution to 「最清晰」 (Sharpest); see [Resolution](#resolution)
-- **CrossDesk and AskLink**: when to restart or reconnect, see [Known Limitations](docs/limitations.en.md)
+- **CrossDesk and AskLink**: when to restart or reconnect, see [Known Limitations](docs/guide/limitations.en.md)
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="Welcome window: how it works and the Accessibility permission"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="The General page of Settings: launch at login, permissions, and software update"><br><sub>Welcome window · Settings: General</sub></p>
 
@@ -145,11 +145,11 @@ Optional, off by default; at the bottom of the Screens page in Settings. The cho
 - **Turning it off**: 「不改」 (No change) in Settings, 「取消设为主屏」 (Cancel Main Display) in the menu bar, or 「取消主屏」 (Cancel Main) in this screen's Screen Settings; turn it off before working at the Mac again
 - **When a session ends**: the screen and the windows on it stay as they are, ready for the next connection; turning the setting off or quitting Snug returns the windows and restores the main display and arrangement
 
-Why the screen stays in place: [How It Works](docs/how-it-works.md#设为主屏) (in Chinese).
+Why the screen stays in place: [How It Works](docs/architecture/how-it-works.md#设为主屏) (in Chinese).
 
 ### Dock Stays on Your Mac
 
-Optional, off by default; at the bottom of the Screens page in Settings. In macOS, the Dock moves to whichever display the pointer rests on at the bottom edge; with 「程序坞不移入 Snug 屏幕」 (Keep the Dock off Snug screens) turned on, the pointer reaching the bottom of a Snug screen during a session leaves the Dock on the Mac's own display. The screen set as main display is the exception: the Dock stays there as usual.
+Optional, off by default; at the bottom of the Screens page in Settings. In macOS, the Dock moves to whichever display the pointer rests on at the bottom edge; with 「程序坞不移入 Snug 屏幕」 (Keep the Dock off Snug screens) turned on, the pointer reaching the bottom of a Snug screen during a session leaves the Dock on the Mac's own display. With the Dock on the left or right, a display on that side of the main display takes the Dock, so Snug screens move to the other side. The screen set as main display is the exception: the Dock stays there as usual.
 
 <br>
 
@@ -184,14 +184,15 @@ One window fills the screen, with touch input translated into iPhone gestures; t
 
 The Mac's apps managed from a mobile device: find, open, switch, create, close, and quit, without returning to the desk.
 
-- **Running** (「运行中」): one card per running app, with its windows listed beneath; every window found here, on any display or Space, full-screen or minimized
+- **Running** (「运行中」): one card per running app, with its windows listed beneath; most recently used first, as in ⌘Tab; every window found here, on any display or Space, full-screen or minimized
+- **Pin** (「置顶」): tap Pin on an app's card to keep it at the top, in the order pinned; pinned apps also lead All
 - **All** (「全部」): a grid of every app on the Mac; tapping an app that isn't running launches it
 - **Search**: app names and window titles, in Chinese, English, full pinyin, or pinyin initials; "bwl" finds Notes (「备忘录」)
 - **Two columns**: on landscape phones and tablets, apps on the left, the selected app's windows on the right
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.222fe1ef.png" width="30%" alt="Running: one card per app, with its windows beneath"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="All: a grid of every app on the Mac"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="Search: bwl finds Notes"><br><sub>Running · All · Pinyin-initial search</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.3cdfa52e.png" width="30%" alt="Running: pinned apps at the top, one card per app, with its windows beneath"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="All: a grid of every app on the Mac"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="Search: bwl finds Notes"><br><sub>Running · All · Pinyin-initial search</sub></p>
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.6c891790.png" width="52%" alt="Landscape phone: apps on the left, the selected app's windows on the right"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dabd1b2a.png" width="41%" alt="Tablet in landscape: apps on the left, the selected app's windows on the right"><br><sub>Two columns · Landscape phone · Tablet</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.37e8547a.png" width="52%" alt="Landscape phone: apps on the left, the selected app's windows on the right"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dd7bfb95.png" width="41%" alt="Tablet in landscape: apps on the left, the selected app's windows on the right"><br><sub>Two columns · Landscape phone · Tablet</sub></p>
 
 | Action | How |
 | :--- | :--- |
@@ -231,7 +232,7 @@ Required phone settings: absolute mouse mode in CrossDesk, touch input mode in A
 - **Phone and tablet tiers**: enlarged 2 steps by default on phones, not enlarged on tablets; computer screens in touch mode count as tablets. Default steps set on the Touch page (「触控」) of Settings
 - **Other apps**: not adjusted by Snug; the reason and how to zoom manually shown in place
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8949968f.png" width="30%" alt="An app whose text size cannot be adjusted: the reason and how to zoom manually, shown in place"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="Text size: why each kind of app is or is not adjusted"><br><sub>Left: the reason and method shown when text cannot be adjusted · Right: 「为什么？」 (Why?) explained by app type</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8d995171.png" width="30%" alt="An app whose text size cannot be adjusted: the reason and how to zoom manually, shown in place"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="Text size: why each kind of app is or is not adjusted"><br><sub>Left: the reason and method shown when text cannot be adjusted · Right: 「为什么？」 (Why?) explained by app type</sub></p>
 
 ### Screenshots
 
@@ -261,9 +262,10 @@ A slim tab on the screen's left edge, opened with a tap; for switching and movin
 
 - **Grouped by location**: running windows in three groups, 「此屏幕」 (This Screen), 「其他位置」 (Elsewhere), and 「无窗口」 (No Windows), each named for its action: switch, move to this screen, open; windows elsewhere labeled with their screen
 - **One-click restore**: windows moved in restored to their original place from the This Screen group
+- **Pin**: right-click a row or icon to pin, shared with touch mode; pinned apps marked 「已置顶」 (Pinned)
 - **Top**: the screen's name and mode, with one-click switching to touch mode; All and Search as in touch mode
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.e3156ec6.png" width="38%" alt="The App Library in desktop mode: opened from the left-edge tab, windows grouped by location, one click to switch, move over, or restore"><br><sub>Desktop mode: the App Library from the left-edge tab</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.a0a583c4.png" width="38%" alt="The App Library in desktop mode: opened from the left-edge tab, windows grouped by location, one click to switch, move over, or restore"><br><sub>Desktop mode: the App Library from the left-edge tab</sub></p>
 
 <br>
 
@@ -290,7 +292,7 @@ A slim tab on the screen's left edge, opened with a tap; for switching and movin
 
 <h1 id="limits">🚧 Known Limitations</h1>
 
-Relies on undocumented macOS APIs and may break after a major macOS update. Snug is not an official product and is unaffiliated with UU Remote, CrossDesk, AskLink, or their developers; their updates may affect some features. Other limitations, such as how each remote app detects screens and differences in gestures, along with workarounds: [Known Limitations](docs/limitations.en.md).
+Relies on undocumented macOS APIs and may break after a major macOS update. Snug is not an official product and is unaffiliated with UU Remote, CrossDesk, AskLink, or their developers; their updates may affect some features. Other limitations, such as how each remote app detects screens and differences in gestures, along with workarounds: [Known Limitations](docs/guide/limitations.en.md).
 
 <br>
 
@@ -322,8 +324,8 @@ snug release ship          # release: gate → notarize → GitHub Release and C
 ```
 
 - Three layers: `SnugCore` (pure logic) → `SnugSystem` (system interfaces) → `Snug` (UI); the adapters for UU Remote, CrossDesk, and AskLink live in `Sources/Remotes`
-- All commands, the release process, launch arguments, and data locations: [Development guide](docs/development.md) (in Chinese)
-- Connection detection, window placement, and gesture translation: [How It Works](docs/how-it-works.md) (in Chinese)
+- All commands, the release process, launch arguments, and data locations: [Development guide](docs/development/README.md) (in Chinese)
+- Connection detection, window placement, and gesture translation: [How It Works](docs/architecture/how-it-works.md) (in Chinese)
 
 **Supporting other remote-control apps**: the architecture is ready. The core depends on no particular remote app; adding one means adding only its own adapter. Pull requests that add another remote app are welcome, or fork and add your own: [Adding a remote app](docs/remotes/README.md)
 
@@ -343,7 +345,7 @@ snug release ship          # release: gate → notarize → GitHub Release and C
 Ports come from two kinds of developers:
 
 - **Official ports**: built by a remote desktop vendor to bring Snug to its own app
-- **Individual ports**: built by community developers to bring Snug to other platforms
+- **Individual ports**: built by community developers to bring Snug to other platforms or other remote apps
 
 **Official ports**
 
@@ -358,6 +360,7 @@ Ports come from two kinds of developers:
 | Windows 10 / 11 | [snug-win](https://github.com/nicocart/snug-win) | [nicocart](https://github.com/nicocart) | Snug 2.8.0 | C# / .NET 10 / WPF; supports UU Remote and CrossDesk |
 | Windows x64 | [Snug for Windows](https://github.com/rizetngan/snug-for-windows) | [rizetngan](https://github.com/rizetngan) | Snug 2.5.0 | C# / .NET 10 / WPF; stable release available |
 | Windows x64 | [snug-win-rust](https://github.com/mirakyux/snug-win-rust) | [mirakyux](https://github.com/mirakyux) | Snug 2.7.4 | Rewritten from Snug and snug-win; Rust / egui; single EXE with bundled driver |
+| macOS / Windows 11 | [rustdesk-snug](https://github.com/TangSY/rustdesk-snug) | [TangSY](https://github.com/TangSY) | Snug 2.12.0 | Adds RustDesk; Swift / Rust; Windows version in development, requires a patched RustDesk and a virtual display driver |
 
 All ports are developed, released, and maintained independently by their developers. This repository develops and tests only the macOS version and has not tested these ports; please report issues to the respective repositories.
 

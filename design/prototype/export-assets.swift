@@ -23,6 +23,8 @@ let symbols = [
     "arrow.uturn.backward", "macwindow", "camera", "square.grid.3x3.fill", "list.bullet",
     // 分辨率
     "textformat.size.larger", "textformat.size.smaller",
+    // 置顶
+    "pin", "pin.fill",
 ]
 
 func save(_ image: NSImage, size: NSSize, to url: URL) {

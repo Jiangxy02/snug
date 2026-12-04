@@ -93,7 +93,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **平板、电脑或横屏手机**：先在设置「屏幕」页添加对应屏幕，连接后选择该屏
 - **键盘、鼠标操作**：将该屏切换为桌面模式，参见 [两种模式](#modes)
 - **画质**：建议将远控画质调至最高；平板上仍偏软时，将分辨率调至「最清晰」，参见 [分辨率](#分辨率)
-- **CrossDesk、连连控**：重启与重连的时机参见 [已知限制](docs/limitations.md)
+- **CrossDesk、连连控**：重启与重连的时机参见 [已知限制](docs/guide/limitations.md)
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="欢迎页：用法与辅助功能授权"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="设置「通用」页：开机启动、权限与软件更新"><br><sub>欢迎页 · 设置：通用</sub></p>
 
@@ -147,11 +147,11 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **取消**：设置中改回「不改」、菜单栏「取消设为主屏」，或此屏「屏幕设置」中的「取消主屏」；回到 Mac 本机使用前请先取消
 - **远程结束**：此屏及屏上的窗口原样保留，下次连接接续使用；取消设为主屏或退出 Snug 后，窗口归位，主屏与排布自动还原
 
-常驻的原因参见 [工作原理](docs/how-it-works.md#设为主屏)。
+常驻的原因参见 [工作原理](docs/architecture/how-it-works.md#设为主屏)。
 
 ### 程序坞留在本机
 
-可选，默认不启用；位于设置「屏幕」页底部。macOS 中指针停在哪块屏幕的底边，程序坞便移至哪块；开启「程序坞不移入 Snug 屏幕」后，远程时指针碰到 Snug 屏幕底边，程序坞仍留在本机屏幕。设为主屏的屏幕除外，程序坞照常位于其上。
+可选，默认不启用；位于设置「屏幕」页底部。macOS 中指针停在哪块屏幕的底边，程序坞便移至哪块；开启「程序坞不移入 Snug 屏幕」后，远程时指针碰到 Snug 屏幕底边，程序坞仍留在本机屏幕。程序坞放在左侧或右侧时，位于主屏该侧的屏幕会接走程序坞，Snug 屏幕因此移至主屏另一侧。设为主屏的屏幕除外，程序坞照常位于其上。
 
 <br>
 
@@ -186,14 +186,15 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 在移动端管理 Mac 上的 App：查找、打开、切换、新建、关闭与退出，无需回到电脑前。
 
-- **运行中**：每个运行中的 App 一张卡片，窗口列于其下；无论位于哪块屏幕、哪个桌面空间，全屏或最小化，均可在此找到
+- **运行中**：每个运行中的 App 一张卡片，窗口列于其下；最近使用的排在最前（同 ⌘Tab）；无论位于哪块屏幕、哪个桌面空间，全屏或最小化，均可在此找到
+- **置顶**：轻点 App 卡片上的「置顶」，固定于最上方，按置顶先后排列；「全部」中同样列于最上方
 - **全部**：本机全部 App 的图标网格；轻点未运行的 App 即打开
 - **搜索**：匹配 App 名称与窗口标题，支持中文、英文、拼音全拼与首字母，如「bwl」对应「备忘录」
 - **左右两栏**：横屏手机与平板上，左栏为 App，右栏为所选 App 的窗口
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.222fe1ef.png" width="30%" alt="运行中：每个 App 一张卡片，窗口列于其下"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="全部：本机全部 App 的图标网格"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="搜索：输入 bwl 找到备忘录"><br><sub>运行中 · 全部 · 拼音首字母搜索</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.3cdfa52e.png" width="30%" alt="运行中：置顶的 App 列于最上方，每个 App 一张卡片，窗口列于其下"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="全部：本机全部 App 的图标网格"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="搜索：输入 bwl 找到备忘录"><br><sub>运行中 · 全部 · 拼音首字母搜索</sub></p>
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.6c891790.png" width="52%" alt="横屏手机：App 资源库左栏为 App，右栏为所选 App 的窗口"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dabd1b2a.png" width="41%" alt="平板横屏：App 资源库左栏为 App，右栏为所选 App 的窗口"><br><sub>左右两栏 · 横屏手机 · 平板</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.37e8547a.png" width="52%" alt="横屏手机：App 资源库左栏为 App，右栏为所选 App 的窗口"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dd7bfb95.png" width="41%" alt="平板横屏：App 资源库左栏为 App，右栏为所选 App 的窗口"><br><sub>左右两栏 · 横屏手机 · 平板</sub></p>
 
 | 操作 | 方式 |
 | :--- | :--- |
@@ -233,7 +234,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **手机、平板两档**：手机默认放大 2 级，平板默认不放大；电脑屏幕使用触摸模式时按平板计。默认级数在设置「触控」页调整
 - **其他 App**：Snug 不代为调整，原位置写明原因及自行缩放的方法
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8949968f.png" width="30%" alt="无法调整字号的 App：原位置写明原因与自行缩放的方法"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="调整字号：各类 App 调整或不调整的原因"><br><sub>左：无法调整时写明原因与方法 · 右：「为什么？」逐类说明</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8d995171.png" width="30%" alt="无法调整字号的 App：原位置写明原因与自行缩放的方法"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="调整字号：各类 App 调整或不调整的原因"><br><sub>左：无法调整时写明原因与方法 · 右：「为什么？」逐类说明</sub></p>
 
 ### 截图
 
@@ -263,9 +264,10 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 - **按位置分组**：运行中的窗口分为「此屏幕」「其他位置」「无窗口」三组，组名即操作：切换、移到此屏幕、打开；其他位置的窗口写明所在屏幕
 - **一键还原**：移入的窗口在「此屏幕」一组中还原至原处
+- **置顶**：在行或图标上右键「置顶」，与触摸模式共用；置顶的 App 注明「已置顶」
 - **顶部**：写明屏幕名称与模式，一键切换到触摸模式；全部、搜索同触摸模式
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.e3156ec6.png" width="38%" alt="桌面模式 App 资源库：左边缘小竖条打开，窗口按所在位置分组，一键切换、移到此屏幕、还原"><br><sub>桌面模式：左边缘小竖条打开 App 资源库</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.a0a583c4.png" width="38%" alt="桌面模式 App 资源库：左边缘小竖条打开，窗口按所在位置分组，置顶的注明「已置顶」，一键切换、移到此屏幕、还原"><br><sub>桌面模式：左边缘小竖条打开 App 资源库</sub></p>
 
 <br>
 
@@ -292,7 +294,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <h1 id="limits">🚧 已知限制</h1>
 
-依赖 macOS 未公开接口，系统大版本更新后可能失效。Snug 为非官方软件，与 UU远程、CrossDesk、连连控及其开发者均无关，远控更新后部分功能可能受影响。各远控的识屏方式、手势差异等其余限制及对应办法，参见 [已知限制](docs/limitations.md)。
+依赖 macOS 未公开接口，系统大版本更新后可能失效。Snug 为非官方软件，与 UU远程、CrossDesk、连连控及其开发者均无关，远控更新后部分功能可能受影响。各远控的识屏方式、手势差异等其余限制及对应办法，参见 [已知限制](docs/guide/limitations.md)。
 
 <br>
 
@@ -324,8 +326,8 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 ```
 
 - 代码分三层：`SnugCore`（纯逻辑）→ `SnugSystem`（系统接口）→ `Snug`（界面）。UU远程、CrossDesk 和连连控的适配器位于 `Sources/Remotes`。
-- 全部命令、发布流程、启动参数与数据位置：[开发文档](docs/development.md)
-- 连接判定、窗口移动与手势翻译：[工作原理](docs/how-it-works.md)
+- 全部命令、发布流程、启动参数与数据位置：[开发文档](docs/development/README.md)
+- 连接判定、窗口移动与手势翻译：[工作原理](docs/architecture/how-it-works.md)
 
 **接入其他远控**：架构已调整就绪，核心不依赖任何一家远控，接一家新的只加它自己的适配器。欢迎提 PR 接入，或 fork 后自行接入：[接入新的远控](docs/remotes/README.md)
 
@@ -345,7 +347,7 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 移植版本按开发方分为两类：
 
 - **官方适配**：远控厂商官方开发，将 Snug 接入自家远控
-- **个人移植**：社区开发者个人开发，将 Snug 移植至其他平台
+- **个人移植**：社区开发者个人开发，将 Snug 移植至其他平台或接入其他远控
 
 **官方适配**
 
@@ -360,6 +362,7 @@ snug release ship          # 发布：门禁 → 公证 → GitHub Release 与�
 | Windows 10 / 11 | [snug-win](https://github.com/nicocart/snug-win) | [nicocart](https://github.com/nicocart) | Snug 2.8.0 | C# / .NET 10 / WPF；支持 UU远程 与 CrossDesk |
 | Windows x64 | [Snug for Windows](https://github.com/rizetngan/snug-for-windows) | [rizetngan](https://github.com/rizetngan) | Snug 2.5.0 | C# / .NET 10 / WPF；已发布正式版 |
 | Windows x64 | [snug-win-rust](https://github.com/mirakyux/snug-win-rust) | [mirakyux](https://github.com/mirakyux) | Snug 2.7.4 | 基于 Snug 与 snug-win 重写，Rust / egui；单个 EXE，内含驱动 |
+| macOS / Windows 11 | [rustdesk-snug](https://github.com/TangSY/rustdesk-snug) | [TangSY](https://github.com/TangSY) | Snug 2.12.0 | 接入 RustDesk；Swift / Rust；Windows 端为开发版，需适配版 RustDesk 与虚拟显示器驱动 |
 
 各移植版本由其开发方独立开发、发布与维护。本仓库仅开发与测试 macOS 版，未测试上述移植版本；使用问题请至对应仓库反馈。
 

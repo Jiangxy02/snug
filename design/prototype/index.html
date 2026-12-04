@@ -15,6 +15,7 @@
   <nav>
     <a href="#mac">Mac 上</a>
     <a href="#touch">Snug 屏上</a>
+    <a href="#pin">置顶</a>
     <a href="#screen-settings">屏幕设置</a>
     <a href="#resolution">分辨率</a>
   </nav>
@@ -803,6 +804,267 @@
         </div>
       </div>
       <figcaption><b>平板横屏 · 950 × 660</b>和手机横屏同一套两栏。右上角斜纹是 UU 圆形菜单按钮的位置（约 45 点），「屏幕设置」往左让开 50 点。平板竖屏 660 × 950 和手机竖屏同一套排法。</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ===================================================== 置顶（#70） ===================================================== -->
+<section class="board-section" id="pin">
+  <h2>置顶</h2>
+  <p>不预设任何置顶，用户自己点。置顶的 App 排在最前面，彼此按置顶的先后，位置固定；「运行中」「全部」都一样。其余 App 按最近用过排（和 ⌘Tab 一样）。触摸模式在 App 卡片上放「置顶」键，不靠长按：各家远控的长按发法不一样。桌面模式的控制端是电脑，在行上按右键，和程序坞的「在程序坞中保留」一个路数。</p>
+
+  <div class="frames">
+
+    <!-- 手机竖屏 · 运行中 -->
+    <figure class="frame">
+      <div class="screen-outer">
+        <div class="touch phone-portrait">
+          <div class="t-pad">
+            <div class="t-topbar">
+              <span class="t-capsule"><i class="sym" data-s="iphone"></i>屏幕设置</span>
+            </div>
+            <h1 class="t-title">App</h1>
+            <div class="t-search"><i class="sym" data-s="magnifyingglass"></i>搜索 App</div>
+            <div class="t-seg"><span aria-selected="true">运行中</span><span>全部</span></div>
+            <div class="t-cap">置顶</div>
+            <div class="t-stack">
+              <div class="t-card">
+                <div class="t-app">
+                  <img src="assets/apps/ghostty.png" alt="">
+                  <div class="text"><b>Ghostty</b><small>2 个窗口</small></div>
+                  <span class="t-actions"><span class="t-pill-btn pin on"><i class="sym" data-s="pin.fill"></i>已置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+                </div>
+                <div class="t-win"><i class="sym" data-s="macwindow"></i><span class="name">~/projects/snug — zsh</span><i class="sym t-x" data-s="xmark.circle.fill"></i></div>
+                <div class="t-win"><i class="sym" data-s="macwindow"></i><span class="name">~ — htop</span><i class="sym t-x" data-s="xmark.circle.fill"></i></div>
+              </div>
+              <div class="t-card">
+                <div class="t-app">
+                  <img src="assets/apps/notes.png" alt="">
+                  <div class="text"><b>备忘录</b><small>1 个窗口</small></div>
+                  <span class="t-actions"><span class="t-pill-btn pin on"><i class="sym" data-s="pin.fill"></i>已置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+                </div>
+                <div class="t-win"><i class="sym" data-s="macwindow"></i><span class="name">周末计划</span><span class="t-pill gray">已最小化</span><i class="sym t-x" data-s="xmark.circle.fill"></i></div>
+              </div>
+            </div>
+            <div class="t-cap">其他 App</div>
+            <div class="t-stack">
+              <div class="t-card">
+                <div class="t-app">
+                  <img src="assets/apps/safari.png" alt="">
+                  <div class="text"><b>Safari</b><small>1 个窗口</small></div>
+                  <span class="t-actions"><span class="t-pill-btn pin"><i class="sym" data-s="pin"></i>置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+                </div>
+                <div class="t-win"><i class="sym" data-s="macwindow"></i><span class="name">Swift 文档 — Concurrency</span><i class="sym t-x" data-s="xmark.circle.fill"></i></div>
+              </div>
+              <div class="t-card">
+                <div class="t-app">
+                  <img src="assets/apps/finder.png" alt="">
+                  <div class="text"><b>访达</b><small>没有窗口</small></div>
+                  <span class="t-actions"><span class="t-pill-btn pin"><i class="sym" data-s="pin"></i>置顶</span><span class="t-pill-btn">新窗口</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="t-home"><i></i></div>
+        </div>
+      </div>
+      <figcaption><b>手机竖屏 · 运行中</b>有置顶时分两组：「置顶」「其他 App」。「置顶」键排在「新窗口」「退出」前面，同一种胶囊键，图钉加文字：没置顶是灰色「置顶」，置顶了是蓝色「已置顶」，再点一下取消（和「关注 / 已关注」一个路数）。点了马上挪到对应的组，不等下次打开。一个都没置顶时不分组，和现在一样。</figcaption>
+    </figure>
+
+    <!-- 名字长的时候 -->
+    <figure class="frame">
+      <div class="screen-outer">
+        <div class="touch phone-portrait short">
+          <div class="t-pad">
+            <div class="t-cap">置顶</div>
+            <div class="t-stack">
+              <div class="t-card">
+                <div class="t-app">
+                  <img src="assets/apps/settings.png" alt="">
+                  <div class="text"><b>系统设置</b><small>1 个窗口</small></div>
+                  <span class="t-actions"><span class="t-pill-btn pin on"><i class="sym" data-s="pin.fill"></i>已置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+                </div>
+              </div>
+              <div class="t-card">
+                <div class="t-app">
+                  <img src="assets/apps/safari.png" alt="">
+                  <div class="text"><b>Safari 技术预览版</b><small>1 个窗口</small></div>
+                  <span class="t-actions"><span class="t-pill-btn pin on"><i class="sym" data-s="pin.fill"></i>已置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>名字长的时候</b>竖屏上三枚键并排，四个汉字的 App 名照常放得下；再长就截断加省略号，图标和下面的窗口名照常显示。横屏、平板的卡片更宽，不受影响。</figcaption>
+    </figure>
+
+    <!-- 手机竖屏 · 放着窗口时 -->
+    <figure class="frame">
+      <div class="screen-outer">
+        <div class="touch phone-portrait">
+          <div class="t-pad">
+            <div class="t-topbar">
+              <span class="t-capsule back"><i class="sym" data-s="chevron.left"></i>Safari</span>
+              <span class="t-capsule"><i class="sym" data-s="iphone"></i>屏幕设置</span>
+            </div>
+            <h1 class="t-title">App</h1>
+            <div class="t-search"><i class="sym" data-s="magnifyingglass"></i>搜索 App</div>
+            <div class="t-seg"><span aria-selected="true">运行中</span><span>全部</span></div>
+            <div class="t-cap">当前 App</div>
+            <div class="t-card">
+              <div class="t-app">
+                <img src="assets/apps/safari.png" alt="">
+                <div class="text"><b>Safari</b><small>1 个窗口</small></div>
+                <span class="t-actions"><span class="t-pill-btn pin"><i class="sym" data-s="pin"></i>置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+              </div>
+              <div class="t-win"><i class="sym on-screen" data-s="iphone"></i><span class="name">Swift 文档 — Concurrency</span><span class="t-pill">正在显示</span><i class="sym t-x" data-s="xmark.circle.fill"></i></div>
+            </div>
+            <div class="t-cap">置顶</div>
+            <div class="t-stack">
+              <div class="t-card">
+                <div class="t-app">
+                  <img src="assets/apps/ghostty.png" alt="">
+                  <div class="text"><b>Ghostty</b><small>2 个窗口</small></div>
+                  <span class="t-actions"><span class="t-pill-btn pin on"><i class="sym" data-s="pin.fill"></i>已置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+                </div>
+              </div>
+              <div class="t-card">
+                <div class="t-app">
+                  <img src="assets/apps/notes.png" alt="">
+                  <div class="text"><b>备忘录</b><small>1 个窗口</small></div>
+                  <span class="t-actions"><span class="t-pill-btn pin on"><i class="sym" data-s="pin.fill"></i>已置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="t-cap">其他 App</div>
+            <div class="t-card">
+              <div class="t-app">
+                <img src="assets/apps/terminal.png" alt="">
+                <div class="text"><b>终端</b><small>1 个窗口</small></div>
+                <span class="t-actions"><span class="t-pill-btn pin"><i class="sym" data-s="pin"></i>置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="t-home"><i></i></div>
+        </div>
+      </div>
+      <figcaption><b>手机竖屏 · 放着窗口时</b>「当前 App」仍在最上面，下面依次是「置顶」「其他 App」。当前 App 本身置顶了的，只出现在「当前 App」里，不重复。刚从 Ghostty 切到 Safari 时，Ghostty 是置顶的、留在原位；没置顶的话，它会排在「其他 App」第一个。</figcaption>
+    </figure>
+
+    <!-- 手机竖屏 · 全部 -->
+    <figure class="frame">
+      <div class="screen-outer">
+        <div class="touch phone-portrait">
+          <div class="t-pad">
+            <div class="t-topbar">
+              <span class="t-capsule"><i class="sym" data-s="iphone"></i>屏幕设置</span>
+            </div>
+            <h1 class="t-title">App</h1>
+            <div class="t-search"><i class="sym" data-s="magnifyingglass"></i>搜索 App</div>
+            <div class="t-seg"><span>运行中</span><span aria-selected="true">全部</span></div>
+            <div class="t-cap">置顶</div>
+            <div class="t-grid tight">
+              <div><img src="assets/apps/ghostty.png" alt=""><span>Ghostty</span></div>
+              <div><img src="assets/apps/notes.png" alt=""><span>备忘录</span></div>
+            </div>
+            <div class="t-cap">其他 App</div>
+            <div class="t-grid tight">
+              <div><img src="assets/apps/appstore.png" alt=""><span>App Store</span></div>
+              <div><img src="assets/apps/maps.png" alt=""><span>地图</span></div>
+              <div><img src="assets/apps/finder.png" alt=""><span>访达</span></div>
+              <div><img src="assets/apps/calculator.png" alt=""><span>计算器</span></div>
+              <div><img src="assets/apps/calendar.png" alt=""><span>日历</span></div>
+              <div><img src="assets/apps/safari.png" alt=""><span>Safari</span></div>
+              <div><img src="assets/apps/reminders.png" alt=""><span>提醒事项</span></div>
+              <div><img src="assets/apps/textedit.png" alt=""><span>文本编辑</span></div>
+              <div><img src="assets/apps/settings.png" alt=""><span>系统设置</span></div>
+              <div><img src="assets/apps/music.png" alt=""><span>音乐</span></div>
+              <div><img src="assets/apps/mail.png" alt=""><span>邮件</span></div>
+              <div><img src="assets/apps/preview.png" alt=""><span>预览</span></div>
+            </div>
+          </div>
+          <div class="t-home"><i></i></div>
+        </div>
+      </div>
+      <figcaption><b>手机竖屏 · 全部</b>置顶的 App 也排在最前，退出了照样在这里，点一下就打开。这一页只是陈列，不放置顶键：置顶在「运行中」的卡片上点，App 没在跑时先从这里打开。</figcaption>
+    </figure>
+
+    <!-- 手机横屏 -->
+    <figure class="frame">
+      <div class="screen-outer">
+        <div class="touch phone-landscape">
+          <div class="split">
+            <div class="side">
+              <h1 class="t-title small">App</h1>
+              <div class="t-search"><i class="sym" data-s="magnifyingglass"></i>搜索 App</div>
+              <div class="t-seg"><span aria-selected="true">运行中</span><span>全部</span></div>
+              <div class="apps">
+                <div class="cap">置顶</div>
+                <div class="a" aria-selected="true"><img src="assets/apps/ghostty.png" alt=""><div><b>Ghostty</b><small>2 个窗口</small></div></div>
+                <div class="a"><img src="assets/apps/notes.png" alt=""><div><b>备忘录</b><small>1 个窗口</small></div></div>
+                <div class="cap">其他 App</div>
+                <div class="a"><img src="assets/apps/safari.png" alt=""><div><b>Safari</b><small>1 个窗口</small></div></div>
+              </div>
+            </div>
+            <div class="main">
+              <div class="t-topbar">
+                <span class="t-capsule"><i class="sym" data-s="iphone"></i>屏幕设置</span>
+              </div>
+              <div class="t-card">
+                <div class="t-app">
+                  <img src="assets/apps/ghostty.png" alt="">
+                  <div class="text"><b>Ghostty</b><small>2 个窗口</small></div>
+                  <span class="t-actions"><span class="t-pill-btn pin on"><i class="sym" data-s="pin.fill"></i>已置顶</span><span class="t-pill-btn">新窗口</span><span class="t-pill-btn">退出</span></span>
+                </div>
+                <div class="t-win"><i class="sym" data-s="macwindow"></i><span class="name">~/projects/snug — zsh</span><i class="sym t-x" data-s="xmark.circle.fill"></i></div>
+                <div class="t-win"><i class="sym" data-s="macwindow"></i><span class="name">~ — htop</span><i class="sym t-x" data-s="xmark.circle.fill"></i></div>
+              </div>
+              <div class="t-cap">轻点窗口，即可在此屏幕上铺满显示</div>
+            </div>
+          </div>
+          <div class="t-home"><i></i></div>
+        </div>
+      </div>
+      <figcaption><b>手机横屏 · 940 × 525</b>左边列表同样分「置顶」「其他 App」两组；「置顶」键在右边选中 App 的卡片上。平板横屏同一套。</figcaption>
+    </figure>
+
+    <!-- 桌面模式 · 右键 -->
+    <figure class="frame">
+      <div class="computer-screen">
+        <div class="menubar">
+          <span class="app-menu"><b>Ghostty</b><span>Shell</span><span>编辑</span><span>窗口</span></span>
+          <span class="on"><i class="sym" data-s="iphone.radiowaves.left.and.right"></i></span>
+          <i class="sym" data-s="magnifyingglass"></i>
+          <span>12月3日 周四 21:05</span>
+        </div>
+        <div class="lib-tab open"><i class="sym" data-s="chevron.compact.left"></i></div>
+        <div class="lib-panel">
+          <div class="lib-head"><div class="text"><b>my-ipad</b><span>桌面模式</span></div><span class="button"><i class="sym" data-s="hand.tap"></i>切换到触摸模式</span></div>
+          <span class="field"><i class="sym" data-s="magnifyingglass"></i>搜索 App</span>
+          <span class="segmented"><span aria-selected="true">运行中</span><span>全部</span></span>
+          <div class="list">
+            <div class="sect">
+              <b>此屏幕</b>
+              <div class="item"><img src="assets/apps/ghostty.png" alt=""><div class="text"><b>~ — htop</b><span>Ghostty · 已置顶</span></div><span class="act">切换</span><span class="button"><i class="sym" data-s="arrow.uturn.backward"></i>还原</span></div>
+              <div class="item"><img src="assets/apps/safari.png" alt=""><div class="text"><b>GitHub — snug</b><span>Safari · 全屏</span></div><span class="act">切换</span></div>
+            </div>
+            <div class="sect">
+              <b>其他位置</b>
+              <div class="item"><img src="assets/apps/ghostty.png" alt=""><div class="text"><b>~/projects/snug — zsh</b><span>Ghostty · 已置顶 · 位于内建屏幕</span></div><span class="act">移到此屏幕</span></div>
+              <div class="item"><img src="assets/apps/notes.png" alt=""><div class="text"><b>周末计划</b><span>备忘录 · 已置顶 · 已最小化</span></div><span class="act">移到此屏幕</span></div>
+              <div class="item hi"><img src="assets/apps/safari.png" alt=""><div class="text"><b>Swift 文档 — Concurrency</b><span>Safari · 位于内建屏幕</span></div><span class="act">移到此屏幕</span></div>
+              <div class="item"><img src="assets/apps/preview.png" alt=""><div class="text"><b>截图.png</b><span>预览 · 位于「Snug 手机屏」</span></div><span class="act">移到此屏幕</span></div>
+            </div>
+          </div>
+          <div class="lib-foot"><i class="sym" data-s="textformat.size"></i>桌面模式不调整字号，可在 App 中按 ⌘+ / ⌘− 缩放</div>
+        </div>
+        <div class="menu ctx">
+          <div class="mi hi"><i class="sym" data-s="pin"></i>置顶「Safari」</div>
+        </div>
+      </div>
+      <figcaption><b>桌面模式 · 右键</b>行上按右键出菜单：没置顶的写「置顶「Safari」」，置顶了的写「取消置顶「Ghostty」」。置顶 App 的窗口在各组里排在前面，第二行写「已置顶」。每行右边的动作字不变，置顶是次要操作，按 Mac 的老规矩放进右键菜单。「全部」页的格子上按右键也是这个菜单，没在跑的 App 也能置顶、取消。</figcaption>
     </figure>
 
   </div>

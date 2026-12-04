@@ -91,7 +91,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **タブレット、コンピュータ、横向きのスマートフォン**：先に設定の「画面」ページで画面を追加し、接続後にその画面を選択
 - **キーボード・マウスで操作**：その画面をデスクトップモードに切り替え。[2 つのモード](#modes)を参照
 - **画質**：リモートアプリの画質を最高に設定。それでもタブレットで柔らかく見える場合は、解像度を「最清晰」（最も鮮明）に合わせます。[解像度](#解像度)を参照
-- **CrossDesk・AskLink**：再起動・再接続のタイミングは[既知の制限](docs/limitations.ja.md)を参照
+- **CrossDesk・AskLink**：再起動・再接続のタイミングは[既知の制限](docs/guide/limitations.ja.md)を参照
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="ウェルカムウィンドウ：仕組みとアクセシビリティ権限"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="設定の「一般」ページ：ログイン時に起動、権限、ソフトウェアアップデート"><br><sub>ウェルカムウィンドウ · 設定：一般</sub></p>
 
@@ -145,11 +145,11 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **オフにする方法**：設定で「不改」（変更しない）に戻す、メニューバーの「取消设为主屏」（メインディスプレイ設定を取消）、またはこの画面の画面設定にある「取消主屏」（メインを取消）。Mac で再び作業する前にオフにしてください
 - **セッション終了時**：画面とその上のウィンドウはそのまま残り、次の接続に備えます。設定をオフにするか Snug を終了すると、ウィンドウが戻り、メインディスプレイと配置が復元されます
 
-常駐する理由：[仕組み](docs/how-it-works.md#设为主屏)（中国語）
+常駐する理由：[仕組み](docs/architecture/how-it-works.md#设为主屏)（中国語）
 
 ### Dock を本体に残す
 
-任意、既定ではオフ。設定の「画面」ページの下部にあります。macOS ではポインタが画面の下端に留まると、Dock がその画面へ移動します。「程序坞不移入 Snug 屏幕」（Dock を Snug 画面に移動させない）をオンにすると、セッション中にポインタが Snug 画面の下端に触れても、Dock は Mac 本体の画面に残ります。メインディスプレイに設定した画面は例外で、Dock は通常どおりそこに表示されます。
+任意、既定ではオフ。設定の「画面」ページの下部にあります。macOS ではポインタが画面の下端に留まると、Dock がその画面へ移動します。「程序坞不移入 Snug 屏幕」（Dock を Snug 画面に移動させない）をオンにすると、セッション中にポインタが Snug 画面の下端に触れても、Dock は Mac 本体の画面に残ります。Dock が左側または右側にある場合、メインディスプレイのその側にある画面へ Dock が移るため、Snug 画面は反対側へ移動します。メインディスプレイに設定した画面は例外で、Dock は通常どおりそこに表示されます。
 
 <br>
 
@@ -184,14 +184,15 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 モバイルデバイスから Mac のアプリを管理：検索、起動、切り替え、新規作成、閉じる、終了まで、デスクに戻ることなく行えます。
 
-- **実行中**（「运行中」）：実行中のアプリごとに 1 枚のカードを表示し、その下にウィンドウを一覧表示。どのディスプレイや Space にあっても、全画面でも最小化されていても、ここで見つかります
+- **実行中**（「运行中」）：実行中のアプリごとに 1 枚のカードを表示し、その下にウィンドウを一覧表示。最近使ったアプリほど上に表示（⌘Tab と同じ順序）。どのディスプレイや Space にあっても、全画面でも最小化されていても、ここで見つかります
+- **ピン留め**（「置顶」）：アプリのカードの「置顶」をタップすると最上部に固定され、ピン留めした順に並びます。「すべて」でも最上部に表示
 - **すべて**（「全部」）：Mac 上のすべてのアプリのグリッド。実行中でないアプリをタップすると起動します
 - **検索**：アプリ名とウィンドウタイトルを、中国語、英語、フルピンイン、ピンイン頭文字で検索。「bwl」でメモ（「备忘录」）が見つかります
 - **2 カラム**：横向きのスマートフォンとタブレットでは、左にアプリ、右に選択したアプリのウィンドウ
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.222fe1ef.png" width="30%" alt="実行中：アプリごとに 1 枚のカード、その下にウィンドウ"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="すべて：Mac 上のすべてのアプリのグリッド"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="検索：bwl でメモが見つかる"><br><sub>実行中 · すべて · ピンイン頭文字検索</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-library-running.3cdfa52e.png" width="30%" alt="実行中：ピン留めしたアプリが最上部、アプリごとに 1 枚のカード、その下にウィンドウ"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-all.97e5e2a0.png" width="30%" alt="すべて：Mac 上のすべてのアプリのグリッド"> <img src="https://dl.zephyrxiang.com/snug/media/phone-library-search.379c0db4.png" width="30%" alt="検索：bwl でメモが見つかる"><br><sub>実行中 · すべて · ピンイン頭文字検索</sub></p>
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.6c891790.png" width="52%" alt="横向きのスマートフォン：左にアプリ、右に選択したアプリのウィンドウ"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dabd1b2a.png" width="41%" alt="横向きのタブレット：左にアプリ、右に選択したアプリのウィンドウ"><br><sub>2 カラム · 横向きのスマートフォン · タブレット</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-landscape-library.37e8547a.png" width="52%" alt="横向きのスマートフォン：左にアプリ、右に選択したアプリのウィンドウ"> <img src="https://dl.zephyrxiang.com/snug/media/tablet-landscape-library.dd7bfb95.png" width="41%" alt="横向きのタブレット：左にアプリ、右に選択したアプリのウィンドウ"><br><sub>2 カラム · 横向きのスマートフォン · タブレット</sub></p>
 
 | 操作 | 方法 |
 | :--- | :--- |
@@ -231,7 +232,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 - **スマートフォンとタブレットの 2 段階**：スマートフォンは既定で 2 段階拡大、タブレットは既定で拡大なし。タッチモードのコンピュータ画面はタブレット扱い。既定の段階は設定の「触控」（タッチ）ページで調整
 - **その他のアプリ**：Snug は調整しません。その場に理由と手動で拡大縮小する方法を表示
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8949968f.png" width="30%" alt="文字サイズを調整できないアプリ：その場に理由と手動での拡大縮小方法を表示"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="文字サイズ：アプリの種類ごとに調整する・しない理由"><br><sub>左：調整できない場合は理由と方法を表示 · 右：「为什么？」（なぜ？）で種類ごとに説明</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-note.8d995171.png" width="30%" alt="文字サイズを調整できないアプリ：その場に理由と手動での拡大縮小方法を表示"> <img src="https://dl.zephyrxiang.com/snug/media/phone-zoom-why.c583b276.png" width="30%" alt="文字サイズ：アプリの種類ごとに調整する・しない理由"><br><sub>左：調整できない場合は理由と方法を表示 · 右：「为什么？」（なぜ？）で種類ごとに説明</sub></p>
 
 ### スクリーンショット
 
@@ -261,9 +262,10 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 - **場所ごとにグループ化**：実行中のウィンドウを「此屏幕」（この画面）「其他位置」（他の場所）「无窗口」（ウィンドウなし）の 3 グループに分け、グループ名がそのまま操作を示します：切り替え、この画面へ移動、起動。他の場所にあるウィンドウには所在の画面を表示
 - **ワンクリックで復元**：移動したウィンドウは「この画面」グループから元の場所に戻せます
+- **ピン留め**：行やアイコンを右クリックしてピン留め。タッチモードと共通で、ピン留めしたアプリには「已置顶」（ピン留め済み）と表示
 - **上部**：画面名とモードを表示し、ワンクリックでタッチモードに切り替え。すべて・検索はタッチモードと同じ
 
-<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.e3156ec6.png" width="38%" alt="デスクトップモードの App ライブラリ：左端のタブから開き、ウィンドウを場所ごとにグループ化、ワンクリックで切り替え・移動・復元"><br><sub>デスクトップモード：左端のタブから開く App ライブラリ</sub></p>
+<p align="center"><img src="https://dl.zephyrxiang.com/snug/media/desktop-library-panel.a0a583c4.png" width="38%" alt="デスクトップモードの App ライブラリ：左端のタブから開き、ウィンドウを場所ごとにグループ化、ワンクリックで切り替え・移動・復元"><br><sub>デスクトップモード：左端のタブから開く App ライブラリ</sub></p>
 
 <br>
 
@@ -290,7 +292,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <h1 id="limits">🚧 既知の制限</h1>
 
-文書化されていない macOS API に依存しており、macOS のメジャーアップデート後に動作しなくなる可能性があります。Snug は公式製品ではなく、UU远程、CrossDesk、AskLink およびその開発元とは無関係です。これらのアップデートが一部の機能に影響する場合があります。各リモートアプリの画面認識やジェスチャーの違いなど、その他の制限と対処法は[既知の制限](docs/limitations.ja.md)を参照してください。
+文書化されていない macOS API に依存しており、macOS のメジャーアップデート後に動作しなくなる可能性があります。Snug は公式製品ではなく、UU远程、CrossDesk、AskLink およびその開発元とは無関係です。これらのアップデートが一部の機能に影響する場合があります。各リモートアプリの画面認識やジェスチャーの違いなど、その他の制限と対処法は[既知の制限](docs/guide/limitations.ja.md)を参照してください。
 
 <br>
 
@@ -322,8 +324,8 @@ snug release ship          # リリース：ゲート → 公証 → GitHub Rele
 ```
 
 - 3 層構造：`SnugCore`（純粋なロジック）→ `SnugSystem`（システムインターフェース）→ `Snug`（UI）。UU远程、CrossDesk、AskLink のアダプターは `Sources/Remotes` にあります
-- 全コマンド、リリース手順、起動引数、データの場所：[開発ガイド](docs/development.md)（中国語）
-- 接続検知、ウィンドウ配置、ジェスチャー変換：[仕組み](docs/how-it-works.md)（中国語）
+- 全コマンド、リリース手順、起動引数、データの場所：[開発ガイド](docs/development/README.md)（中国語）
+- 接続検知、ウィンドウ配置、ジェスチャー変換：[仕組み](docs/architecture/how-it-works.md)（中国語）
 
 **他のリモートアプリへの対応**：アーキテクチャは整備済みです。コアは特定のリモートアプリに依存せず、新たに対応するにはそのアプリ用のアダプターを追加するだけです。対応を追加する PR を歓迎します。フォークして独自に対応することもできます：[リモートアプリの追加](docs/remotes/README.md)
 
@@ -343,7 +345,7 @@ snug release ship          # リリース：ゲート → 公証 → GitHub Rele
 移植版は開発元によって 2 種類に分かれます：
 
 - **公式対応版**：リモートデスクトップアプリの開発元が公式に開発し、自社アプリに Snug を対応させたもの
-- **個人移植版**：コミュニティの開発者が個人で開発し、Snug を他のプラットフォームへ移植したもの
+- **個人移植版**：コミュニティの開発者が個人で開発し、Snug を他のプラットフォームへ移植したり、他のリモートアプリに対応させたりしたもの
 
 **公式対応版**
 
@@ -358,6 +360,7 @@ snug release ship          # リリース：ゲート → 公証 → GitHub Rele
 | Windows 10 / 11 | [snug-win](https://github.com/nicocart/snug-win) | [nicocart](https://github.com/nicocart) | Snug 2.8.0 | C# / .NET 10 / WPF。UU远程 と CrossDesk に対応 |
 | Windows x64 | [Snug for Windows](https://github.com/rizetngan/snug-for-windows) | [rizetngan](https://github.com/rizetngan) | Snug 2.5.0 | C# / .NET 10 / WPF。安定版リリースあり |
 | Windows x64 | [snug-win-rust](https://github.com/mirakyux/snug-win-rust) | [mirakyux](https://github.com/mirakyux) | Snug 2.7.4 | Snug と snug-win をもとに書き直し。Rust / egui。ドライバー同梱の単一 EXE |
+| macOS / Windows 11 | [rustdesk-snug](https://github.com/TangSY/rustdesk-snug) | [TangSY](https://github.com/TangSY) | Snug 2.12.0 | RustDesk に対応。Swift / Rust。Windows 版は開発版で、対応版 RustDesk と仮想ディスプレイドライバーが必要 |
 
 各移植版は、それぞれの開発元が独立して開発・リリース・メンテナンスしています。このリポジトリは macOS 版のみを開発・テストしており、これらの移植版はテストしていません。問題は各リポジトリに報告してください。
 

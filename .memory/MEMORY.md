@@ -4,14 +4,15 @@
 - [通用 skill 路由](skill-routing-general.md) — 密钥、多仓、云运维、Multica、编排、长任务、去 AI 腔用哪个 skill
 - [iOS skill 路由](skill-routing-ios.md) — SwiftUI 视图、iOS 验证闭环用哪个 skill
 - [项目定位](project-positioning.md) — 承接的自有项目，保留原作者版权与致谢；2.0.0 已发布，本地数据格式变更要带迁移
-- [产品](project-product.md) — 目标与已拍板的取舍：设主屏可选且常驻、程序坞拦着不让搬上 Snug 屏（不开自动隐藏，2.12.1 已发布）、屏幕模式与设备解耦（每块屏一个开关，2.12.0 已发布）、字号分手机平板两档、一块屏不换方向、资源库、截图、按机型定比例、边界扩到电脑；移植和 macOS 13 不合进来
+- [产品](project-product.md) — 目标与已拍板的取舍：设主屏可选且常驻、程序坞不落到 Snug 屏（底部拦底边、两侧挪屏，模块 Sources/Dock；不开自动隐藏）、屏幕模式与设备解耦（每块屏一个开关，2.12.0 已发布）、字号分手机平板两档、一块屏不换方向、资源库、截图、按机型定比例、边界扩到电脑；移植和 macOS 13 不合进来
 - [实测坑](project-phone-screen.md) — 远控更新先跑 remote-check <家>（UU 4.49.1 已出、本机没核对）；UU 推流规律、系统按组记模式、真机自测只从访达重开正式版、ColorSync、App 实测；窗口在不在只能按编号查（#63）、收起来的窗口辅助功能够不着；辅助功能要关沙箱、合成事件进不了面板；UU 断开会自动锁屏，抢焦点的实测要主人在场；程序坞搬家用合成事件就能复现
 - [命令行](project-cli.md) — snug <分组> <命令>（dev、release、ops、self）；新步骤加成分组命令、不另起脚本；生成的都在 .snug/；self link 只放软链
 - [发版](project-release.md) — 只走 snug release；个人 Developer ID（29898YBGWD）公证；gh 绑定 zephyr4123 并写明 -R；版本号与更新日志口径；发版后不替主人装；比较日期别用 <=、>=（27.2 测试版会崩）；测试版从 .snug/build 跑着，发版后会误报「签名不符」
 - [国内源与 README](project-domestic-mirror.md) — dl.zephyrxiang.com/snug/；看下载量（snug ops stats 自己同步日志）；证书 2027-01-12 到期；README 结构、截图规格、camo 的坑；GitHub 简介随 README 同步改
 - [演示录制（进行中）](project-demo-recording.md) — 三块屏原画并排，正式素材和粗剪已就绪；全在 footage/（绝不进 git），主人说交接时才交给 kineto
 - [iPhone Duo 内屏比例](project-iphone-duo.md) — 2.11.1 发布（PR #73）：内屏按原生比例、外屏照常扣；#72 已回复，真机待作者验证
-- [UU远程 VIP 与别家远控](project-uu-vip.md) — 12-01 起多屏、虚拟屏纳入 VIP：对外立场以 README 为准、免费版不实测；接不接别家逐家由主人定（连连控 11-30 接入）
+- [UU远程 VIP 与别家远控](project-uu-vip.md) — 12-01 起多屏、虚拟屏纳入 VIP：对外立场以 README 为准、免费版不实测；接不接别家逐家由主人定（连连控 11-30 接入；RustDesk 本体走 PR #80，一定接、要仔细审；独立仓 rustdesk-snug 只进社区移植）
+- [#74 面板残留（未复现）](project-issue74.md) — 远程结束后资源库残影浮在主屏：是我们的 bug，「睡着时撤屏」12-03 实测没复现；12-03 已回复要版本、机型和日志，等对方
 - [无显示器的 Mac（issue #8，已关）](project-headless-mac.md) — 手机屏会顶掉默认屏；退出入口已发布（CrossDesk 下退出不撤屏），替身主屏方案已定、缺实机验证
 - [多屏](project-multi-screen.md) — 三条原则、拍板、UU 与 macOS 实测、没做完的、开着的需求与 bug（#67 没看）；设计记录在 git 历史里
 - [分辨率](project-resolution.md) — #54、#66：11-27 拍板的交互与范围，随 2.10.0 发布、issue 已关；面板变小定为接受；还差真手机上试单指滑动
@@ -21,7 +22,7 @@
 - [向日葵官方适配](project-sunlogin-port.md) — skyvense/snug-sunlogin，主人定称「向日葵官方适配」、答应放醒目位置；与个人社区移植分开写
 - [界面原型与令牌](project-ui-redesign.md) — 界面以 design/prototype 为准、令牌在 design/design-tokens.json；先改原型再改代码
 - [产品思维](feedback-product-thinking.md) — 用户无感、可选不强制、隔离干净；不为了做而做；能根治不打补丁、能通用不为单个 App 适配；先锚定要解决的问题、守住 scope
-- [模拟器闭环](feedback-emulator-loop.md) — 调试远控默认用安卓模拟器当控制端自己闭环（docs/end-to-end.md），主人只做登录、授权、真手机复核
+- [模拟器闭环](feedback-emulator-loop.md) — 调试远控默认用安卓模拟器当控制端自己闭环（docs/development/end-to-end.md），主人只做登录、授权、真手机复核
 - [手势是核心](feedback-gestures-core.md) — 接任何远控都必须做原生手势翻译，不能以「远控自己处理」为由放弃
 - [界面规范](feedback-ui-style.md) — 图标只用 SF Symbols；文字短词、书面、克制；每个状态讲清楚；做不到的写明为什么、怎么办
 - [远控并列](feedback-remotes-interchangeable.md) — 界面上各家远控并列可换，名字从登记处取，特有说法按能力点名
@@ -29,7 +30,7 @@
 - [回复 issue](feedback-issue-replies.md) — 主人第一人称；修好发版的 bug、做完发版的需求都回复后关掉，有问题请对方另开新 issue；婉拒讲清定位、语气平和；做不到的要把实测和论证讲闭环；主人说发就不再审
 - [直接修不建 issue](feedback-direct-fix-no-issues.md) — bug 直接修、重构直接做，追溯靠 commit 信息
 - [记忆保鲜](feedback-memory-hygiene.md) — 拍板被推翻当场改原记忆；发版、关 issue 后改成结果；过时的记忆和文档一律清掉
-- [Workflow 使用](feedback-workflow-scale.md) — 起之前先跟主人确认；设计、原型绝不起；小 bug 修复、文案不审；大改动审一轮，维度含正确性、架构、工程审美、去冗余；5 个左右、一个核实者，禁止再派子 agent
+- [Workflow 使用](feedback-workflow-scale.md) — 起之前先跟主人确认；设计、原型绝不起；小 bug 修复、文案不审；审一轮，维度含正确性、架构、工程审美、去冗余；中等改动 1 个审查者审全，大改动 5 个左右、一个核实者，禁止再派子 agent
 - [先内核后门面](feedback-core-before-facade.md) — 内核打通、实测过再统一改 README 等门面；一个时刻只专注一件事
 - [外部 PR 直接改](feedback-pr-direct-commit.md) — 要合的 PR 直接在作者分支上追加 commit，不退回让作者返工
 - [宣传片](feedback-promo-video.md) — 在 kineto 做：发布会式快节奏、代码画为主、场景可演绎细节必须真；给 kineto 只给方向

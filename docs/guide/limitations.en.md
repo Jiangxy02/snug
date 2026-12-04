@@ -2,7 +2,7 @@
 
 [简体中文](limitations.md) · **English** · [日本語](limitations.ja.md)
 
-Snug's known limitations and their workarounds, listed as general and per remote desktop app. Technical background for each: [How It Works](how-it-works.md#已知限制的技术原因) (in Chinese).
+Snug's known limitations and their workarounds, listed as general and per remote desktop app. Technical background for each: [How It Works](../architecture/how-it-works.md#已知限制的技术原因) (in Chinese).
 
 ## General
 
@@ -31,7 +31,7 @@ Snug's known limitations and their workarounds, listed as general and per remote
 | Exiting a screen only returns its windows | The screen stays; switch displays from CrossDesk's display menu; a Mac without a display has no original picture to switch to |
 | Absolute mouse mode required | In relative mouse mode, a one-finger drag only moves the pointer, and Snug does not translate it |
 
-More details: [CrossDesk adapter](remotes/crossdesk.md) (in Chinese).
+More details: [CrossDesk adapter](../remotes/crossdesk/README.md) (in Chinese).
 
 ## AskLink
 
@@ -42,4 +42,4 @@ More details: [CrossDesk adapter](remotes/crossdesk.md) (in Chinese).
 | No one-finger drag sent to the Mac | The phone app handles a one-finger drag locally to pan its view, so the Mac receives no events (verified on a real phone) and Snug has nothing to convert. Scroll by holding for about half a second, then dragging, which follows the finger and keeps momentum the same way; hold for about 1 second to right-click; drag-selecting text is unavailable |
 | The picture freezes after exiting the screen in view | Switch displays in the control panel |
 
-More details: [AskLink adapter](remotes/asklink.md) (in Chinese).
+More details: [AskLink adapter](../remotes/asklink/README.md) (in Chinese).

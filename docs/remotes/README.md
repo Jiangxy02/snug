@@ -1,6 +1,15 @@
 # 接入新的远控
 
-Snug 通过适配器对接远控。可参考 [UU远程](uu.md)、[CrossDesk](crossdesk.md) 和 [连连控](asklink.md) 的实现。
+Snug 通过适配器对接远控。每家一个目录，`README.md` 是它的适配说明；用上这家远控之前要做的准备（比如自建服务器）单独成篇，放在同一目录。
+
+| 目录 | 远控 | 文档 |
+| :--- | :--- | :--- |
+| [`uu/`](uu/) | UU远程 | [适配说明](uu/README.md) |
+| [`crossdesk/`](crossdesk/) | CrossDesk | [适配说明](crossdesk/README.md) |
+| [`asklink/`](asklink/) | 连连控 | [适配说明](asklink/README.md) |
+| [`rustdesk/`](rustdesk/) | RustDesk | [适配方案](rustdesk/README.md)（待实现）、[自建服务器：搭建与实测](rustdesk/self-hosted.md)；只支持自建服务器 |
+
+新接一家，可参考前三家的实现。
 
 ## 分层
 
@@ -27,7 +36,7 @@ Snug 通过适配器对接远控。可参考 [UU远程](uu.md)、[CrossDesk](cro
 | `RemoteObservation` | 在不在场：只在有正面证据时为真；控制端：认不出为空；推流屏：不知道为 nil；信号快照：写进连入、断开日志；选不到的显示器（`unreachableDisplays`）：不随时认屏的远控报此刻在线、它上次认屏时却没认到的，Snug 据此提示重启或重连它；随时认屏的为 nil，每次连接时认屏的没在连着时也为 nil |
 | `RemoteAdapter` | 静态的 `identity`（身份属于这家远控，登记处、诊断命令、运行中的实例都从这里取）；`init()`；`start()`、`stop()`；`sample(wallClock:)` 每拍调一次 |
 
-不在端口里的：屏幕让位、模式恢复、断开时序；主屏的常驻策略各家共用，只有「连上先推主屏」由 `opensOnMainScreen` 声明。这些按 UU远程 实测标定、各家暂时一样，留在共用代码里（[清单](uu.md#留在共用代码里的-uu-实测值)）；新的远控实测不同，改共用代码并补测试。手势的手感（防抖、长按时长、惯性）也在共用的翻译器里，各家只管把自家方言整理成标准手指输入；改翻译器时，`TouchGoldenMasterTests` 的摘要必须不变。注入事件通过 `InjectedEventSource` 按可执行文件名和可选的 `userData` 匹配；不声明标记的适配器仍只按进程名认。界面与服务共用可执行文件时，应核实注入标记后在身份中声明（本分支 RustDesk 使用 `eventSourceUserData = 100`），无需再为这项条件改核心。系统层每条事件检查标记，PID 缓存仅保存可执行文件路径，不能缓存最终归属；纯逻辑和系统层测试须覆盖同进程的匹配与不匹配事件。
+不在端口里的：屏幕让位、模式恢复、断开时序；主屏的常驻策略各家共用，只有「连上先推主屏」由 `opensOnMainScreen` 声明。这些按 UU远程 实测标定、各家暂时一样，留在共用代码里（[清单](uu/README.md#留在共用代码里的-uu-实测值)）；新的远控实测不同，改共用代码并补测试。手势的手感（防抖、长按时长、惯性）也在共用的翻译器里，各家只管把自家方言整理成标准手指输入；改翻译器时，`TouchGoldenMasterTests` 的摘要必须不变。注入事件按进程名认（`InjectedEventSource`）：界面和注入共用一个可执行文件也不要紧，只要这个程序只在注入时发鼠标事件（RustDesk 就是这样，见[它的适配说明](rustdesk/README.md#身份)）。
 
 ## 步骤
 
@@ -49,12 +58,12 @@ Snug 通过适配器对接远控。可参考 [UU远程](uu.md)、[CrossDesk](cro
 6. **验收**：
    - `snug dev check` 全绿
    - `swift build && "$(swift build --show-bin-path)/Snug" --dump-remote rustdesk`（日志名，大小写都行），看读得到信号
-   - `snug dev install` 装上带适配器的版本。没有 Developer ID 证书时用 ad-hoc 签名，每次重新构建都要重新授权辅助功能（见[开发文档](../development.md#命令行)）
-   - 连一次，`~/Library/Logs/Snug.log` 里连入、会话、建屏、断开、撤屏几行对得上。不用拿手机：照 [端到端闭环](../end-to-end.md) 用安卓模拟器当控制端跑一轮，「远控没发」这类否定结论再用真手机复核
+   - `snug dev install` 装上带适配器的版本。没有 Developer ID 证书时用 ad-hoc 签名，每次重新构建都要重新授权辅助功能（见[开发文档](../development/README.md#命令行)）
+   - 连一次，`~/Library/Logs/Snug.log` 里连入、会话、建屏、断开、撤屏几行对得上。不用拿手机：照 [端到端闭环](../development/end-to-end.md) 用安卓模拟器当控制端跑一轮，「远控没发」这类否定结论再用真手机复核
 
 ## 提交
 
-- **合进本仓库**：提 PR，写明接的是哪家远控、哪个版本，附 `snug dev check` 的结果和一次真机连接的 Snug.log 片段（连入到撤屏）；照 [uu.md](uu.md) 写一份 `docs/remotes/<名字小写>.md`（身份、信号、兼容自检、共用实测值是否相同）。作者手上只有 UU远程、CrossDesk、连连控，别家的真机验证靠提交者
+- **合进本仓库**：提 PR，写明接的是哪家远控、哪个版本，附 `snug dev check` 的结果和一次真机连接的 Snug.log 片段（连入到撤屏）；照 [UU远程 的适配说明](uu/README.md) 写一份 `docs/remotes/<名字小写>/README.md`（身份、信号、兼容自检、共用实测值是否相同），用上它之前要做的准备另写一篇放在同一目录。作者手上只有 UU远程、CrossDesk、连连控，别家的真机验证靠提交者
 - **自己维护**：fork 后照上面的步骤接；MIT 许可，保留 LICENSE 里的版权声明即可
 
 ## 几家并存
