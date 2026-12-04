@@ -1,4 +1,4 @@
-// RustDesk 的手势整理（源码依据 1.5.3 flutter/lib/common/widgets/remote_input.dart；手机端用触摸模式）。
+// RustDesk 的手势整理（源码依据 1.5.3 flutter/lib/common/widgets/remote_input.dart；手机端用触屏模式）。
 // 手机在本地认好手势再发鼠标事件，都是先把光标移到手指处、再发按键：
 // - 点按：移动，左键按下、抬起；双击：先移动，约 75ms 后两次按下、抬起
 // - 单指滑：移到落点，左键按下，之后移动、拖动，抬起。手机过了起滑距离才发按下，所以按下后有挪动就是滑动

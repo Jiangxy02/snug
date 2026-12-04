@@ -9,7 +9,7 @@ Snug's known limitations and their workarounds, listed as general and per remote
 | Limitation | Details |
 | :--- | :--- |
 | Relies on undocumented macOS APIs | May break after a major macOS update |
-| Not an official product | Unaffiliated with UU Remote, CrossDesk, AskLink, or their developers; their updates may affect some features |
+| Not an official product | Unaffiliated with UU Remote, CrossDesk, AskLink, RustDesk, or their developers; their updates may affect some features |
 | No automatic portrait–landscape rotation | One screen per orientation, switched in the remote desktop app when rotating |
 | No return to the original screen on a Mac without a display | macOS provides a default screen only when no display is connected, and removes it once a Snug screen appears; exit the screen from 「屏幕设置」 (Screen Settings) on the screen, or switch it off in Settings, to restore the original picture |
 | A Snug screen may occasionally remain after a session | Occurs when the system log misses the end of the stream, with the menu bar still showing the session as active (「远程中」); switch off the active screens in Settings to restore |
@@ -43,3 +43,15 @@ More details: [CrossDesk adapter](../remotes/crossdesk/README.md) (in Chinese).
 | The picture freezes after exiting the screen in view | Switch displays in the control panel |
 
 More details: [AskLink adapter](../remotes/asklink/README.md) (in Chinese).
+
+## RustDesk
+
+| Limitation | Details |
+| :--- | :--- |
+| Self-hosted servers only | The official public servers are overseas and hard to reach from mainland China, so they are out of scope; enter your self-hosted ID server and Key on both ends; see [Self-hosted server](../remotes/rustdesk/self-hosted.md) (in Chinese) |
+| Every connection starts on the main display | Switch displays in the display menu and choose the last one (the menu shows only numbers); with Set as main display, every connection lands on that screen |
+| Touch mode required | In Mouse mode a one-finger drag moves the cursor as usual, but double-tap, then drag becomes scrolling; Snug cannot tell which mode the phone uses |
+| No text selection by dragging | After about half a second of holding, the phone app treats it as a long-press and sends a right-click, then stops sending the drag, so Snug has nothing to convert. Without Snug, a one-finger drag selects text; Snug turns it into scrolling. To select text, double-tap a word, use Copy or Select All in the long-press context menu, press Shift with the arrow keys, or turn off Snug's 「触控手势」 (Touch gestures) and use RustDesk's own drag selection |
+| A small jump when a swipe starts | RustDesk sends a swipe only after the finger has moved a short distance, then catches up at once; Snug follows it as is, so the first step jumps slightly |
+
+More details: [RustDesk adapter](../remotes/rustdesk/README.md) (in Chinese).
