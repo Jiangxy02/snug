@@ -9,7 +9,7 @@ package enum RustDeskCheckRun {
     package static func run(hours: Int) -> Int32 {
         let facts = facts()
         let items = RustDeskCheck.evaluate(facts)
-        return RemoteCheckTools.conclude(items, remote: RustDeskRemote.identity, hours: nil, at: Date(), files: [:])
+        return RemoteCheckTools.conclude(items, remote: RustDeskRemote.identity, hours: hours, at: Date(), files: [:])
     }
 
     static func facts() -> RustDeskCheck.Facts {

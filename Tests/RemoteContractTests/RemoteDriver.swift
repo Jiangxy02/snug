@@ -12,8 +12,6 @@ protocol RemoteDriver: Sendable, CustomTestStringConvertible {
     var reportsStreamedDisplay: Bool { get }
     /// 它注入鼠标事件的进程（可执行文件路径）
     var injectorPath: String { get }
-    /// 注入事件的标记；只按进程识别的适配器使用默认值
-    var injectorUserData: Int64 { get }
     /// 它自己的 App
     var appBundleID: String { get }
 
@@ -58,7 +56,6 @@ struct GestureOutcome: Equatable, Sendable, CustomStringConvertible {
 
 extension RemoteDriver {
     var testDescription: String { identity.logName }
-    var injectorUserData: Int64 { 0 }
 
     func outcome(_ gesture: FingerGesture) -> GestureOutcome { gesture.standard }
 }

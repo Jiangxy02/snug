@@ -8,7 +8,7 @@ package enum RustDeskRemote {
     package static let executableName = "RustDesk"
     package static let identity = RemoteIdentity(
         logName: "RustDesk", displayName: "RustDesk", bundleIDs: [bundleID],
-        injector: InjectedEventSource(executableName: executableName, userData: 100),
+        injector: InjectedEventSource(executableName: executableName),
         normalizer: RustDeskTouch.self, screenDiscovery: .anytime
     )
 

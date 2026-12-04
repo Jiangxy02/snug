@@ -25,15 +25,14 @@ struct RustDeskRemoteTests {
         #expect(observation.evidence.contains("2"))
     }
 
-    @Test("身份包含事件记号，监听左键序列与move")
+    @Test("身份：按进程名认注入，监听左键序列与move")
     func identity() {
         let identity = RustDeskRemote.identity
         #expect(identity.bundleIDs == ["com.carriez.rustdesk"])
         #expect(identity.screenDiscovery == .anytime)
         #expect(!identity.opensOnMainScreen)
         #expect(identity.normalizer.consumes == [.leftDown, .leftDrag, .leftUp, .move])
-        #expect(identity.injector.matches(executablePath: "/Applications/RustDesk.app/Contents/MacOS/RustDesk", userData: 100))
-        #expect(!identity.injector.matches(executablePath: "/Applications/RustDesk.app/Contents/MacOS/RustDesk", userData: 0))
+        #expect(identity.injector.matches(executablePath: "/Applications/RustDesk.app/Contents/MacOS/RustDesk"))
         var touch = RustDeskTouch()
         let result = touch.normalize(PointerEvent(.leftDown, at: .zero, time: 0))
         #expect(result.current?.kind == .press && result.before.isEmpty)

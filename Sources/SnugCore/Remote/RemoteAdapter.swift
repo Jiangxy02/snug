@@ -45,20 +45,17 @@ public enum ScreenDiscovery: Equatable, Sendable {
     case atLaunch
 }
 
-/// 认哪个进程注入的事件；界面和注入共用进程时，再用每条事件携带的记号区分
+/// 认哪个进程注入的事件：按来源进程的可执行文件名认，本机的触控板、鼠标不是它发的
 public struct InjectedEventSource: Equatable, Sendable {
     public let executableName: String
-    /// eventSourceUserData 必须匹配的记号；nil 表示只按进程名认
-    public let userData: Int64?
 
-    public init(executableName: String, userData: Int64? = nil) {
+    public init(executableName: String) {
         self.executableName = executableName
-        self.userData = userData
     }
 
     /// executablePath：事件来源进程的可执行文件路径，读不到时为空串
-    public func matches(executablePath: String, userData: Int64 = 0) -> Bool {
-        (executablePath as NSString).lastPathComponent == executableName && (self.userData == nil || self.userData == userData)
+    public func matches(executablePath: String) -> Bool {
+        (executablePath as NSString).lastPathComponent == executableName
     }
 }
 

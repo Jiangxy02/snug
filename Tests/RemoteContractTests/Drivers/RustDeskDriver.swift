@@ -8,7 +8,6 @@ struct RustDeskDriver: RemoteDriver {
     let namesControllers = false
     let reportsStreamedDisplay = false
     let injectorPath = "/Applications/RustDesk.app/Contents/MacOS/RustDesk"
-    let injectorUserData: Int64 = 100
     let appBundleID = RustDeskRemote.bundleID
 
     func idle() -> RemoteObservation { RustDeskRemote.observation(connectionCount: 0) }

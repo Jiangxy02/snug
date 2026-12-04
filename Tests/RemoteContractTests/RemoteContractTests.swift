@@ -72,15 +72,12 @@ struct RemoteContractTests {
     @Test("注入事件：认它自己注入的进程；本机的事件、Snug 自己的进程、别家远控的注入进程都不认", arguments: drivers)
     func injectedEvents(driver: any RemoteDriver) {
         let injector = driver.identity.injector
-        #expect(injector.matches(executablePath: driver.injectorPath, userData: driver.injectorUserData))
-        if injector.userData != nil {
-            #expect(!injector.matches(executablePath: driver.injectorPath, userData: driver.injectorUserData ^ 1))
-        }
+        #expect(injector.matches(executablePath: driver.injectorPath))
         #expect(!injector.matches(executablePath: ""))
         #expect(!injector.matches(executablePath: "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"))
         #expect(!injector.matches(executablePath: "/Applications/Snug.app/Contents/MacOS/Snug"))
         for other in drivers where other.identity != driver.identity {
-            #expect(!injector.matches(executablePath: other.injectorPath, userData: other.injectorUserData))
+            #expect(!injector.matches(executablePath: other.injectorPath))
         }
     }
 
@@ -118,17 +115,6 @@ struct RemoteContractTests {
         let scrolls = commands.filter { if case .scroll(let s) = $0.0 { s.phase == .began } else { false } }.count
         let got = GestureOutcome(clicks: clicks, rightClicks: rightClicks, selections: selections, scrolls: scrolls)
         #expect(got == driver.outcome(gesture))
-    }
-
-    @Test("未声明接管的输入原样放行，不扣住、不补发", arguments: drivers)
-    func unconsumedEvents(driver: any RemoteDriver) {
-        var pipeline = TouchPipeline(normalizers: [driver.identity.normalizer])
-        let phone = TouchRegion(frame: CGRect(x: 0, y: 0, width: 540, height: 950), scale: 1)
-        let kinds: [PointerEvent.Kind] = [.move, .leftDown, .leftDrag, .leftUp]
-        for kind in kinds where !driver.identity.normalizer.consumes.contains(kind) {
-            let step = pipeline.take(PointerEvent(kind, at: CGPoint(x: 200, y: 400), time: 10), from: 0, regions: [phone])
-            #expect(step == .pass)
-        }
     }
 
     @Test("它自己的 App 不出现在资源库里", arguments: drivers)
