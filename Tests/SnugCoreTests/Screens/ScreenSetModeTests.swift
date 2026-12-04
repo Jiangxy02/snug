@@ -252,4 +252,45 @@ struct ScreenSetModeTests {
         #expect(rig.windows.window(ghostty.key)?.frame == CGRect(x: 100 + shift, y: -900, width: 800, height: 600))
         #expect(rig.windows.window(finder.key)?.frame == finderHome)
     }
+
+    @Test("撤屏后 macOS 把外接屏摆到它给这组屏幕记的旧位置（12-03 实测：从主屏上方挪到右上）：摆回撤屏前的相对位置，屏上的窗口跟着回来")
+    func retireRestoresPosition() async throws {
+        let rig = try Rig()
+        let home = CGRect(x: -217, y: -1080, width: 1920, height: 1080)
+        rig.displays.others = [1: builtIn, 5: hp]
+        rig.displays.otherBounds = [1: CGRect(x: 0, y: 0, width: 1512, height: 982), 5: home]
+        await rig.ready()
+        rig.windows.setFrame(ghostty.key, CGRect(x: 100, y: -900, width: 800, height: 600))
+        rig.displays.onRetire = { [unowned displays = rig.displays, unowned windows = rig.windows] in
+            displays.otherBounds[5] = home.offsetBy(dx: 1729, dy: 0)
+            windows.setFrame(ghostty.key, CGRect(x: 1829, y: -900, width: 800, height: 600))   // 跟着屏走
+        }
+        rig.desk.setWanted(false)
+        await rig.desk.idle()
+        #expect(rig.displays.otherBounds[5] == home)
+        #expect(rig.journal.all == ["snapshot", "retire 101", "arrange #5", "restore"])
+        #expect(rig.windows.window(ghostty.key)?.frame == CGRect(x: 100, y: -900, width: 800, height: 600))
+    }
+
+    @Test("摆回去会和别的屏叠上的不摆：那是在给 Snug 的屏让地方；没被挪的、整体平移的（换了主屏）都不动")
+    func driftKeepsRoomAndRelativeLayout() {
+        let main = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let external = CGRect(x: 1512, y: 0, width: 1920, height: 1080)
+        func other(_ id: DisplayID, _ bounds: CGRect) -> OtherDisplay { OtherDisplay(id: id, name: "屏 \(id)", mode: hp, bounds: bounds) }
+        let was = [other(1, main), other(5, external)]
+        // 外接屏被挪去左边，原处现在是 Snug 的屏
+        let moved = [other(1, main), other(5, external.offsetBy(dx: -3432, dy: 0))]
+        let room = ScreenSet.drift(was: was, now: moved, snug: [CGRect(x: 1512, y: 0, width: 540, height: 950)])
+        #expect(room.moves.isEmpty)
+        #expect(room.yielded == [5])
+        // 原处空着就摆回
+        #expect(ScreenSet.drift(was: was, now: moved, snug: []).moves == [5: external.origin])
+        // 都没动
+        #expect(ScreenSet.drift(was: was, now: was, snug: []) == ([:], []))
+        // 主屏换成了外接屏：整体平移，相对位置没变
+        let shifted = [other(1, main.offsetBy(dx: -1512, dy: 0)), other(5, external.offsetBy(dx: -1512, dy: 0))]
+        #expect(ScreenSet.drift(was: was, now: shifted, snug: []).moves.isEmpty)
+        // 只剩一块别的屏，无所谓相对位置
+        #expect(ScreenSet.drift(was: [other(5, external)], now: [other(5, main)], snug: []).moves.isEmpty)
+    }
 }

@@ -459,7 +459,11 @@ final class FakeArrangement: DisplayArrangement {
         journal.add("arrange \(saved.keys.sorted().map { "#\($0)" }.joined(separator: ","))")
         guard !fails else { return false }
         let online = origins()
-        for (id, origin) in saved where online[id] != nil { origins_[id] = origin }
+        for (id, origin) in saved {
+            if online[id] != nil { origins_[id] = origin }
+            // 别的屏的位置在 FakeDisplays 里，一起改（摆回被 macOS 挪走的外接屏）
+            if let bounds = displays?.otherBounds[id] { displays?.otherBounds[id] = CGRect(origin: origin, size: bounds.size) }
+        }
         onChange?()
         return true
     }

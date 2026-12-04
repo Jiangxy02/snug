@@ -2,7 +2,7 @@
 // 不认手机、平板、电脑，不认横竖：只认身份和宽 × 高（ScreenWish 给的）。
 // 屏幕组合的每次变化都收在这里：WindowServer 在拓扑变化上很脆弱，屏建好太快就释放会卡死，热插拔还没处理完又建屏会崩。
 // 一批增删（apply）前后只记一次周围的样子、只善后一次：macOS 一换屏幕组合，就把别的窗口挪来挪去、
-// 把别的屏拨回它给这组屏幕记的模式（issue #13），换完按换之前的样子放回，Snug 的屏来去，别的都照旧。
+// 把别的屏拨回它给这组屏幕记的模式（issue #13）、摆到它给这组屏幕记的位置，换完按换之前的样子放回，Snug 的屏来去，别的都照旧。
 // 设为主屏（docs/architecture/how-it-works.md「设为主屏」）也是拓扑变化，同样收在这里：建好、善后之后设主屏，原主屏上的窗口跟着搬过去（V11）；
 // 撤之前先设回（releaseMain，在 DeskSet 清场之前），窗口随之回到原主屏。改之前在内存里记下原来的排布；
 // Snug 崩了，它的屏随进程消失，macOS 按剩下这组屏记的排布自己摆回（11-17 实测），用不着落盘的账。
@@ -236,7 +236,7 @@ public final class ScreenSet {
         return Surroundings(windows: await windows.snapshot(), others: others, snug: snug)
     }
 
-    /// 屏幕组合换完（新屏上线、旧屏下线）后放回：先设回被拨动的屏（模式连分辨率一起变时会再挪窗口），
+    /// 屏幕组合换完（新屏上线、旧屏下线）后放回：先设回被拨动的屏（模式连分辨率一起变时会再挪窗口），再摆回被挪走的屏，
     /// 等系统挪完，再放回被挪动的窗口。这期间拔掉、新接上的屏不碰
     private func settle(_ before: Surroundings, after change: String, permanently: Bool) async {
         await timeline.sleep(Self.topologySettle)
@@ -249,6 +249,7 @@ public final class ScreenSet {
             for (was, _) in drifted { await displays.setMode(was.id, was.mode, permanently: permanently) }
             await timeline.sleep(Self.topologySettle)
         }
+        await restorePositions(before, after: change)
         var was = Dictionary(before.others.map { ($0.id, $0.bounds) }, uniquingKeysWith: { first, _ in first })
         var at = Dictionary(displays.otherDisplays().map { ($0.id, $0.bounds) }, uniquingKeysWith: { first, _ in first })
         for (display, bounds) in before.snug {
@@ -257,6 +258,59 @@ public final class ScreenSet {
         }
         await windows.restore(Self.following(before.windows, from: was, to: at), except: placedWindows())
     }
+
+    /// 位置和模式一样：macOS 按「这组屏幕」各记一份排布，屏幕组合一变就把别的屏摆到它给新组合记的位置。Snug 的屏身份固定，
+    /// 哪组记下的排布过时了（怎么记下的查不到），这组屏幕一出现就套用一次（12-03 实测：撤掉手机屏、留着平板屏，外接屏从主屏上方
+    /// 挪到平板屏上方，撤完全部屏才回去）。所以按换之前的相对位置摆回去，系统给这组屏幕记的也随之改好，下次不再挪（实测）
+    private func restorePositions(_ before: Surroundings, after change: String) async {
+        let others = displays.otherDisplays()
+        let snug = live.values.compactMap { displays.bounds($0.display) }
+        let drift = Self.drift(was: before.others, now: others, snug: snug)
+        let names = Dictionary(others.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let now = Dictionary(others.map { ($0.id, $0.bounds.origin) }, uniquingKeysWith: { first, _ in first })
+        if !drift.yielded.isEmpty {
+            Log.info("\(change)时 macOS 挪了 \(drift.yielded.compactMap { names[$0] }.joined(separator: "、"))，摆回去会和别的屏叠上（在给 Snug 的屏让地方），不摆")
+        }
+        guard !drift.moves.isEmpty else { return }
+        let detail = drift.moves.sorted { $0.key < $1.key }
+            .map { "\(names[$0.key] ?? "#\($0.key)") \(Self.describe(now[$0.key] ?? .zero)) → \(Self.describe($0.value))" }.joined(separator: "、")
+        Log.info("\(change)时 macOS 把别的屏摆到了它给这组屏幕记的位置，摆回\(change)前的相对位置（\(detail)）")
+        onTopologyChange?()
+        if await arrangement.place(drift.moves) { await timeline.sleep(Self.topologySettle) }
+    }
+
+    /// 被 macOS 挪了的别的屏：moves 是该摆回的原点，yielded 是摆回去会和别的屏（含 Snug 的屏）叠上的，那是在给 Snug 的屏让地方，不摆。
+    /// 以换之前在原点的那块为准（没有就取编号最小的），按它挪过的距离算：系统套用的排布换了主屏时整体平移，相对位置没变就不动
+    static func drift(was: [OtherDisplay], now: [OtherDisplay], snug: [CGRect]) -> (moves: [DisplayID: CGPoint], yielded: [DisplayID]) {
+        let current = Dictionary(now.map { ($0.id, $0.bounds) }, uniquingKeysWith: { first, _ in first })
+        let before = Dictionary(was.map { ($0.id, $0.bounds) }, uniquingKeysWith: { first, _ in first }).filter { current[$0.key] != nil }
+        guard before.count > 1, let anchor = before.first(where: { $0.value.origin == .zero })?.key ?? before.keys.min(),
+              let from = before[anchor], let to = current[anchor] else { return ([:], []) }
+        let dx = to.minX - from.minX, dy = to.minY - from.minY
+        var targets: [DisplayID: CGRect] = [:]
+        for (id, rect) in before where id != anchor {
+            let target = rect.offsetBy(dx: dx, dy: dy)
+            if current[id]?.origin != target.origin { targets[id] = target }
+        }
+        var yielded: [DisplayID] = []
+        // 一块不摆，它就留在此刻的位置，别的要摆的可能因此叠上：再查一遍，直到都不叠
+        while let blocked = targets.sorted(by: { $0.key < $1.key }).first(where: { id, target in
+            let rest = current.filter { $0.key != id && targets[$0.key] == nil }.map(\.value) + targets.filter { $0.key != id }.map(\.value) + snug
+            return rest.contains { overlaps($0, target) }
+        })?.key {
+            targets[blocked] = nil
+            yielded.append(blocked)
+        }
+        return (targets.mapValues(\.origin), yielded)
+    }
+
+    /// 叠上：交出一块有面积的区域。只挨着边不算（屏幕排布本来就是一块挨一块）
+    private static func overlaps(_ a: CGRect, _ b: CGRect) -> Bool {
+        let common = a.intersection(b)
+        return !common.isNull && common.width > 0 && common.height > 0
+    }
+
+    private static func describe(_ origin: CGPoint) -> String { "(\(Int(origin.x)),\(Int(origin.y)))" }
 
     /// 窗口该在的位置：所在的屏被 macOS 挪了（Snug 的屏多了，它会把外接屏挪开让地方，撤屏后再挪回来），
     /// 屏上的窗口是跟着屏走的，记下的位置也按屏挪过的距离平移，不然放回去反倒把它们推偏
