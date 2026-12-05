@@ -170,7 +170,7 @@ struct TouchPipelineTests {
         #expect(grammar.check(TouchInput(.release, at: CGPoint(x: 0, y: 40), time: 0.02), synthesized: true) == nil)
     }
 
-    @Test("一次远程结束重来：各家整理记着的状态（扣着的、要等的超时拍）都清掉，不带进下一次")
+    @Test("一次连接断了重来：各家整理记着的状态（扣着的、要等的超时拍）都清掉，不带进下一次")
     func reset() {
         var p = TouchPipeline(normalizers: [DirectTouch.self, SlideFromMoves.self])
         _ = p.take(event(.move, 100, 300, 0), from: 1, regions: [phone])

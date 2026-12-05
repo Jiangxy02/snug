@@ -45,7 +45,7 @@ public struct Normalized: Equatable, Sendable {
     public static let ignored = Normalized(current: nil)
 }
 
-/// 一家远控的手势整理：把它注入的原始事件整理成标准手指输入。纯值类型，每次远程从头来（开监听时新建、远程结束时重建）。
+/// 一家远控的手势整理：把它注入的原始事件整理成标准手指输入。纯值类型，每次连接从头来（开监听时新建、连接断开时重建）。
 /// 交出的输入要合标准语法（契约测试逐条查，见 TouchGrammar）
 public protocol TouchNormalizer: Sendable {
     init()
