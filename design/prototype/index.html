@@ -18,6 +18,7 @@
     <a href="#pin">置顶</a>
     <a href="#screen-settings">屏幕设置</a>
     <a href="#resolution">分辨率</a>
+    <a href="#fit-remote">适配远控</a>
   </nav>
   <nav aria-label="外观">
     <button data-theme-set="light">浅色</button>
@@ -1069,7 +1070,7 @@
 <!-- ===================================================== 屏幕设置 ===================================================== -->
 <section class="board-section" id="screen-settings">
   <h2>屏幕设置</h2>
-  <p>首页顶栏的「屏幕设置」进来，管这一块屏：最上面是模式，再下面是型号、分辨率，最底下是退出此屏幕（设为主屏时上面多一个取消主屏）。和 Mac 上设置里这块屏的详情是同一份配置。模式下面的「两种模式有什么不同？」点进去讲清差别和适用场景。</p>
+  <p>首页顶栏的「屏幕设置」进来，管这一块屏：最上面是模式，再下面是型号、适配远控、分辨率，最底下是退出此屏幕（设为主屏时上面多一个取消主屏）。和 Mac 上设置里这块屏的详情是同一份配置。模式下面的「两种模式有什么不同？」点进去讲清差别和适用场景。</p>
 
   <div class="frames">
 
@@ -1088,6 +1089,7 @@
             <div class="t-cap">显示</div>
             <div class="t-card">
               <div class="t-row"><span class="label">型号</span><span class="value">iPhone 17 Pro Max</span><i class="sym chev" data-s="chevron.right"></i></div>
+              <div class="t-row"><span class="label">适配远控</span><span class="value">UU远程</span><i class="sym chev" data-s="chevron.right"></i></div>
               <div class="t-row"><span class="label">分辨率</span><span class="value">默认</span><i class="sym chev" data-s="chevron.right"></i></div>
             </div>
             <div class="t-card t-gap"><div class="t-row"><span class="label danger">退出此屏幕</span></div></div>
@@ -1096,7 +1098,7 @@
           <div class="t-home"><i></i></div>
         </div>
       </div>
-      <figcaption><b>手机 · 屏幕设置</b>按 iOS 设置的分组排：小标题、卡片、行。模式放最上面，一眼看到现在是哪种，点另一种回到首页，整屏写明「正在切换」，窗口还原后换过去。每种下面一行是最短的概括，拿不准选哪种时点下面的「两种模式有什么不同？」看详细对比。型号、分辨率两行，右边写现在的值，点进去调。退出此屏幕单独一组、红字，下面一行写明后果，不和别的按钮挨着。</figcaption>
+      <figcaption><b>手机 · 屏幕设置</b>按 iOS 设置的分组排：小标题、卡片、行。模式放最上面，一眼看到现在是哪种，点另一种回到首页，整屏写明「正在切换」，窗口还原后换过去。每种下面一行是最短的概括，拿不准选哪种时点下面的「两种模式有什么不同？」看详细对比。型号、适配远控、分辨率三行，右边写现在的值，点进去调；电脑屏只有型号。退出此屏幕单独一组、红字，下面一行写明后果，不和别的按钮挨着。</figcaption>
     </figure>
 
     <!-- 手机 · 屏幕设置（主屏、确认退出） -->
@@ -1114,6 +1116,7 @@
             <div class="t-cap">显示</div>
             <div class="t-card">
               <div class="t-row"><span class="label">型号</span><span class="value">iPhone 17 Pro Max</span><i class="sym chev" data-s="chevron.right"></i></div>
+              <div class="t-row"><span class="label">适配远控</span><span class="value">UU远程</span><i class="sym chev" data-s="chevron.right"></i></div>
               <div class="t-row"><span class="label">分辨率</span><span class="value">默认</span><i class="sym chev" data-s="chevron.right"></i></div>
             </div>
             <div class="t-card t-gap"><div class="t-row"><span class="label tint">取消主屏</span></div></div>
@@ -1202,6 +1205,7 @@
             <div class="t-cap">显示</div>
             <div class="t-card">
               <div class="t-row"><span class="label">型号</span><span class="value">iPad（第 10 代）</span><i class="sym chev" data-s="chevron.right"></i></div>
+              <div class="t-row"><span class="label">适配远控</span><span class="value">UU远程</span><i class="sym chev" data-s="chevron.right"></i></div>
               <div class="t-row"><span class="label">分辨率</span><span class="value">默认</span><i class="sym chev" data-s="chevron.right"></i></div>
             </div>
             <div class="t-card t-gap"><div class="t-row"><span class="label danger">退出此屏幕</span></div></div>
@@ -1251,6 +1255,10 @@
               <span class="value">横</span>
             </div>
             <div class="row plain">
+              <div class="text">适配远控<span class="detail">比例贴合其画面区域，不留黑边</span></div>
+              <span class="popup">UU远程<i class="sym" data-s="chevron.up.chevron.down"></i></span>
+            </div>
+            <div class="row plain">
               <div class="text">分辨率</div>
               <span class="value">默认</span>
               <span class="button">调整…</span>
@@ -1263,11 +1271,11 @@
               </span>
             </div>
           </div>
-          <p class="group-note">型号、分辨率与模式即时生效，无需重新连接；名字下次远程连接时生效，方向添加后不可更改</p>
+          <p class="group-note">型号、适配远控、分辨率与模式即时生效，无需重新连接；名字下次远程连接时生效，方向添加后不可更改</p>
           <div class="actions"><span class="button borderless danger">删除此屏幕…</span><span class="spacer"></span><span class="button prominent">完成</span></div>
         </div>
       </div>
-      <figcaption><b>Mac · 屏幕详情</b>方向下面多一行「分辨率」，标出现在的值（没调过写「默认」，调过写点数）。点「调整…」打开右边的调整窗口。手机、平板屏才有这一行；电脑屏本来就按它自己的分辨率，不加。</figcaption>
+      <figcaption><b>Mac · 屏幕详情</b>方向下面是「适配远控」（见下一节）和「分辨率」。分辨率标出现在的值（没调过写「默认」，调过写点数），点「调整…」打开右边的调整窗口。手机、平板屏才有这两行；电脑屏本来就按它自己的分辨率，不加。</figcaption>
     </figure>
 
     <!-- Mac · 调整分辨率窗口 -->
@@ -1327,6 +1335,36 @@
         </div>
       </div>
       <figcaption><b>手机 · 调整分辨率（iPhone 17 Pro Max，竖）</b>手机上本来就是整屏一页，和 Mac 上同一套：预览、点数、清晰度、滑块，预览尽量放大。拖的时候屏幕不动，手指下的滑块不会跟着缩放；点「应用」回到首页，整屏写「正在调整屏幕」直到换好；「取消」回到屏幕设置。调宽后 App 资源库的面板在手机上跟着变小（660 点宽时约小 18%），底部小横条、手势手感不变。横屏左右两栏：左边预览，右边读数和滑块。</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ===================================================== 适配远控 ===================================================== -->
+<section class="board-section" id="fit-remote">
+  <h2>适配远控</h2>
+  <p>各家远控在手机、平板上铺画面的区域不同（UU远程 竖拿时上下压着工具栏，CrossDesk、RustDesk 竖拿几乎铺满）。手机、平板屏多一项「适配远控」：比例按选中那家的画面区域算，用这家连接时画面铺满、不留黑边。默认是 UU远程，现有的屏不变；改了即时生效，和换型号一样。电脑屏、按原生比例的机型（iPhone Duo 内屏）不扣边，没有这一项。Mac 上在屏幕详情里选（见上一节）。</p>
+
+  <div class="frames">
+
+    <!-- 手机 · 适配远控页 -->
+    <figure class="frame">
+      <div class="screen-outer">
+        <div class="touch phone-portrait">
+          <div class="t-nav"><span class="t-nav-btn back"><i class="sym" data-s="chevron.left"></i>屏幕设置</span><b>适配远控</b><span></span></div>
+          <div class="t-pad t-scroll">
+            <div class="t-card">
+              <div class="t-row"><span class="label">UU远程</span><i class="sym check" data-s="checkmark"></i></div>
+              <div class="t-row"><span class="label">CrossDesk</span></div>
+              <div class="t-row"><span class="label">连连控</span></div>
+              <div class="t-row"><span class="label">RustDesk</span></div>
+            </div>
+            <div class="t-foot">比例贴合所选远控的画面区域，用它连接时画面铺满、不留黑边</div>
+          </div>
+          <div class="t-home"><i></i></div>
+        </div>
+      </div>
+      <figcaption><b>手机 · 适配远控</b>从屏幕设置点「适配远控」进来，左上角返回屏幕设置。列出接入的远控，名字取自远控登记处，现在适配的那家打勾。选另一家回到首页，整屏写明「正在调整屏幕」，比例换好再回来；分辨率保留。下面一行讲清这项管什么。</figcaption>
     </figure>
 
   </div>

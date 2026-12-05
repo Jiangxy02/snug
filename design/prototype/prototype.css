@@ -456,6 +456,7 @@ figure.frame figcaption b { display: block; color: var(--board-ink); font: var(-
 .t-row .chev { font-size: 18px; color: var(--touch-secondary-label); opacity: .55; }
 .t-row .danger { color: var(--touch-danger); }
 .t-row .tint { color: var(--touch-tint); }
+.t-row .check { font-size: 20px; color: var(--touch-tint); }
 .t-row.confirm { gap: var(--touch-space-s); padding-right: var(--touch-space-m); }
 .t-foot { margin: var(--touch-space-s) var(--touch-space-s) 0; font: var(--touch-font-label); font-weight: 400; color: var(--touch-secondary-label); }
 .t-foot .link { color: var(--touch-tint); }
