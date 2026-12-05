@@ -23,7 +23,8 @@ protocol RemoteDriver: Sendable, CustomTestStringConvertible {
     func connected(controllers: [String]) -> RemoteObservation
     /// 有人远程，在推这块屏
     func streaming(_ display: DisplayID) -> RemoteObservation
-    /// 这家远控上次认屏（启动时、连上时）认到 listed、此刻在线的是 online 时的观测；随时认新屏的远控不报选不到哪些屏，为 nil
+    /// 有人连着、这家远控这次连接认屏时认到 listed、此刻在线的是 online 时的观测（每次连接时认屏的远控只在连着时报选不到的屏）；
+    /// 随时认新屏的远控不报选不到哪些屏，为 nil
     func reaching(listed: Set<DisplayID>, online: Set<DisplayID>) -> RemoteObservation?
     /// 手机上的这个单指操作，这家远控在 Mac 上注入成什么样的原始指针事件（它的方言）。不归手势翻译管的（右键）、不发的不写。
     /// 坐标落在基准宽度的手机屏（0, 0, 540, 950）里，时间从 10 秒起

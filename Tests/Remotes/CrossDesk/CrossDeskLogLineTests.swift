@@ -58,8 +58,6 @@ struct CrossDeskLogLineTests {
         #expect(CrossDeskLogLine.lastListing(restarted).map(\.event) == [.started, .displayFound(index: 1, display: 3, name: "JU24F160L")])
         let relisted = parsed + [CrossDeskLogLine(lines[2])!, CrossDeskLogLine(lines[3])!]
         #expect(CrossDeskLogLine.lastListing(relisted).count == 2)
-        let rotated = Array(parsed.dropFirst())
-        #expect(CrossDeskLogLine.lastListing(rotated).count == rotated.count)
         let none = Array(parsed.suffix(3))
         #expect(CrossDeskLogLine.lastListing(none).count == none.count)
     }

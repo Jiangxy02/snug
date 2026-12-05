@@ -11,11 +11,11 @@ struct RemoteAdapterTests {
         #expect(reading(fakeRemote, unreachable: nil).unseen([367]).isEmpty)
     }
 
-    @Test("该提示重启哪家：没人远程时问每一家；远程中只问这次远程的那家，别家选不到为别人建的屏不提示")
+    @Test("该提示重连哪家：只问这次远程的那家；没人远程时不问，别家选不到为别人建的屏不提示")
     func blind() {
         let readings = [reading(fakeRemote, unreachable: nil), reading(otherRemote, unreachable: [368])]
-        #expect(RemoteReading.blind(readings, owner: nil, snugDisplays: [367, 368])?.remote == otherRemote)
-        #expect(RemoteReading.blind(readings, owner: nil, snugDisplays: [367])?.displays == nil)
+        #expect(RemoteReading.blind(readings, owner: nil, snugDisplays: [367, 368]) == nil)
+        #expect(RemoteReading.blind(readings, owner: otherRemote, snugDisplays: [367])?.displays == nil)
         #expect(RemoteReading.blind(readings, owner: fakeRemote, snugDisplays: [367, 368]) == nil)
         #expect(RemoteReading.blind(readings, owner: otherRemote, snugDisplays: [368])?.displays == [368])
     }

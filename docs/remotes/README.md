@@ -32,7 +32,7 @@ Snug 通过适配器对接远控。每家一个目录，`README.md` 是它的适
 | 类型 | 要交什么 |
 | :--- | :--- |
 | `RemoteIdentity` | 日志名（写进日志与命令行，不含空格、不和别家重名）；界面名；从资源库排除的 App bundle；注入事件的进程；手势整理（不写就是直通）；什么时候认得新建的屏（`screenDiscovery`：随时认 `anytime`；每次连接时列一次屏 `perConnection`，连上后才建的屏这次选不到，Snug 提示重连，设置里给「提前准备虚拟屏」）；连上是不是先推主屏（`opensOnMainScreen`：界面讲「设为主屏，每次连接即进入」时点它的名字） |
-| `TouchNormalizer` | 把这家注入的原始指针事件整理成标准手指输入：一次手势是按下、若干拖动、最多一个「远控已认出长按或滑动」、抬起。`consumes` 声明要看哪几种事件；可以在当前事件前补输入，但补出来的按下、抬起只能用来滑动（没有原事件可补发，点击、长按、选择要靠真的原事件收尾，`TouchGrammar` 查）；要等超时（比如停多久算松手）的给 `deadline`，系统层到点调 `tick`；翻译不了的（比如只发光标位移）原样放行。远控发的位置不对时，整理交出真实位置：翻译器按它判范围，扣住、补发的原事件也挪到那里（原样放行的不动）。纯值类型，每次远程从头来，写在这家的纯逻辑目标里，拿真机录制做回放测试。远控发的就是手指的按下、拖动、抬起时用 `DirectTouch` |
+| `TouchNormalizer` | 把这家注入的原始指针事件整理成标准手指输入：一次手势是按下、若干拖动、最多一个「远控已认出长按或滑动」、抬起。`consumes` 声明要看哪几种事件；可以在当前事件前补输入，但补出来的按下、抬起只能用来滑动（没有原事件可补发，点击、长按、选择要靠真的原事件收尾，`TouchGrammar` 查）；要等超时（比如停多久算松手）的给 `deadline`，系统层到点调 `tick`；翻译不了的（比如只发光标位移）原样放行。远控发的位置不对时，整理交出真实位置：翻译器按它判范围，扣住、补发的原事件也挪到那里（原样放行的不动）。纯值类型，每次连接从头来（15 秒内重连也是），写在这家的纯逻辑目标里，拿真机录制做回放测试。远控发的就是手指的按下、拖动、抬起时用 `DirectTouch` |
 | `RemoteObservation` | 在不在场：只在有正面证据时为真；控制端：认不出为空；推流屏：不知道为 nil；信号快照：写进连入、断开日志；选不到的显示器（`unreachableDisplays`）：不随时认屏的远控报此刻在线、它上次认屏时却没认到的，Snug 据此提示重连它；随时认屏的为 nil，每次连接时认屏的没在连着时也为 nil |
 | `RemoteAdapter` | 静态的 `identity`（身份属于这家远控，登记处、诊断命令、运行中的实例都从这里取）；`init()`；`start()`、`stop()`；`sample(wallClock:)` 每拍调一次 |
 
@@ -55,7 +55,7 @@ Snug 通过适配器对接远控。每家一个目录，`README.md` 是它的适
    - 注入事件的进程和自家界面是同一个可执行文件时（RustDesk 就是），先查源码确认界面自己不发鼠标事件，再照常按进程名认（见上文「不在端口里的」）
    - 内部类型用 `package`，不用 `public`
 4. **登记**：`Sources/Snug/App/Remotes.swift` import `RemoteRustDeskSystem`，`all` 加一行 `Entry(adapter: RustDeskRemoteAdapter.self, dump: …, check: …)`，`dump`、`check` 是 `--dump-remote`、`--check-remote` 的实现（UU 见 `UUDump.run`、`UUCheckRun.run`）。登记顺序即两家同时报在场时的归属顺序
-5. **契约测试**：`Tests/RemoteContractTests/Drivers/RustDeskDriver.swift`，照 `UUDriver` 实现 `RemoteDriver`（协议在 `RemoteDriver.swift`），把空闲、读不到、连入、推流几种情形翻译成它的原始信号，经它自己的映射交出观测；`reaching` 交出它上次认屏（启动时、连上时）认到 listed、此刻在线的是 online 时的观测（随时认新屏的返回 nil）；`touchEvents` 交出手机上点、长按松手、长按拖、单指滑在这家注入成什么样的原始指针事件；远控的手机端做不到标准结果的（连连控单指滑不发），在 `outcome` 里照实声明并注明实测出处。放进 `RemoteDriver.swift` 里的 `drivers`
+5. **契约测试**：`Tests/RemoteContractTests/Drivers/RustDeskDriver.swift`，照 `UUDriver` 实现 `RemoteDriver`（协议在 `RemoteDriver.swift`），把空闲、读不到、连入、推流几种情形翻译成它的原始信号，经它自己的映射交出观测；`reaching` 交出有人连着、它这次连接认屏时认到 listed、此刻在线的是 online 时的观测（每次连接时认屏的远控没人连着时 `unreachableDisplays` 必须为 nil，契约会查；随时认新屏的返回 nil）；`touchEvents` 交出手机上点、长按松手、长按拖、单指滑在这家注入成什么样的原始指针事件；远控的手机端做不到标准结果的（连连控单指滑不发），在 `outcome` 里照实声明并注明实测出处。放进 `RemoteDriver.swift` 里的 `drivers`
 6. **验收**：
    - `snug dev check` 全绿
    - `swift build && "$(swift build --show-bin-path)/Snug" --dump-remote rustdesk`（日志名，大小写都行），看读得到信号
@@ -69,7 +69,7 @@ Snug 通过适配器对接远控。每家一个目录，`README.md` 是它的适
 
 ## 几家并存
 
-一次远程只归一家（`RemoteSession`）：未连接时归登记顺序里第一家报在场的；已连接时不换，别家也报在场只记一条日志；重连等待期里换了一家连入，算同一次远程；远程结束清空归属。手势翻译接管所有登记的远控注入的事件，按注入进程认出是哪家、交它的整理。
+一次远程只归一家（`RemoteSession`）：未连接时归登记顺序里第一家报在场的；已连接时不换，别家也报在场只记一条日志；重连等待期里换了一家连入，算同一次远程；远程结束清空归属。每次连接断开，各家的手势整理都从头来（重连时可能换了台设备）。手势翻译接管所有登记的远控注入的事件，按注入进程认出是哪家、交它的整理。
 
 ## 防回潮
 

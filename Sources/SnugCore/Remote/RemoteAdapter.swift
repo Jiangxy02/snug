@@ -66,7 +66,7 @@ public struct RemoteObservation: Equatable, Sendable {
     public var streamedDisplay: DisplayID?
     /// 写进连入、断开日志的信号快照：排查误判时才知道是哪一路信号在变
     public var evidence: String
-    /// 此刻在线、这家远控却选不到的显示器：不随时认屏的远控（RemoteIdentity.screenDiscovery）报，按它上次认屏（启动时、连上时）认到的推算。
+    /// 此刻在线、这家远控却选不到的显示器：每次连接时认屏的远控（RemoteIdentity.screenDiscovery）在连着时报，按它这次连接认屏时认到的推算。
     /// 只报在线的（和推算用同一份屏幕快照）：正在撤的屏已经下线，不会被当成选不到。
     /// nil = 不知道（没在运行、读不到）或不用报（远控随时认新屏；每次连接时认屏的没在连着，下次连上就认）
     public var unreachableDisplays: Set<DisplayID>?
@@ -95,14 +95,12 @@ public struct RemoteReading: Equatable, Sendable {
         observation.unreachableDisplays.map { snugDisplays.intersection($0) } ?? []
     }
 
-    /// 该提示「重新连接它才选得到」的那一家，和它选不到的 Snug 屏；没有为 nil。远程中只问这次远程的那家（owner）：
+    /// 该提示「重新连接它才选得到」的那一家（这次远程的那家，owner），和它选不到的 Snug 屏；没有为 nil。
     /// 别家在后台开着、选不到为别人的远程建的屏不算事，远程一结束那些屏就撤了
     public static func blind(_ readings: [RemoteReading], owner: RemoteIdentity?, snugDisplays: Set<DisplayID>) -> (remote: RemoteIdentity, displays: Set<DisplayID>)? {
-        for reading in readings where owner == nil || reading.remote == owner {
-            let unseen = reading.unseen(snugDisplays)
-            if !unseen.isEmpty { return (reading.remote, unseen) }
-        }
-        return nil
+        guard let owner, let reading = readings.first(where: { $0.remote == owner }) else { return nil }
+        let unseen = reading.unseen(snugDisplays)
+        return unseen.isEmpty ? nil : (owner, unseen)
     }
 }
 
