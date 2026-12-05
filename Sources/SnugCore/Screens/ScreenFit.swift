@@ -24,7 +24,8 @@ public struct ScreenFit: Hashable, Sendable, CustomStringConvertible {
     public static let minPhoneWidth = 540
     /// 相邻两档差 10 点：装下窗口后最多多缩 2%
     public static let step = 10
-    /// 竖屏高宽比的范围：最方到正方形（折叠屏内屏扣掉工具栏后比这还方），最长到 2（像素上限按它定）
+    /// 竖屏高宽比的范围：最方到正方形（折叠屏内屏扣掉远控让出的边后比这还方），最长到 2（像素上限按它定）。
+    /// 有的适配层竖拿声明不扣，依赖这个上限：扣完仍比 2 长的照样夹到 2（见各家适配说明的「画面区域」）
     public static let portraitRatios: ClosedRange<Double> = 1...2
     /// 横屏高宽比的范围：实测 0.46（手机横）到 0.695（iPad）都能用，留出余量
     public static let landscapeRatios: ClosedRange<Double> = 0.3...1
@@ -61,13 +62,13 @@ public struct ScreenFit: Hashable, Sendable, CustomStringConvertible {
         let short = Double(device.width), long = Double(device.height)
         switch (kind, orientation) {
         case (.phone, .portrait):
-            self.init(ratio: Self.area(device, kind, orientation, viewport).ratio, chosen: chosen)
+            self.init(ratio: Self.ratio(device, kind, orientation, viewport), chosen: chosen)
         case (.phone, .landscape):
-            self.init(ratio: Self.area(device, kind, orientation, viewport).ratio, orientation: .landscape, width: nil, chosen: chosen)
+            self.init(ratio: Self.ratio(device, kind, orientation, viewport), orientation: .landscape, width: nil, chosen: chosen)
         case (.tablet, _):
             // 基准按整块屏的宽定（字号的体感），不按让完的
             let across = Self.held(device, kind, orientation).width
-            self.init(ratio: Self.area(device, kind, orientation, viewport).ratio, orientation: orientation,
+            self.init(ratio: Self.ratio(device, kind, orientation, viewport), orientation: orientation,
                       width: Int((across / Self.tabletScale).rounded()), chosen: chosen)
         case (.computer, .landscape):
             // 电脑的分辨率本来就是点（系统设置「显示器」里的那一档），照搬，和它本机看着一样大
@@ -77,18 +78,44 @@ public struct ScreenFit: Hashable, Sendable, CustomStringConvertible {
         }
     }
 
-    /// 手机、平板这样拿着时的宽高（设备的点）。不知道逻辑分辨率时按估值
+    /// 比例跟不跟适配远控走：手机、平板才跟；电脑不分远控，原生比例的机型（iPhone Duo 内屏）哪边都不扣，选哪家都一样
+    public static func followsViewport(_ device: DeviceScreen, _ kind: DeviceKind) -> Bool {
+        kind.isTouch && device.usesNativeAspectRatio != true
+    }
+
+    /// 手机、平板的短边有多少点。不知道逻辑分辨率时按估值
+    private static func points(_ device: DeviceScreen, _ kind: DeviceKind) -> Double {
+        device.points.map(Double.init) ?? (kind == .tablet ? assumedTabletPoints : assumedPhonePoints)
+    }
+
+    /// 这样拿着时远控让出的边（设备的点）
+    private static func insets(_ device: DeviceScreen, _ kind: DeviceKind, _ orientation: Orientation,
+                               _ viewport: RemoteViewport) -> RemoteViewport.Insets {
+        followsViewport(device, kind) ? viewport.insets(kind, orientation) : .none
+    }
+
+    /// 手机、平板这样拿着时的宽高（设备的点）
     static func held(_ device: DeviceScreen, _ kind: DeviceKind, _ orientation: Orientation) -> CGSize {
-        let points = device.points.map(Double.init) ?? (kind == .tablet ? assumedTabletPoints : assumedPhonePoints)
+        let points = points(device, kind)
         let long = Double(device.height) * points / Double(device.width)
         return orientation == .portrait ? CGSize(width: points, height: long) : CGSize(width: long, height: points)
     }
 
-    /// 远控铺画面的区域（设备的点）：这样拿着的屏扣掉它让出的边。原生比例的机型不扣
+    /// 远控铺画面的区域（设备的点）：这样拿着的屏扣掉它让出的边
     static func area(_ device: DeviceScreen, _ kind: DeviceKind, _ orientation: Orientation, _ viewport: RemoteViewport) -> CGSize {
-        let held = held(device, kind, orientation)
-        let insets = device.usesNativeAspectRatio == true ? .none : viewport.insets(kind, orientation)
+        let held = held(device, kind, orientation), insets = insets(device, kind, orientation, viewport)
         return CGSize(width: held.width - insets.horizontal, height: held.height - insets.vertical)
+    }
+
+    /// 画面区域的高宽比，和 area 数学上相等，但照 2.5 以来的运算顺序算：档位的高是宽 × 比例四舍五入，差一个 ulp 碰上 .5
+    /// 就差 1 点，按 UU 算的老屏（没选过适配远控的）因此逐位不变（UUViewportTests 拿机型库逐款对照）
+    private static func ratio(_ device: DeviceScreen, _ kind: DeviceKind, _ orientation: Orientation, _ viewport: RemoteViewport) -> Double {
+        let short = Double(device.width), long = Double(device.height), points = points(device, kind)
+        let insets = insets(device, kind, orientation, viewport)
+        if insets == .none { return orientation == .portrait ? long / short : short / long }
+        return orientation == .portrait
+            ? (long / short - insets.vertical / points) / (1 - insets.horizontal / points)
+            : (points - insets.vertical) / (long * points / short - insets.horizontal)
     }
 
     /// 手机竖屏：默认档是 2.5 以前的算法，一点不变；chosen 是用户选的基准宽度，夹在默认档到 1080 之间
@@ -171,9 +198,4 @@ extension TouchRegion {
     public init(screen bounds: CGRect, closeButton: CloseButton? = nil) {
         self.init(frame: bounds, scale: ScreenFit.scale(screen: bounds.size), closeButton: closeButton)
     }
-}
-
-private extension CGSize {
-    /// 高宽比
-    var ratio: Double { height / width }
 }

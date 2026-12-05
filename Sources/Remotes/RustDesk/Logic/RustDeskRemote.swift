@@ -11,7 +11,7 @@ package enum RustDeskRemote {
     /// 鼠标事件只从 enigo 发（libs/enigo/src/macos/macos_impl.rs 的 post_event），界面自己不发，按进程名认就够
     package static let injectorProcess = "RustDesk"
     /// 画面区域（1.5.3 源码 flutter/lib/models/model.dart 的 CanvasModel.getSize，docs/remotes/rustdesk「画面区域」）：
-    /// 整块屏扣掉左右安全区，竖拿再扣顶上的。竖拿扣完仍比 2:1 长、照样夹到 2:1，等于不扣；横拿左右各约 62 点（带灵动岛的 iPhone）；
+    /// 整块屏扣掉左右安全区，竖拿再扣顶上的。比 2:1 长的直板手机竖拿扣完仍比 2:1 长、照样夹到 2:1，等于不扣；横拿左右各约 62 点（带灵动岛的 iPhone）；
     /// iPad 藏起状态栏后顶上不让。底部工具栏盖在画面上、不参与计算
     package static let viewport = RemoteViewport(phoneLandscape: .init(horizontal: 2 * 62))
     /// 随时认屏：被控端轮询显示器变化（display_service.rs）。连上先推主屏：登录时取主屏的序号（connection.rs）

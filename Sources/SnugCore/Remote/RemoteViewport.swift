@@ -31,7 +31,7 @@ public struct RemoteViewport: Hashable, Sendable {
     /// 铺满整块屏，哪边都不让
     public static let fullScreen = RemoteViewport()
 
-    /// 这一类设备这样拿着时让出的；电脑不用（见文件头）
+    /// 这一类设备这样拿着时让出的。电脑不看画面区域（见文件头），那一支只为凑齐 switch
     public func insets(_ kind: DeviceKind, _ orientation: Orientation) -> Insets {
         switch (kind, orientation) {
         case (.phone, .portrait): phonePortrait

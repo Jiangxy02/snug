@@ -19,7 +19,7 @@ public struct DeviceCatalog: Equatable, Sendable {
 
     /// 按文件里的顺序：手机、平板、电脑
     public let brands: [Brand]
-    /// 包括配置里可能存着的旧名。2.5 的 iPad 型号是英文，若查不到就会一直按手机扣掉工具栏。
+    /// 包括配置里可能存着的旧名。2.5 的 iPad 型号是英文，若查不到就会一直按手机的画面区域算。
     private let modelsByID: [String: DeviceModel]
 
     public static let empty = DeviceCatalog()
@@ -111,7 +111,7 @@ public struct DeviceCatalog: Equatable, Sendable {
     /// 文件的样子：{"phone": [品牌…], "tablet": [品牌…], "computer": [品牌…]}，
     /// 品牌是 {"name", "aliases"?, "models": [{"name", "legacyNames"?, "screen": [短边, 长边], "points"?, "notch"?, "year"}]}。
     /// legacyNames 是旧配置用过的型号名（不带品牌），year 只用于整理时排序
-    /// 手机条目可用 usesNativeAspectRatio 跳过工具栏避让
+    /// 手机条目可用 usesNativeAspectRatio 跳过画面区域的扣边
     private struct File: Decodable {
         struct Brand: Decodable {
             let name: String
