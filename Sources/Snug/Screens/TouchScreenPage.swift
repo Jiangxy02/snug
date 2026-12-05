@@ -66,9 +66,7 @@ struct TouchScreenPage: View {
                 action(.cancelMain, title: "取消主屏", tint: TouchTokens.Color.tint, confirm: "确定",
                        note: "主屏幕将改回 Mac，远程结束后移除此屏幕") { intents.cancelMain() }
             }
-            // 屏留着的那种（只在启动时认屏的远控）：撤了再建它就选不到，退出只还原窗口
-            action(.dismiss, title: "退出此屏幕", tint: TouchTokens.Color.danger, confirm: "退出",
-                   note: panel.staysOnDismiss ? "窗口将还原，屏幕保留" : "窗口将还原，下次远程连接时恢复此屏幕") {
+            action(.dismiss, title: "退出此屏幕", tint: TouchTokens.Color.danger, confirm: "退出", note: "窗口将还原，下次远程连接时恢复此屏幕") {
                 pages.close()
                 intents.dismissScreen()
             }

@@ -14,8 +14,7 @@ public struct RemoteIdentity: Equatable, Sendable {
     public let injector: InjectedEventSource
     /// 这家注入的指针事件怎么整理成标准手指输入（手势层，见 TouchNormalizer）；远控发的就是手指的按下、拖动、抬起时直通
     public let normalizer: any TouchNormalizer.Type
-    /// 这家什么时候认得新建的屏。不随时认的，设置里给出「提前准备虚拟屏」，让屏在它认屏之前就在；
-    /// 只在自己启动时认的，没提前准备时远程中不建屏（建了它也选不到，见 ScreenPlan）
+    /// 这家什么时候认得新建的屏。不随时认的，设置里给出「提前准备虚拟屏」，让屏在它认屏之前就在
     public let screenDiscovery: ScreenDiscovery
     /// 这家连上时先推 Mac 的主屏：设为主屏的那块，每次连接即进入（界面上讲「设为主屏」时点它的名字）
     public let opensOnMainScreen: Bool
@@ -41,8 +40,6 @@ public enum ScreenDiscovery: Equatable, Sendable {
     case anytime
     /// 每次连接时列一次屏：连上以后才建的屏，这次连接选不到，断开重连才有（重连等待期内屏不撤，重连一次就行）
     case perConnection
-    /// 只在自己启动时认：之后建的屏要重启它才选得到
-    case atLaunch
 }
 
 /// 认哪个进程注入的事件：按来源进程的可执行文件名认，本机的触控板、鼠标不是它发的
@@ -93,13 +90,13 @@ public struct RemoteReading: Equatable, Sendable {
         self.observation = observation
     }
 
-    /// 这几块 Snug 屏里这家远控选不到的：它上次认屏之后才建的，要重启或重连它才选得到。不知道它选不到哪些时为空
+    /// 这几块 Snug 屏里这家远控选不到的：它这次连接认屏之后才建的，重连它才选得到。不知道它选不到哪些时为空
     public func unseen(_ snugDisplays: Set<DisplayID>) -> Set<DisplayID> {
         observation.unreachableDisplays.map { snugDisplays.intersection($0) } ?? []
     }
 
-    /// 该提示「重启或重连它才选得到」的那一家，和它选不到的 Snug 屏；没有为 nil。远程中只问这次远程的那家（owner）：
-    /// 别家在后台开着、选不到为别人的远程建的屏不算事，远程一结束那些屏就撤了，叫人重启它没有用
+    /// 该提示「重新连接它才选得到」的那一家，和它选不到的 Snug 屏；没有为 nil。远程中只问这次远程的那家（owner）：
+    /// 别家在后台开着、选不到为别人的远程建的屏不算事，远程一结束那些屏就撤了
     public static func blind(_ readings: [RemoteReading], owner: RemoteIdentity?, snugDisplays: Set<DisplayID>) -> (remote: RemoteIdentity, displays: Set<DisplayID>)? {
         for reading in readings where owner == nil || reading.remote == owner {
             let unseen = reading.unseen(snugDisplays)

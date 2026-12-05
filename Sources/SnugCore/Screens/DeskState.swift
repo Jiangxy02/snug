@@ -4,8 +4,6 @@ import Foundation
 
 public struct DeskState: Equatable, Sendable {
     public var screen = ScreenSet.State.off
-    /// 在手机上退出时屏留着（ScreenWish.staysOnDismiss）：界面按它讲退出后会怎样
-    public var staysOnDismiss = false
     /// 正在做的事，做完回到 nil
     public var work: DeskWork?
     /// 要让用户知道的事，下一个动作开始时、或这次远程结束时清掉
@@ -91,8 +89,6 @@ public enum DeskNotice: Equatable, Sendable {
     case reshaped
     /// 换了型号或分辨率，但这块屏没能换成（还是原来的）；下次加屏时按新的建
     case reshapeFailed
-    /// 在手机上退出了，窗口已还原、屏留着（ScreenWish.staysOnDismiss）：要回 Mac 原来的画面，在远控里切到别的屏
-    case keptOnDismiss
     /// 放大过字号的窗口在 Snug 之外关掉了，放大的那几级会被 App 记住（VS Code 按工作区记），再打开时可能还大
     case zoomLeftBehind(app: String, steps: Int)
 }

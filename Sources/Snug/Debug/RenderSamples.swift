@@ -72,7 +72,6 @@ enum RenderSamples {
 
     /// 装了全部登记的远控：「提前准备虚拟屏」显示出来
     private static func installedAll(_ s: AppState) {
-        s.launchOnlyRemotes = remotes(.atLaunch).map(\.displayName)
         s.perConnectionRemotes = remotes(.perConnection).map(\.displayName)
     }
 
@@ -100,11 +99,6 @@ enum RenderSamples {
                 s.desks.desks[.phone]?.placed = DeskState.Placed(window: windows[0], zoom: 2)
             },
             page("settings-screens-main") { s in s.config.mainScreen = computerID },
-            page("settings-screens-unseen") { s in
-                installedAll(s)
-                s.config.keepScreensReady = true
-                s.screensUnseenBy = remotes(.atLaunch).first
-            },
             page("settings-screens-unseen-reconnect") { s in
                 installedAll(s)
                 connected(s)
@@ -375,7 +369,6 @@ enum RenderSamples {
             panel("phone-quitting") { s, _ in s.desks.quitting = [2] },
             panel("phone-confirm-quit", confirming: .quit(2)) { _, _ in },
             panel("phone-confirm-close", confirming: .close(windows[4].key)) { s, _ in s.desks.desks[.phone]?.placed = placed },
-            panel("phone-kept-on-dismiss") { s, _ in s.desks.desks[.phone]?.notice = .keptOnDismiss },
             panel("phone-screen") { _, pages in pages.open(.screen) },
             panel("phone-screen-dark", dark: true, width: 660) { _, pages in pages.open(.screen) },
             panel("phone-screen-main") { s, pages in
@@ -389,9 +382,6 @@ enum RenderSamples {
             panel("phone-zoom") { _, pages in pages.open(.zoom) },
             panel("phone-zoom-dark", dark: true) { _, pages in pages.open(.zoom) },
             screenPage("phone-screen-confirm-dismiss", confirming: .dismiss) { _ in },
-            screenPage("phone-screen-confirm-dismiss-kept-dark", dark: true, confirming: .dismiss) { s in
-                s.desks.desks[.phone]?.staysOnDismiss = true
-            },
             screenPage("phone-screen-confirm-cancel-main", confirming: .cancelMain) { s in s.config.mainScreen = .phone },
             panel("phone-dismissing-dark", dark: true) { s, _ in s.desks.desks[.phone]?.work = .dismissing },
             panel("phone-closing-dark", dark: true) { s, _ in

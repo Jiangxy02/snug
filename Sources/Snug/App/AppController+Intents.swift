@@ -136,7 +136,6 @@ extension AppController: AppIntents {
         let installed = Remotes.all.map(\.identity).filter { remote in
             remote.bundleIDs.contains { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }
         }
-        state.update(\.launchOnlyRemotes, installed.filter { $0.screenDiscovery == .atLaunch }.map(\.displayName))
         state.update(\.perConnectionRemotes, installed.filter { $0.screenDiscovery == .perConnection }.map(\.displayName))
     }
 

@@ -56,7 +56,7 @@ struct ScreensPage: View {
             }
             Section {
                 // 装了不随时认屏的远控才要；已经开着的照样显示，删了那家远控也关得掉
-                if !state.launchOnlyRemotes.isEmpty || !state.perConnectionRemotes.isEmpty || state.config.keepScreensReady {
+                if !state.perConnectionRemotes.isEmpty || state.config.keepScreensReady {
                     Toggle(isOn: Binding(get: { state.config.keepScreensReady }, set: { on in
                         if on { confirmingReady = true } else { intents.setKeepScreensReady(false) }
                     })) {
@@ -107,7 +107,7 @@ struct ScreensPage: View {
         .confirmationDialog("提前准备虚拟屏？", isPresented: $confirmingReady) {
             Button("打开") { intents.setKeepScreensReady(true) }
         } message: {
-            Text(ReadyNotice.confirm(launchOnly: state.launchOnlyRemotes, perConnection: state.perConnectionRemotes))
+            Text(ReadyNotice.confirm(perConnection: state.perConnectionRemotes))
         }
     }
 }
@@ -122,11 +122,10 @@ enum ReadyNotice {
 
     /// 「为什么？」：每种认屏方式一行，要开的在前，最后一句是代价
     static func why(_ remotes: [RemoteIdentity]) -> HelpPopover {
-        let reasons = [ScreenDiscovery.atLaunch, .perConnection, .anytime].compactMap { discovery -> HelpReason? in
+        let reasons = [ScreenDiscovery.perConnection, .anytime].compactMap { discovery -> HelpReason? in
             let title = names(remotes) { $0 == discovery }
             guard !title.isEmpty else { return nil }
             return switch discovery {
-            case .atLaunch: HelpReason(symbol: "power", title: title, detail: "启动时才识别新屏幕，重启后生效")
             case .perConnection: HelpReason(symbol: "link", title: title, detail: "连接时才识别新屏幕，下次连接生效")
             case .anytime: HelpReason(symbol: "checkmark.circle", title: title, detail: "随时识别新屏幕，无需开启")
             }
@@ -135,10 +134,8 @@ enum ReadyNotice {
     }
 
     /// 打开前确认：代价，和装了的几家开了之后各要做什么
-    static func confirm(launchOnly: [String], perConnection: [String]) -> String {
-        let next = [launchOnly.isEmpty ? nil : "重启 \(launchOnly.joined(separator: "、")) 后生效",
-                    perConnection.isEmpty ? nil : "\(perConnection.joined(separator: "、")) 下次连接生效"].compactMap { $0 }
-        return "已开启的屏幕常驻，无人远程时也在线。" + (next.isEmpty ? "" : next.joined(separator: "；") + "。")
+    static func confirm(perConnection: [String]) -> String {
+        "已开启的屏幕常驻，无人远程时也在线。" + (perConnection.isEmpty ? "" : "\(perConnection.joined(separator: "、")) 下次连接生效。")
     }
 
     private static func names(_ remotes: [RemoteIdentity], _ match: (ScreenDiscovery) -> Bool) -> String {

@@ -39,10 +39,6 @@ final class DeskCore {
         get { state.notice }
         set { state.notice = newValue }
     }
-    var staysOnDismiss: Bool {
-        get { state.staysOnDismiss }
-        set { state.staysOnDismiss = newValue }
-    }
     /// 模式自己那部分状态，由带着它的那块 Desk 写
     var mode: DeskState.Mode {
         get { state.mode }

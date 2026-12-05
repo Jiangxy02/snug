@@ -46,10 +46,6 @@ extension Desk {
         get { core.wanted }
         set { core.wanted = newValue }
     }
-    var staysOnDismiss: Bool {
-        get { core.staysOnDismiss }
-        set { core.staysOnDismiss = newValue }
-    }
     /// 要不要核对：屏上有记着账的窗口、没在做别的
     var needsVerify: Bool { !held.isEmpty && core.state.work == nil }
 

@@ -36,12 +36,9 @@ struct StatusText: Equatable {
         if !s.accessibilityTrusted { return "用于移动窗口与转换手势" }
         if !s.config.screens.contains(where: \.enabled) { return "屏幕都已关闭" }
         if let remote = s.screensUnseenBy {
-            return remote.screenDiscovery == .atLaunch ? "重启 \(remote.displayName) 以识别新屏幕" : "重新连接 \(remote.displayName) 以识别新屏幕"
+            return "重新连接 \(remote.displayName) 以识别新屏幕"
         }
         if s.connection == .idle { return nil }
-        if s.screensWithheld, let remote = s.remoteName {
-            return "开启「提前准备虚拟屏」后重启 \(remote)"
-        }
         if s.gesturesFailed { return "手势转换未启用" }
         let screens = s.config.screens.filter(\.enabled)
         let states = screens.map { s.desks.desks[$0.id]?.screen ?? .off }
@@ -93,7 +90,6 @@ extension DeskNotice {
         // 实测依据只有 UU（换档后要切走再切回才按新比例对齐点按）；CrossDesk 换档后的表现待实测，说法先不点名
         case .reshaped: StatusText(headline: "屏幕比例已调整", detail: "在远控中切到其他屏幕再切回，点按位置才准确")
         case .reshapeFailed: StatusText(headline: "屏幕未能调整", detail: "下次连接时生效")
-        case .keptOnDismiss: StatusText(headline: "窗口已还原", detail: "屏幕保留，可在远控中切换屏幕")
         case .zoomLeftBehind(let app, let steps): StatusText(headline: "\(app) 窗口已关闭", detail: "再打开时字号若偏大，按 \(steps) 次 ⌘- 复原")
         }
     }

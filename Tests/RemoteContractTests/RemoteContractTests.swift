@@ -47,7 +47,7 @@ struct RemoteContractTests {
         }
     }
 
-    @Test("选不到哪些屏：不随时认屏的远控要报（它上次认屏后才建的 Snug 屏要提示重启或重连，那时就在的不提示），随时认屏的一直不报，每次连接时认屏的没人连着时不报", arguments: drivers)
+    @Test("选不到哪些屏：每次连接时认屏的远控连着时要报（这次连接认屏后才建的 Snug 屏要提示重连，那时就在的不提示），没人连着时不报；随时认屏的一直不报", arguments: drivers)
     func unreachableDisplays(driver: any RemoteDriver) {
         let later = driver.reaching(listed: [1, 367], online: [1, 367, 400])
         let same = driver.reaching(listed: [1, 367], online: [1, 367])
@@ -64,8 +64,6 @@ struct RemoteContractTests {
         case .perConnection:
             // 没人连着时不报：下次连上会重新列屏，报了反而在没人远程时提示重连
             #expect(driver.idle().unreachableDisplays == nil && driver.unreadable().unreachableDisplays == nil)
-        case .atLaunch:
-            break
         }
     }
 
