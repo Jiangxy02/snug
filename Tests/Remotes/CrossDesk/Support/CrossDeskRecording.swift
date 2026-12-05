@@ -3,13 +3,15 @@ import Foundation
 import RemoteCrossDesk
 import SnugCore
 
-/// 真机录制的夹具：主人的 iPhone（App Store 版 CrossDesk）连 Mac 实体屏，2026-11-23，
-/// 只听不改地记下带 CROSSDES 记号的鼠标事件（现在的工具是 snug dev lab events --marker CROSSDES）。
-/// 一行一个事件：「秒 种类 (x,y) … [ts=CGEvent 时间戳纳秒]」；relative 那份没有 ts，用秒（毫秒精度）
+/// 录制的夹具，只听不改地记下 CrossDesk 注入的鼠标事件（现在的工具是 snug dev lab rec / events）：
+/// - ios-1.7.6-*：主人的 iPhone（App Store 版）连 Mac 实体屏，2026-11-23
+/// - android-1.7.8-absolute：安卓模拟器装 1.7.8-1（绝对鼠标、收起虚拟鼠标）连 Snug 实验屏，2026-12-05；
+///   依次点按两下、慢滑、快滑、快滑后点按、长按（右键）、双击、点按后从同一点滑
+/// 一行一个事件：「秒 种类 (x,y) … [ts=CGEvent 时间戳纳秒]」；没有 ts 的用秒（毫秒精度）
 enum CrossDeskRecording {
     /// 只取整理要看的四种（不按键的移动、左键三种）；右键、滚轮不经过手势层
     static func events(_ name: String) throws -> [PointerEvent] {
-        guard let url = Bundle.module.url(forResource: "ios-1.7.6-\(name)", withExtension: "log", subdirectory: "Fixtures") else {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "log", subdirectory: "Fixtures") else {
             throw CocoaError(.fileNoSuchFile)
         }
         let kinds: [Substring: PointerEvent.Kind] = ["move": .move, "Ldown": .leftDown, "Ldrag": .leftDrag, "Lup": .leftUp]

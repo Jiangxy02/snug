@@ -285,12 +285,65 @@ struct CrossDeskTouchTests {
         #expect(run.kinds.suffix(3) == [.press, .recognized(.slide), .drag])
     }
 
+    // MARK: 安卓（手指当左键）
+
+    /// 安卓绝对鼠标：落下时一个移动；挪过防抖距离（或抬起点按）时在同一点再来一个移动，紧跟左键
+    private static func androidTouch(at p: CGPoint, _ t: Double, lead: Double = 0.04) -> [PointerEvent] {
+        [PointerEvent(.move, at: p, time: t), PointerEvent(.move, at: p, time: t + lead), PointerEvent(.leftDown, at: p, time: t + lead + 0.0005)]
+    }
+
+    @Test("安卓单指滑：落下的移动、同一点的移动加左键按下、左键拖动、抬起；认出安卓，整理成按下、拖动、抬起，不当长按")
+    func androidSlide() {
+        var run = Run()
+        let p = CGPoint(x: 300, y: 400)
+        run.feed(Self.androidTouch(at: p, 1))
+        run.feed((1...5).map { e(.leftDrag, 300, 400 - Double($0) * 30, 1.05 + Double($0) * 0.016) } + [e(.leftUp, 300, 250, 1.2)])
+        #expect(run.touch.feed == .button)
+        #expect(run.kinds == [.press, .drag, .drag, .drag, .drag, .drag, .release])
+        #expect(run.problems.isEmpty)
+    }
+
+    @Test("安卓点按（按住约 0.1 秒）：落下的移动、抬起时同一点的移动加左键按下、抬起；已认作绝对鼠标时也只整理成按下、抬起，不合成滑动")
+    func androidTap() {
+        var run = Run()
+        run.feed(fingerWarmUp())
+        #expect(run.touch.feed == .finger)
+        let before = run.inputs.count
+        let p = CGPoint(x: 600, y: 900)
+        run.feed(Self.androidTouch(at: p, 2, lead: 0.09) + [PointerEvent(.leftUp, at: p, time: 2.0912)])
+        run.advance(to: 3)
+        #expect(run.kinds.dropFirst(before) == [.press, .release])
+        #expect(run.touch.feed == .button)
+    }
+
+    @Test("认出安卓后每一下开头都跳到落点：不因此改回 iOS 的整理，下一下滑动照样是按下、拖动")
+    func androidStaysButton() {
+        var run = Run()
+        run.feed(Self.androidTouch(at: CGPoint(x: 300, y: 400), 1) + [e(.leftDrag, 300, 360, 1.06), e(.leftUp, 300, 300, 1.1)])
+        run.feed(Self.androidTouch(at: CGPoint(x: 600, y: 900), 3) + [e(.leftDrag, 600, 860, 3.06), e(.leftUp, 600, 800, 3.1)])
+        #expect(run.touch.feed == .button)
+        #expect(run.kinds == [.press, .drag, .release, .press, .drag, .release])
+    }
+
+    @Test("安卓切到相对鼠标：每一下都从光标停的地方开始，连续三下照常认作相对鼠标")
+    func androidToRelative() {
+        var run = Run()
+        run.feed(Self.androidTouch(at: CGPoint(x: 300, y: 400), 1) + [e(.leftDrag, 300, 360, 1.06), e(.leftUp, 300, 300, 1.1)])
+        var t = 2.0, y = 300.0
+        for _ in 0..<3 {
+            run.feed([e(.move, 300, y, t), e(.move, 300, y + 20, t + 0.016)])
+            y += 20
+            t += 1
+        }
+        #expect(run.touch.feed == .cursor)
+    }
+
     // MARK: 真机录制回放
 
     @Test("回放绝对鼠标录制：手上点了 13 下，2 下落在惯性里只停住惯性（和 iPhone 一样），App 收到 11 次点击；2 次长按松手、2 次长按后小幅挪动（不出防抖）是右键；1 次长按拖是选择；认出绝对鼠标后的 14 下滑动都成了滚动")
     func replayAbsolute() throws {
         var replay = CrossDeskReplay()
-        replay.run(try CrossDeskRecording.events("absolute"))
+        replay.run(try CrossDeskRecording.events("ios-1.7.6-absolute"))
         #expect(replay.clicks == 11)
         #expect(replay.coastStops == 2)
         #expect(replay.rightClicks == 4)
@@ -302,13 +355,13 @@ struct CrossDeskTouchTests {
     @Test("回放相对鼠标录制：认出相对鼠标；移动全部放行（光标照走），不合成滑动；10 次点击、3 次长按拖是选择")
     func replayRelative() throws {
         var replay = CrossDeskReplay()
-        replay.run(try CrossDeskRecording.events("relative"))
+        replay.run(try CrossDeskRecording.events("ios-1.7.6-relative"))
         #expect(replay.slides == 0)
         #expect(replay.swallowedMoves == 0)
         #expect(replay.clicks == 10)
         #expect(replay.selections == 3)
         var run = Run()
-        run.feed(try CrossDeskRecording.events("relative"))
+        run.feed(try CrossDeskRecording.events("ios-1.7.6-relative"))
         #expect(run.touch.feed == .cursor)
     }
 
@@ -317,14 +370,29 @@ struct CrossDeskTouchTests {
         var replay = CrossDeskReplay()
         replay.regions = [TouchRegion(frame: CrossDeskReplay.everywhere.frame, scale: 2,
                                       closeButton: CloseButton(frame: CGRect(x: 733, y: -550, width: 20, height: 20), window: 7, windowFrame: .zero))]
-        replay.run(try CrossDeskRecording.events("absolute"))
+        replay.run(try CrossDeskRecording.events("ios-1.7.6-absolute"))
         #expect(replay.closes == 2)
         #expect(replay.clicks == 9)
     }
 
-    @Test("两份录制整理出的输入都合标准语法")
+    @Test("回放安卓绝对鼠标录制：点按 4 下加双击 2 下，快滑后 0.7 秒那一下落在惯性里只停住惯性（和 iOS 一样），App 收到 5 次点击；慢滑、快滑、点按后从同一点滑都是滚动，没有一下当成长按选择；长按是安卓自己发的右键，不经 Snug")
+    func replayAndroid() throws {
+        var replay = CrossDeskReplay()
+        replay.run(try CrossDeskRecording.events("android-1.7.8-absolute"))
+        #expect(replay.selections == 0)
+        #expect(replay.slides == 3)
+        #expect(replay.flings > 0)
+        #expect(replay.clicks == 5)
+        #expect(replay.coastStops == 1)
+        #expect(replay.rightClicks == 0)
+        var run = Run()
+        run.feed(try CrossDeskRecording.events("android-1.7.8-absolute"))
+        #expect(run.touch.feed == .button)
+    }
+
+    @Test("几份录制整理出的输入都合标准语法")
     func recordingsAreGrammatical() throws {
-        for name in ["absolute", "relative"] {
+        for name in ["ios-1.7.6-absolute", "ios-1.7.6-relative", "android-1.7.8-absolute"] {
             var run = Run()
             run.feed(try CrossDeskRecording.events(name))
             run.advance(to: .infinity)
