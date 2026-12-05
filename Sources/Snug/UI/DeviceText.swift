@@ -134,13 +134,13 @@ extension ScreenConfig {
 extension AppState {
     /// 屏上的点数（基准那一档）：「950 × 660 点」
     func sizeText(of screen: ScreenConfig) -> String {
-        let fit = ScreenPlan.fit(of: screen, registered: remotes)
+        let fit = ScreenPlan.fit(of: screen, remotes: fitRemotes)
         let size = fit.size(width: fit.baseWidth)
         return "\(Int(size.width)) × \(Int(size.height)) 点"
     }
 
     /// 分辨率能调的屏（手机、平板）才有
-    func resolution(of screen: ScreenConfig) -> ScreenResolution? { ScreenPlan.resolution(of: screen, registered: remotes) }
+    func resolution(of screen: ScreenConfig) -> ScreenResolution? { ScreenPlan.resolution(of: screen, remotes: fitRemotes) }
 
     /// 屏幕详情、屏幕设置里分辨率的值：默认写「默认」，调过写点数。存的值夹回范围后落在默认档也算默认
     /// （机型库改了数值、手改了配置），和调整界面一个判法
@@ -150,7 +150,7 @@ extension AppState {
     }
 
     /// 适配远控的名字（界面名）
-    func fitRemoteName(of screen: ScreenConfig) -> String { ScreenPlan.fitRemote(of: screen, registered: remotes)?.displayName ?? "" }
+    func fitRemoteName(of screen: ScreenConfig) -> String { fitRemotes.remote(for: screen).displayName }
 }
 
 extension ScreenResolution {

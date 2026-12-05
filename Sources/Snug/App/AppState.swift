@@ -24,6 +24,8 @@ final class AppState {
     var controllers: [String] = []
     /// 登记的远控（启动时从 Remotes 取一次）：界面提到远控时按这份说，不写死哪一家
     var remotes: [RemoteIdentity] = []
+    /// 适配远控的候选：登记的各家，没选过的按 Remotes.defaultFit（建屏、界面都读这一份）
+    var fitRemotes: FitRemotes { FitRemotes(remotes, fallback: Remotes.defaultFit) }
     /// 这次远程归哪家远控（界面上的名字）；不在远程时为 nil
     var remoteName: String?
     /// 看不到某块 Snug 屏的远控：这块屏是它这次连接认屏之后才建的，要重连它

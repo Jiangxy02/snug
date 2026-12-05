@@ -22,13 +22,16 @@ enum Remotes {
         var name: String { identity.logName.lowercased() }
     }
 
-    /// 登记顺序就是归属顺序：两家同时报在场时归前面那家。排第一的也是没选过「适配远控」的屏按的那家（老用户的比例不变）
+    /// 登记顺序就是归属顺序：两家同时报在场时归前面那家；界面上列各家也按它
     static let all: [Entry] = [
         Entry(adapter: UURemoteAdapter.self, dump: UUDump.run, check: UUCheckRun.run(hours:)),
         Entry(adapter: CrossDeskRemoteAdapter.self, dump: CrossDeskDump.run, check: CrossDeskCheckRun.run(hours:)),
         Entry(adapter: AskLinkRemoteAdapter.self, dump: AskLinkDump.run, check: AskLinkCheckRun.run(hours:)),
         Entry(adapter: RustDeskRemoteAdapter.self, dump: RustDeskDump.run, check: RustDeskCheckRun.run(hours:)),
     ]
+
+    /// 没选过「适配远控」的屏按 UU远程 算：以前比例只按它，老用户升级后比例不变。单独写明，调登记顺序不动它
+    static let defaultFit = UURemoteAdapter.identity
 
     static var names: [String] { all.map(\.name) }
 

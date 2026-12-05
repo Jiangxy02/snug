@@ -81,7 +81,7 @@ enum RenderSamples {
     /// 远程中，开着的屏都建好了；手机在看第一块屏
     private static func connected(_ s: AppState) {
         s.connection = .connected
-        s.remoteName = Remotes.all.first?.identity.displayName
+        s.remoteName = registered.first?.displayName
         s.controllers = ["iPhone 17 Pro Max"]
         for (i, screen) in s.config.screens.enumerated() {
             var desk = DeskState(mode: ScreenPlan.behavior(of: screen) == .touch ? .touch(DeskState.Touch()) : .desktop(DeskState.Desktop()))
@@ -112,8 +112,8 @@ enum RenderSamples {
                 s.config.keepScreensReady = true
             },
             // 「为什么？」点开的气泡（气泡本身画不进整页截图，单独画）
-            RenderSample(name: "settings-help-ready") { AnyView(ReadyNotice.why(Remotes.all.map(\.identity))) },
-            RenderSample(name: "settings-help-ready-dark", dark: true) { AnyView(ReadyNotice.why(Remotes.all.map(\.identity))) },
+            RenderSample(name: "settings-help-ready") { AnyView(ReadyNotice.why(registered)) },
+            RenderSample(name: "settings-help-ready-dark", dark: true) { AnyView(ReadyNotice.why(registered)) },
             RenderSample(name: "settings-help-screens") { AnyView(HelpPopover.manyScreens) },
             RenderSample(name: "settings-help-modes") { AnyView(HelpPopover.modes) },
             page("settings-screens-legacy") { s in s.config = AppConfig() },
@@ -156,7 +156,7 @@ enum RenderSamples {
     /// 调整分辨率的窗口：大小按 1280×800 的屏算（同 ResolutionWindowController）。width：配置里存的分辨率
     private static func resolution(_ name: String, on id: ScreenID = tabletID, dark: Bool = false, width: Int? = nil) -> RenderSample {
         let config = allScreens.first { $0.id == id }!
-        let size = ResolutionWindowController.contentSize(for: ScreenPlan.resolution(of: config, registered: registered)!, on: nil)
+        let size = ResolutionWindowController.contentSize(for: ScreenPlan.resolution(of: config, remotes: sampleState().fitRemotes)!, on: nil)
         return RenderSample(name: name, dark: dark, size: size) {
             let s = sampleState()
             if let i = s.config.screens.firstIndex(where: { $0.id == id }) { s.config.screens[i].baseWidth = width }
@@ -186,7 +186,7 @@ enum RenderSamples {
             menuSample("menu-status-idle") { _ in },
             menuSample("menu-status-reconnecting") { s in
                 s.connection = .reconnecting
-                s.remoteName = Remotes.all.first?.identity.displayName
+                s.remoteName = registered.first?.displayName
             },
             menuSample("menu-status-trouble") { s in s.accessibilityTrusted = false },
         ]
@@ -235,8 +235,8 @@ enum RenderSamples {
 
     private static var about: [RenderSample] {
         [
-            RenderSample(name: "about") { AnyView(AboutView(remotes: Remotes.all.map(\.identity.displayName))) },
-            RenderSample(name: "about-dark", dark: true) { AnyView(AboutView(remotes: Remotes.all.map(\.identity.displayName))) },
+            RenderSample(name: "about") { AnyView(AboutView(remotes: registered.map(\.displayName))) },
+            RenderSample(name: "about-dark", dark: true) { AnyView(AboutView(remotes: registered.map(\.displayName))) },
         ] + [
             ("about-update-downloading-dark", true, { (u: inout UpdateState) in
                 u.check = .available(sampleFeed)
@@ -285,7 +285,7 @@ enum RenderSamples {
             RenderSample(name: granted ? "welcome-granted" : "welcome") {
                 let s = AppState()
                 s.accessibilityTrusted = granted
-                s.remotes = Remotes.all.map(\.identity)
+                s.remotes = registered
                 return AnyView(WelcomeView(state: s, onDone: {}))
             }
         }
@@ -549,7 +549,7 @@ enum RenderSamples {
         var config = allScreens.first { $0.id == id }!
         config.enabled = true
         config.baseWidth = width
-        let fit = ScreenPlan.fit(of: config, registered: registered)
+        let fit = ScreenPlan.fit(of: config, remotes: sampleState().fitRemotes)
         let size = fit.size(width: fit.baseWidth)
         return RenderSample(name: name, dark: dark, size: size) {
             let s = sampleState()

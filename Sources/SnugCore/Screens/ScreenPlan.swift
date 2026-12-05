@@ -8,19 +8,19 @@
 //   连上后再建、再设主屏都晚了。屏连接前就在、已经是主屏，每次连接才直接进去（11-18 实测，issue #28）
 // - 换手接管落在重连等待期之内，算同一次远程，屏不撤不建（V12）
 // - 程序不识别控制端：每块屏用什么比例、什么模式，只取决于用户的设置，同样的设置每次结果都一样。
-//   比例按用户给这块屏选的远控（适配远控）的画面区域算，没选过按登记处排第一的那家
+//   比例按用户给这块屏选的远控（适配远控）的画面区域算，没选过按 App 写明的那家（FitRemotes）
 // - 类别到模式的映射只在这里：每块屏的模式按它的开关，没拨过手机、平板是触摸，电脑是桌面
 import Foundation
 
 public enum ScreenPlan {
-    /// 此刻要的屏，按屏幕列表的顺序。registered：登记的远控（比例按各屏适配的那家算）；remote：在不在远程（含断开后等重连的那段）；
+    /// 此刻要的屏，按屏幕列表的顺序。remotes：适配远控的候选（比例按各屏适配的那家算）；remote：在不在远程（含断开后等重连的那段）；
     /// trusted：没有辅助功能权限放不了窗口、翻译不了手势，一块都不建；preview：不等远程，建出所有开着的屏（--preview-screens）
-    public static func wishes(config: AppConfig, registered: [RemoteIdentity], remote: Bool, trusted: Bool, preview: Bool = false) -> [ScreenWish] {
+    public static func wishes(config: AppConfig, remotes: FitRemotes, remote: Bool, trusted: Bool, preview: Bool = false) -> [ScreenWish] {
         guard trusted else { return [] }
         // 预览时屏不是因为「提前准备」才在的：远程结束不收拾（开发者正看着），和不开提前准备的预览一样
         let prepared = config.keepScreensReady && !preview
         return shown(config).filter { remote || preview || config.keepScreensReady || $0.id == config.mainScreen }.map { screen in
-            ScreenWish(id: screen.id, spec: spec(of: screen), fit: fit(of: screen, registered: registered), behavior: behavior(of: screen),
+            ScreenWish(id: screen.id, spec: spec(of: screen), fit: fit(of: screen, remotes: remotes), behavior: behavior(of: screen),
                        zoomGroup: screen.device.kind.zoomGroup, main: config.mainScreen == screen.id, prepared: prepared)
         }
     }
@@ -37,33 +37,19 @@ public enum ScreenPlan {
     }
 
     /// 配置里的一项 → 比例和档位（带上选的分辨率，按适配的那家远控）
-    public static func fit(of screen: ScreenConfig, registered: [RemoteIdentity]) -> ScreenFit {
-        fit(screen.device, screen.orientation, viewport: viewport(of: screen, registered: registered), width: screen.baseWidth)
-    }
-
-    /// 这台设备、这个方向、按这块画面区域的比例和档位（换型号、分辨率时先算出来记日志）；width 是选的分辨率，nil 用默认
-    public static func fit(_ device: DeviceChoice, _ orientation: Orientation, viewport: RemoteViewport, width: Int? = nil) -> ScreenFit {
-        ScreenFit(device: device.screen, kind: device.kind, orientation: orientation, viewport: viewport, width: width)
+    public static func fit(of screen: ScreenConfig, remotes: FitRemotes) -> ScreenFit {
+        ScreenFit(device: screen.device.screen, kind: screen.device.kind, orientation: screen.orientation,
+                  viewport: remotes.remote(for: screen).viewport, width: screen.baseWidth)
     }
 
     /// 这块屏的分辨率范围（手机、平板才有），和建屏用同一个画面区域
-    public static func resolution(of screen: ScreenConfig, registered: [RemoteIdentity]) -> ScreenResolution? {
-        ScreenResolution(device: screen.device, orientation: screen.orientation, viewport: viewport(of: screen, registered: registered))
+    public static func resolution(of screen: ScreenConfig, remotes: FitRemotes) -> ScreenResolution? {
+        ScreenResolution(device: screen.device, orientation: screen.orientation, viewport: remotes.remote(for: screen).viewport)
     }
 
-    /// 比例跟不跟适配远控走：手机、平板才跟；原生比例的机型（iPhone Duo 内屏）不扣边，选哪家都一样。界面上只给跟的屏这一项
+    /// 比例跟不跟适配远控走（ScreenFit.followsViewport）。界面上只给跟的屏这一项
     public static func adaptsToRemote(_ screen: ScreenConfig) -> Bool {
-        screen.device.kind.isTouch && screen.device.screen.usesNativeAspectRatio != true
-    }
-
-    /// 适配远控：选过、还登记着的那家；没选过或那家不再登记（降级、移除）按排第一的那家。没有登记任何远控时为 nil（只有测试会这样）
-    public static func fitRemote(of screen: ScreenConfig, registered: [RemoteIdentity]) -> RemoteIdentity? {
-        registered.first { $0.logName == screen.fitRemote } ?? registered.first
-    }
-
-    /// 比例按的画面区域：适配远控声明的；没有登记任何远控时铺满
-    public static func viewport(of screen: ScreenConfig, registered: [RemoteIdentity]) -> RemoteViewport {
-        fitRemote(of: screen, registered: registered)?.viewport ?? .fullScreen
+        ScreenFit.followsViewport(screen.device.screen, screen.device.kind)
     }
 
     /// 这块屏的模式：拨过开关按开关，没拨过按类别

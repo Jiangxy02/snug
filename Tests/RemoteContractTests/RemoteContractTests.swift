@@ -143,6 +143,26 @@ struct RemoteContractTests {
         }
     }
 
+    @Test("按这家的画面区域，机型库每款手机、平板横竖建出的屏都能用：每一档过 2 倍门槛、不超像素上限，第一档够大、屏能上线", arguments: drivers)
+    func catalogFits(driver: any RemoteDriver) throws {
+        let catalog = try DeviceCatalog(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Assets/device-models.json"))
+        for model in catalog.models where model.kind.isTouch {
+            for orientation in Orientation.allCases {
+                let fit = ScreenFit(device: model.screen, kind: model.kind, orientation: orientation, viewport: driver.identity.viewport)
+                let cap = orientation == .portrait ? ScreenFit.portraitPixels : ScreenFit.landscapePixels
+                for width in fit.widths {
+                    let size = fit.size(width: width)
+                    #expect(max(size.width, size.height) >= 800 && min(size.width, size.height) >= 525, "\(model.id) \(orientation) \(width) 宽")
+                    #expect(size.width * 2 <= cap.width && size.height * 2 <= cap.height, "\(model.id) \(orientation) \(width) 宽")
+                }
+                // 第一档的 2 倍高至少是像素上限高的三分之一，不然屏不上线（实测 1120 / 3840 上线、1050 / 3840 不上线）
+                let first = try #require(fit.registrationOrder.first)
+                #expect(fit.size(width: first).height * 2 >= cap.height / 3, "\(model.id) \(orientation)")
+            }
+        }
+    }
+
     @Test("身份：日志名、界面名不为空，日志名不含空格（命令行参数、日志解析都靠它），各家不重名")
     func identities() {
         let names = drivers.map { $0.identity.logName.lowercased() }

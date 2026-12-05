@@ -9,6 +9,8 @@ let fakeRemote = RemoteIdentity(logName: "甲", displayName: "甲远程", bundle
                                 injector: InjectedEventSource(executableName: "JiaServer"), viewport: toolbarViewport)
 let otherRemote = RemoteIdentity(logName: "乙", displayName: "乙远程", bundleIDs: ["com.example.yi"],
                                  injector: InjectedEventSource(executableName: "YiServer"), viewport: .fullScreen)
+/// 适配远控的候选：只有甲，没选过的按甲
+let fakeFits = FitRemotes([fakeRemote], fallback: fakeRemote)
 
 /// 在场，认出了这些控制端（可以一个都没认出）
 func present(_ names: String..., display: DisplayID? = nil) -> RemoteObservation {

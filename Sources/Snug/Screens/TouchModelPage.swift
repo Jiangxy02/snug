@@ -154,22 +154,11 @@ private struct ModelRow: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: TouchTokens.Space.m) {
-                VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
-                    Text(model.name).font(TouchTokens.Font.body.font).lineLimit(1)
-                    Text(model.screen.sizeText(in: orientation)).font(TouchTokens.Font.label.font).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: TouchTokens.Space.s)
-                if selected {
-                    Image(systemName: "checkmark").font(TouchTokens.Font.body.font.weight(.semibold)).foregroundStyle(TouchTokens.Color.tint)
-                }
+        CheckRow(selected: selected, minHeight: TouchTokens.Size.touchTarget + 12, action: action) {
+            VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
+                Text(model.name).font(TouchTokens.Font.body.font).lineLimit(1)
+                Text(model.screen.sizeText(in: orientation)).font(TouchTokens.Font.label.font).foregroundStyle(.secondary)
             }
-            .padding(.horizontal, TouchTokens.Space.margin)
-            .frame(minHeight: TouchTokens.Size.touchTarget + 12)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(PressableStyle())
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

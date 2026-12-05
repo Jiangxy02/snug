@@ -1,5 +1,5 @@
 // 触摸模式的屏上 App 资源库共用的小部件：App 图标、「图标 + 标题 + 副标题」一行、行首的 SF Symbol、圆形按钮、胶囊按钮（文字的、带图标的）、
-// 再点一下确认的一对键、空状态、小标题分节、卡片下面的一行小字和蓝字链接、一组行的卡片、搜索框和它的清除键、导航栏和它两边的文字按钮、
+// 再点一下确认的一对键、空状态、小标题分节、卡片下面的一行小字和蓝字链接、一组行的卡片、选中打勾的一行、搜索框和它的清除键、导航栏和它两边的文字按钮、
 // 输入框底、卡片底、设置类页面居中的一栏。
 // 尺寸、颜色取自设计令牌 TouchTokens
 import AppKit
@@ -245,6 +245,31 @@ struct ListCard<Item: Identifiable, Row: View>: View {
             }
         }
         .card()
+    }
+}
+
+/// 几项里选一项的一行：左边是内容，选中的右边打勾（屏幕设置里的模式、型号、适配远控）
+struct CheckRow<Label: View>: View {
+    let selected: Bool
+    var minHeight: CGFloat = TouchTokens.Size.touchTarget
+    let action: () -> Void
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: TouchTokens.Space.m) {
+                label
+                Spacer(minLength: TouchTokens.Space.s)
+                if selected {
+                    Image(systemName: "checkmark").font(TouchTokens.Font.body.font.weight(.semibold)).foregroundStyle(TouchTokens.Color.tint)
+                }
+            }
+            .padding(.horizontal, TouchTokens.Space.margin)
+            .frame(minHeight: minHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

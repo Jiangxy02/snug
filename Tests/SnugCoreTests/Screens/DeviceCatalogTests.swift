@@ -120,24 +120,21 @@ struct DeviceCatalogTests {
         #expect(c.search("ipad", in: [.tablet]).flatMap(\.models).count >= 20)
     }
 
-    @Test("随 App 发的机型库：每一条、每个方向（手机平板竖横、电脑横）、每一档都过 2 倍门槛、在像素上限里，没有某一档 2 倍少 1 点的；登记的第一档不比上限小太多")
-    func bundledFits() throws {
+    @Test("随 App 发的机型库：每台电脑横着每一档都过 2 倍门槛、在像素上限里，没有某一档 2 倍少 1 点的；登记的第一档不比上限小太多（手机、平板按各家画面区域在远控契约测试里查）")
+    func bundledComputerFits() throws {
         let c = try DeviceCatalog(contentsOf: Self.bundled)
-        for model in c.models {
-            for orientation in model.kind == .computer ? [Orientation.landscape] : Orientation.allCases {
-                let fit = ScreenFit(device: model.screen, kind: model.kind, orientation: orientation, viewport: toolbarViewport)
-                let cap = orientation == .portrait ? ScreenFit.portraitPixels : ScreenFit.landscapePixels
-                for width in fit.widths {
-                    let size = fit.size(width: width)
-                    let label = "\(model.id) \(orientation) \(width) 宽"
-                    #expect(max(size.width, size.height) >= 800 && min(size.width, size.height) >= 525, "\(label)")
-                    #expect(size.width * 2 <= cap.width && size.height * 2 <= cap.height, "\(label)")
-                }
-                #expect(doubledLessOne(fit.widths).isEmpty, "\(model.id) \(orientation)")
-                // 第一档的 2 倍高至少是像素上限高的三分之一，不然屏不上线（实测 1120 / 3840 上线、1050 / 3840 不上线）
-                let first = try #require(fit.registrationOrder.first)
-                #expect(fit.size(width: first).height * 2 >= cap.height / 3, "\(model.id) \(orientation)")
+        for model in c.models where model.kind == .computer {
+            let fit = ScreenFit(device: model.screen, kind: .computer, orientation: .landscape, viewport: .fullScreen)
+            let cap = ScreenFit.landscapePixels
+            for width in fit.widths {
+                let size = fit.size(width: width)
+                #expect(max(size.width, size.height) >= 800 && min(size.width, size.height) >= 525, "\(model.id) \(width) 宽")
+                #expect(size.width * 2 <= cap.width && size.height * 2 <= cap.height, "\(model.id) \(width) 宽")
             }
+            #expect(doubledLessOne(fit.widths).isEmpty, "\(model.id)")
+            // 第一档的 2 倍高至少是像素上限高的三分之一，不然屏不上线（实测 1120 / 3840 上线、1050 / 3840 不上线）
+            let first = try #require(fit.registrationOrder.first)
+            #expect(fit.size(width: first).height * 2 >= cap.height / 3, "\(model.id)")
         }
     }
 
@@ -155,14 +152,14 @@ struct DeviceCatalogTests {
         var inner = try #require(config.screens.first)
         let outer = DeviceChoice(try #require(catalog.model(id: "Apple iPhone Duo 外屏")))
         let computer = DeviceChoice(model: nil, screen: DeviceScreen(width: 1878, height: 2670), kind: .computer)
-        let computerFit = ScreenPlan.fit(computer, .landscape, viewport: toolbarViewport)
+        let computerFit = ScreenFit(device: computer.screen, kind: .computer, orientation: .landscape, viewport: toolbarViewport)
 
         // When 启动时更新旧机型数据，添加外屏，连接远控。
         inner.device = catalog.resolve(inner.device)
         inner.baseWidth = 1335
         config.screens = [inner, ScreenConfig(id: ScreenID("outer"), orientation: .portrait,
                                              device: outer, name: "Duo 外屏", serials: [13])]
-        let wishes = ScreenPlan.wishes(config: config, registered: [fakeRemote], remote: true, trusted: true)
+        let wishes = ScreenPlan.wishes(config: config, remotes: fakeFits, remote: true, trusted: true)
         let innerFit = try #require(wishes.first).fit
         let outerFit = try #require(wishes.last).fit
 
@@ -178,7 +175,7 @@ struct DeviceCatalogTests {
         #expect(ScreenResolution(device: inner.device, orientation: .landscape, viewport: toolbarViewport)?.sharpest == 1335)
 
         // Then 竖置内屏也能输出原生分辨率。
-        let portrait = ScreenPlan.fit(inner.device, .portrait, viewport: toolbarViewport, width: 939)
+        let portrait = ScreenFit(device: inner.device.screen, kind: .phone, orientation: .portrait, viewport: toolbarViewport, width: 939)
         #expect(portrait.size(width: portrait.baseWidth) == CGSize(width: 939, height: 1335))
     }
 
@@ -223,7 +220,7 @@ struct DeviceCatalogTests {
             screen.device = catalog.resolve(screen.device)
             #expect(screen.device.model == "Apple iPad mini（第 6 代）")
             #expect(screen.device.kind == .tablet)
-            let fit = ScreenPlan.fit(of: screen, registered: [fakeRemote])
+            let fit = ScreenPlan.fit(of: screen, remotes: fakeFits)
             #expect(fit.size(width: fit.baseWidth) == size)
         }
     }

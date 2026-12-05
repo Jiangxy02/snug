@@ -156,15 +156,15 @@ struct ScreenDetailSheet: View {
                     }
                     if ScreenPlan.adaptsToRemote(screen) {
                         LabeledContent {
-                            Picker("适配远控", selection: Binding(get: { ScreenPlan.fitRemote(of: screen, registered: state.remotes)?.logName },
-                                                              set: { name in state.remotes.first { $0.logName == name }.map { intents.setScreenFitRemote(id, $0) } })) {
-                                ForEach(state.remotes) { Text($0.displayName).tag(Optional($0.logName)) }
+                            Picker("适配远控", selection: Binding(get: { state.fitRemotes.remote(for: screen).logName },
+                                                              set: { name in state.fitRemotes.all.first { $0.logName == name }.map { intents.setScreenFitRemote(id, $0) } })) {
+                                ForEach(state.fitRemotes.all) { Text($0.displayName).tag($0.logName) }
                             }
                             .labelsHidden()
                             .fixedSize()
                         } label: {
                             Text("适配远控")
-                            Text("比例贴合其画面区域，不留黑边")
+                            Text("比例贴合其画面区域，黑边最少")
                         }
                     }
                     // 手机、平板才有：电脑屏照搬电脑自己的分辨率

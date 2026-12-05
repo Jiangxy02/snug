@@ -22,7 +22,7 @@ extension AppController: AppIntents {
             if added == nil { Log.warn("屏幕列表已有 \(ScreenConfig.limit) 块，不再加") }
             return
         }
-        Log.info("新屏「\(added.name)」\(ScreenPlan.fit(of: added, registered: state.remotes))，序列号 \(added.serials.map(String.init).joined(separator: "/"))")
+        Log.info("新屏「\(added.name)」\(ScreenPlan.fit(of: added, remotes: state.fitRemotes))，序列号 \(added.serials.map(String.init).joined(separator: "/"))")
         applyPlan()
     }
 
@@ -33,21 +33,28 @@ extension AppController: AppIntents {
 
     func setScreenDevice(_ id: ScreenID, _ device: DeviceChoice) {
         guard let screen = state.screen(id) else { return }
-        let fit = ScreenPlan.fit(device, screen.orientation, viewport: ScreenPlan.viewport(of: screen, registered: state.remotes))
+        let change: (inout ScreenConfig) -> Void = { $0.setDevice(device) }
         let reset = screen.baseWidth == nil ? "" : "，分辨率回到默认"
-        editScreen(id, "型号 → \(device.title)（\(fit)）\(reset)") { $0.setDevice(device) }
+        editScreen(id, "型号 → \(device.title)（\(fit(screen, after: change))）\(reset)", change)
     }
 
     func setScreenFitRemote(_ id: ScreenID, _ remote: RemoteIdentity) {
-        guard let screen = state.screen(id), ScreenPlan.fitRemote(of: screen, registered: state.remotes) != remote else { return }
-        let fit = ScreenPlan.fit(screen.device, screen.orientation, viewport: remote.viewport, width: screen.baseWidth)
-        editScreen(id, "适配远控 → \(remote.displayName)（\(fit)）") { $0.fitRemote = remote.logName }
+        guard let screen = state.screen(id), state.fitRemotes.remote(for: screen) != remote else { return }
+        let change: (inout ScreenConfig) -> Void = { $0.fitRemote = remote.logName }
+        editScreen(id, "适配远控 → \(remote.displayName)（\(fit(screen, after: change))）", change)
     }
 
     func setScreenResolution(_ id: ScreenID, _ width: Int?) {
         guard let screen = state.screen(id) else { return }
-        let fit = ScreenPlan.fit(screen.device, screen.orientation, viewport: ScreenPlan.viewport(of: screen, registered: state.remotes), width: width)
-        editScreen(id, "分辨率 → \(width.map { "\($0) 点宽" } ?? "默认")（\(fit)）") { $0.baseWidth = width }
+        let change: (inout ScreenConfig) -> Void = { $0.baseWidth = width }
+        editScreen(id, "分辨率 → \(width.map { "\($0) 点宽" } ?? "默认")（\(fit(screen, after: change))）", change)
+    }
+
+    /// 改完以后的比例和档位（记日志），和建屏走同一条路
+    private func fit(_ screen: ScreenConfig, after change: (inout ScreenConfig) -> Void) -> ScreenFit {
+        var next = screen
+        change(&next)
+        return ScreenPlan.fit(of: next, remotes: state.fitRemotes)
     }
 
     func setScreenBehavior(_ id: ScreenID, _ behavior: ScreenBehavior) {

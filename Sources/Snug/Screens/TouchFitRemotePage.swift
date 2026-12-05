@@ -16,8 +16,8 @@ struct TouchFitRemotePage: View {
             ScrollView {
                 if let config = state.screen(screen) {
                     VStack(alignment: .leading, spacing: TouchTokens.Space.s) {
-                        list(current: ScreenPlan.fitRemote(of: config, registered: state.remotes))
-                        Footnote("比例贴合所选远控的画面区域，用它连接时画面铺满、不留黑边")
+                        list(current: state.fitRemotes.remote(for: config))
+                        Footnote("比例贴合所选远控的画面区域，用它连接时黑边最少")
                     }
                     .readableColumn()
                 }
@@ -26,27 +26,16 @@ struct TouchFitRemotePage: View {
         }
     }
 
-    private func list(current: RemoteIdentity?) -> some View {
-        ListCard(state.remotes, dividerInset: TouchTokens.Space.margin) { remote in
-            Button { choose(remote, current: current) } label: {
-                HStack(spacing: TouchTokens.Space.m) {
-                    Text(remote.displayName).font(TouchTokens.Font.body.font)
-                    Spacer(minLength: TouchTokens.Space.s)
-                    if remote == current {
-                        Image(systemName: "checkmark").font(TouchTokens.Font.body.font.weight(.semibold)).foregroundStyle(TouchTokens.Color.tint)
-                    }
-                }
-                .padding(.horizontal, TouchTokens.Space.margin)
-                .frame(minHeight: TouchTokens.Size.touchTarget)
-                .contentShape(Rectangle())
+    private func list(current: RemoteIdentity) -> some View {
+        ListCard(state.fitRemotes.all, dividerInset: TouchTokens.Space.margin) { remote in
+            CheckRow(selected: remote == current) { choose(remote, current: current) } label: {
+                Text(remote.displayName).font(TouchTokens.Font.body.font)
             }
-            .buttonStyle(PressableStyle())
-            .accessibilityAddTraits(remote == current ? .isSelected : [])
         }
     }
 
     /// 选中的那家不用再选；选另一家回到首页，整屏写明「正在调整屏幕」
-    private func choose(_ remote: RemoteIdentity, current: RemoteIdentity?) {
+    private func choose(_ remote: RemoteIdentity, current: RemoteIdentity) {
         guard remote != current else { return }
         pages.close()
         intents.setFitRemote(remote)

@@ -124,24 +124,13 @@ private struct BehaviorList: View {
 
     var body: some View {
         ListCard(ScreenBehavior.allCases, dividerInset: RowSymbol.textInset) { behavior in
-            Button { choose(behavior) } label: {
-                HStack(spacing: TouchTokens.Space.m) {
-                    RowSymbol(symbol: behavior.symbol)
-                    VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
-                        Text(behavior.title).font(TouchTokens.Font.body.font)
-                        Text(behavior.summary).font(TouchTokens.Font.label.font).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                    Spacer(minLength: TouchTokens.Space.s)
-                    if behavior == current {
-                        Image(systemName: "checkmark").font(TouchTokens.Font.body.font.weight(.semibold)).foregroundStyle(TouchTokens.Color.tint)
-                    }
+            CheckRow(selected: behavior == current, minHeight: TouchTokens.Size.touchTarget + TouchTokens.Space.m) { choose(behavior) } label: {
+                RowSymbol(symbol: behavior.symbol)
+                VStack(alignment: .leading, spacing: TouchTokens.Space.xs) {
+                    Text(behavior.title).font(TouchTokens.Font.body.font)
+                    Text(behavior.summary).font(TouchTokens.Font.label.font).foregroundStyle(.secondary).lineLimit(1)
                 }
-                .padding(.horizontal, TouchTokens.Space.margin)
-                .frame(minHeight: TouchTokens.Size.touchTarget + TouchTokens.Space.m)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(PressableStyle())
-            .accessibilityAddTraits(behavior == current ? .isSelected : [])
         }
     }
 }
