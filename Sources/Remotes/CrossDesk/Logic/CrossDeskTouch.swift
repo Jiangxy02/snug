@@ -10,9 +10,10 @@
 // 所以这里：不按键的移动合成手指的按下、拖动，停 slideEnd 没有新移动、或手指落到别处就补抬起；
 // 左键按下后没有很快抬起的是长按，告诉翻译器「已认出长按」；虚拟鼠标键原样放行。
 // 「绝对鼠标」还是「相对鼠标」看每一下开头落在哪：相对鼠标每一下都从光标停的地方开始，绝对鼠标从手指落点开始。
-// 安卓（1.7.8，RemoteVideoView.java；模拟器录制）：手指当左键。落下时发一个移动；挪过防抖距离（滑动）或抬起（点按）时
-// 在落点再发一个移动和左键按下，之后左键拖动、抬起；长按 0.4 秒直接发右键。认出这样的左键按下（见 pressesLikeAButton）后，
-// 这次远程按直通整理（左键按下、拖动、抬起一对一交给翻译器），移动原样放行
+// 安卓（1.7.8，RemoteVideoView.java；模拟器录制）：手指当左键。落下时发一个移动；滑动挪过防抖距离时在落点再发一个移动和左键按下，
+// 之后左键拖动、抬起；点按在抬起处发移动和左键（真手机上偏开落点几点）；按住到系统的长按时限（默认约 0.4 秒）直接发右键。
+// 认出滑动的那个左键按下（见 pressesLikeAButton）后按直通整理（左键按下、拖动、抬起一对一交给翻译器），移动原样放行；
+// 之后见到相对鼠标（vote）或 iOS 的单指滑（escapesButton）再改过来
 import Foundation
 import SnugCore
 
@@ -35,8 +36,9 @@ package struct CrossDeskTouch: TouchNormalizer {
     static let holdAfterDown = TouchTranslator.holdDuration - clientHoldDelay
     /// 点按、长按的那个移动和左键按下同一时刻发出：按下前这么久内、同一位置有移动才是手指，否则是虚拟鼠标键
     static let touchMoveLead: TimeInterval = 0.02
-    /// 安卓的左键按下最多比落下时那个移动晚这么久：安卓 0.4 秒认长按（直接发右键），左键按下不会更晚（模拟器实测 27–117ms）
-    static let buttonPressLag: TimeInterval = 0.5
+    /// 安卓滑动的左键按下最多比落下时那个移动晚这么久：过了系统的长按时限（默认约 0.4 秒，可在无障碍设置里调大）就发右键、不再滑。
+    /// 只有上限有意义（模拟器上落点到左键 27–117ms，双击第二下只隔 1–3ms）；放得太宽会把 iOS 的点按误认成安卓
+    static let buttonPressLag: TimeInterval = 0.6
     /// 单指滑停这么久没有新的移动，算松手（真机：滑动中停顿最长 0.275 秒，下一下最快隔 0.296 秒）
     static let slideEnd: TimeInterval = 0.3
     /// 隔开至少这么久、又跳出这么远的移动，是手指抬起后落到了别处：抬手再落下、再挪出客户端的防抖，比这快不了。
@@ -45,6 +47,11 @@ package struct CrossDeskTouch: TouchNormalizer {
     static let landingJump = 80.0
     /// 滑动中停了这么久以后的那个移动先扣一下（最多 touchMoveLead），看是不是点按的移动
     static let pauseGap: TimeInterval = 0.06
+    /// 落点之后挪不到这么远的移动也先扣一下：真安卓手机点按时，抬起处那个移动偏开落点几点、紧跟左键按下，是点按不是滑动
+    static let tapWobble = TouchTranslator.slop
+    /// 认作安卓后，开头落到别处的一下连着这么多个挪动的不按键移动（连开头），是 iOS 绝对鼠标的单指滑：
+    /// 安卓按左键前最多发落点和它附近的一个移动，凑不到 3 个
+    static let strayMoves = 3
     /// 安静这么久之后的第一个移动算一下的开头，拿来判手机端在发什么；隔太久（本机的鼠标可能动过光标）的不算
     static let gestureGap: TimeInterval = 0.25
     static let voteWindow: TimeInterval = 10
@@ -62,12 +69,15 @@ package struct CrossDeskTouch: TouchNormalizer {
 
     /// 连续几下开头落在上一个事件的位置上
     private var cursorRun = 0
+    /// 认作安卓后，这一下（开头落到别处）连着几个挪动的不按键移动
+    private var strays = 0
     /// 这一按：手指的（交翻译器）还是虚拟鼠标键的（原样放行）
     private enum Press { case finger(down: PointerEvent, held: Bool), virtual }
     private var press: Press?
     /// 正在合成的滑动：上一个移动
     private var slide: PointerEvent?
-    /// 滑动中停了一下后的那个移动：可能是点按、长按的移动（紧跟着就是同一点的左键按下），先扣着看下一个事件
+    /// 扣着的移动：滑动中停了一下后的、或落点之后挪得不远的那个。可能是点按、长按的移动（紧跟着就是同一点的左键按下），
+    /// 先扣着看下一个事件
     private var paused: PointerEvent?
     /// 一个孤立的移动：可能是滑动的头，也可能是点按前那个移动（看下一个事件）
     private var candidate: PointerEvent?
@@ -88,8 +98,7 @@ package struct CrossDeskTouch: TouchNormalizer {
         var inputs: [TouchInput] = []
         if let p = paused, time >= p.time + Self.touchMoveLead {
             paused = nil
-            slide = p
-            inputs.append(TouchInput(.drag, at: p.location, time: p.time))
+            inputs += slideOn(to: p)
         }
         // 停手收尾：抬起记在最后一个移动的时刻，翻译器按松手前的速度带惯性
         if let s = slide, time >= s.time + Self.slideEnd {
@@ -109,9 +118,15 @@ package struct CrossDeskTouch: TouchNormalizer {
             before += interruptSlide(at: event.time)
             candidate = nil
             press = nil
+            strays = 0
             feed = .button
         }
         vote(event)
+        if feed == .button, escapesButton(event) {
+            feed = .finger
+            // 这一下前面的移动已经原样放行，从上一个接着滑
+            candidate = last
+        }
         if feed == .button {
             let current = direct.normalize(event)
             return Normalized(before: before + current.before, current: current.current)
@@ -171,15 +186,17 @@ package struct CrossDeskTouch: TouchNormalizer {
             slide = event
             return Normalized(before: before, current: TouchInput(.drag, at: event.location, time: event.time))
         }
-        // 同一点又来一个移动、没挪动：不算滑动开始（安卓落下后，挪过防抖距离或抬起时会在落点再发一个，紧跟左键）
-        if let c = candidate, distance(c.location, event.location) <= Self.samePlace {
-            return Normalized(before: before, current: nil)
-        }
         if let c = candidate, event.time - c.time < Self.slideEnd, !landed(event, after: c) {
-            candidate = nil
-            slide = event
-            before += [TouchInput(.press, at: c.location, time: c.time), TouchInput(.recognized(.slide), at: c.location, time: c.time)]
-            return Normalized(before: before, current: TouchInput(.drag, at: event.location, time: event.time))
+            let d = distance(c.location, event.location)
+            // 同一点又来一个移动、没挪动：不算滑动开始（安卓滑动挪过防抖距离时会在落点再发一个，紧跟左键）
+            if d <= Self.samePlace { return Normalized(before: before, current: nil) }
+            if d < Self.tapWobble {
+                paused = event
+                return Normalized(before: before, current: nil)
+            }
+            var inputs = slideOn(to: event)
+            let drag = inputs.removeLast()
+            return Normalized(before: before + inputs, current: drag)
         }
         candidate = event
         return Normalized(before: before, current: nil)
@@ -192,8 +209,18 @@ package struct CrossDeskTouch: TouchNormalizer {
         if event.kind == .leftDown, distance(p.location, event.location) <= Self.samePlace, event.time - p.time <= Self.touchMoveLead {
             return []
         }
-        slide = p
-        return [TouchInput(.drag, at: p.location, time: p.time)]
+        return slideOn(to: p)
+    }
+
+    /// 滑到这个移动：还没开始的（只有落点），在落点补按下、「已认出滑动」
+    private mutating func slideOn(to event: PointerEvent) -> [TouchInput] {
+        var inputs: [TouchInput] = []
+        if slide == nil, let c = candidate {
+            candidate = nil
+            inputs = [TouchInput(.press, at: c.location, time: c.time), TouchInput(.recognized(.slide), at: c.location, time: c.time)]
+        }
+        slide = event
+        return inputs + [TouchInput(.drag, at: event.location, time: event.time)]
     }
 
     /// 被左键按下打断的滑动：抬起记在此刻，翻译器算不出速度就不甩（否则惯性马上被这一按停住，这一下点按会被吞成「只是停住」）
@@ -203,12 +230,30 @@ package struct CrossDeskTouch: TouchNormalizer {
         return [TouchInput(.release, at: s.location, time: time)]
     }
 
-    /// 安卓的左键按下：紧跟着同一点的一个移动，而这一下落下时，同一点早就有过一个移动（落点）。
-    /// iOS 的点按、长按，移动和左键同一时刻到，那个移动就是落点；之前同一点不会有别的移动
+    /// 安卓滑动的左键按下：紧跟着同一点的一个移动，而这一下落下时，同一点早就有过一个移动（落点）。
+    /// iOS 的点按、长按，移动和左键同一时刻到，那个移动就是落点；之前同一点一般不会有别的移动
+    /// （显示虚拟鼠标时点按落在上一下滑动停住的地方，可能撞上，误认了由 escapesButton 改回来）
     private func pressesLikeAButton(_ down: PointerEvent) -> Bool {
         guard let land = landing, let l = last, l.kind == .move, l.time > land.time, down.time - l.time <= Self.touchMoveLead,
               distance(l.location, down.location) <= Self.samePlace, distance(land.location, down.location) <= Self.samePlace else { return false }
         return l.time - land.time <= Self.buttonPressLag
+    }
+
+    /// 认作安卓后又来了 iOS 绝对鼠标的单指滑（见 strayMoves）：重连窗口里换了台 iPhone，或者 iOS 的一次点按被误认
+    private mutating func escapesButton(_ event: PointerEvent) -> Bool {
+        guard event.kind == .move, let l = last else {
+            strays = 0
+            return false
+        }
+        let d = distance(l.location, event.location)
+        if event.time - l.time >= Self.gestureGap {
+            strays = d >= Self.landingJump ? 1 : 0
+        } else if strays > 0, d > Self.samePlace {
+            strays += 1
+        }
+        guard strays >= Self.strayMoves else { return false }
+        strays = 0
+        return true
     }
 
     private mutating func trackLanding(_ event: PointerEvent) {

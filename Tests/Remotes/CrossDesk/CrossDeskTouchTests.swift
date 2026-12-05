@@ -303,7 +303,7 @@ struct CrossDeskTouchTests {
         #expect(run.problems.isEmpty)
     }
 
-    @Test("安卓点按（按住约 0.1 秒）：落下的移动、抬起时同一点的移动加左键按下、抬起；已认作绝对鼠标时也只整理成按下、抬起，不合成滑动")
+    @Test("安卓点按（按住约 0.1 秒，模拟器上抬起处就是落点）：落下的移动、抬起时同一点的移动加左键按下、抬起；整理成按下、抬起，不合成滑动")
     func androidTap() {
         var run = Run()
         run.feed(fingerWarmUp())
@@ -313,16 +313,53 @@ struct CrossDeskTouchTests {
         run.feed(Self.androidTouch(at: p, 2, lead: 0.09) + [PointerEvent(.leftUp, at: p, time: 2.0912)])
         run.advance(to: 3)
         #expect(run.kinds.dropFirst(before) == [.press, .release])
-        #expect(run.touch.feed == .button)
     }
 
-    @Test("认出安卓后每一下开头都跳到落点：不因此改回 iOS 的整理，下一下滑动照样是按下、拖动")
+    @Test("真安卓手机点按：抬起处那个移动偏开落点几点、紧跟左键按下；认出安卓前也只整理成按下、抬起，不先合成一段小滚动")
+    func androidTapWobbles() {
+        var run = Run()
+        run.feed(fingerWarmUp())
+        let before = run.inputs.count
+        let lift = CGPoint(x: 602, y: 902.2)
+        run.feed([e(.move, 600, 900, 2), PointerEvent(.move, at: lift, time: 2.08), PointerEvent(.leftDown, at: lift, time: 2.0805),
+                  PointerEvent(.leftUp, at: lift, time: 2.081)])
+        run.advance(to: 3)
+        #expect(run.kinds.dropFirst(before) == [.press, .release])
+        #expect(run.problems.isEmpty)
+    }
+
+    @Test("安卓按住 0.55 秒才开始滑（系统的长按时限可以调大）：照样认出安卓，整理成按下、拖动、抬起，不当长按选择")
+    func androidSlowStart() {
+        var run = Run()
+        run.feed(Self.androidTouch(at: CGPoint(x: 300, y: 400), 1, lead: 0.55) + [e(.leftDrag, 300, 360, 1.6), e(.leftUp, 300, 300, 1.65)])
+        #expect(run.touch.feed == .button)
+        #expect(run.kinds == [.press, .drag, .release])
+    }
+
+    @Test("认作安卓后来了 iOS 绝对鼠标的单指滑（重连窗口里换了台 iPhone）：改回 iOS 的整理，这一下照样滑起来")
+    func androidThenIOSSlide() {
+        var run = Run()
+        run.feed(Self.androidTouch(at: CGPoint(x: 300, y: 400), 1) + [e(.leftDrag, 300, 360, 1.06), e(.leftUp, 300, 300, 1.1)])
+        #expect(run.touch.feed == .button)
+        let before = run.inputs.count
+        run.feed((0..<8).map { e(.move, 600, 900 - Double($0) * 15, 3 + Double($0) * 0.016) })
+        run.advance(to: 4)
+        #expect(run.touch.feed == .finger)
+        #expect(Array(run.kinds.dropFirst(before).prefix(2)) == [.press, .recognized(.slide)])
+        #expect(run.kinds.last == .release)
+        #expect(run.problems.isEmpty)
+    }
+
+    @Test("认出安卓后每一下开头都跳到落点：不因此改回 iOS 的整理（落下那个移动之后就看得出），真手机点按偏开的那个移动也不算；下一下滑动照样是按下、拖动")
     func androidStaysButton() {
         var run = Run()
         run.feed(Self.androidTouch(at: CGPoint(x: 300, y: 400), 1) + [e(.leftDrag, 300, 360, 1.06), e(.leftUp, 300, 300, 1.1)])
+        run.feed([e(.move, 600, 900, 2), e(.move, 602, 902, 2.08)])
+        #expect(run.touch.feed == .button)
+        run.feed([e(.leftDown, 602, 902, 2.0805), e(.leftUp, 602, 902, 2.081)])
         run.feed(Self.androidTouch(at: CGPoint(x: 600, y: 900), 3) + [e(.leftDrag, 600, 860, 3.06), e(.leftUp, 600, 800, 3.1)])
         #expect(run.touch.feed == .button)
-        #expect(run.kinds == [.press, .drag, .release, .press, .drag, .release])
+        #expect(run.kinds == [.press, .drag, .release, .press, .release, .press, .drag, .release])
     }
 
     @Test("安卓切到相对鼠标：每一下都从光标停的地方开始，连续三下照常认作相对鼠标")
