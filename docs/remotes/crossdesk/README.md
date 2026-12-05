@@ -20,6 +20,17 @@ CrossDesk 的适配器，接入方式见 [接入新的远控](../README.md)，�
 | 注入事件的进程 | `CrossDesk` 主程序（`CGEventPost`，事件带 `CROSSDES` 记号；Snug 按进程认，不看记号） |
 | 认屏 | 每次连接时（`ScreenDiscovery.perConnection`） |
 | 手势 | `CrossDeskTouch`，见下文「手势」 |
+| 画面区域 | 见下文「画面区域」（`CrossDeskRemote.viewport`） |
+
+## 画面区域
+
+1.7.8 起，画面等比缩放、居中，铺在下面这块区域里（iOS `apps/ios/CrossDeskMobile/RemoteSessionView.swift` 的 `body`，安卓 `MainActivity.java` 的会话页）。Snug 照此声明，屏的「适配远控」选 CrossDesk 时比例按它算（#75）：
+
+- iPhone：隐藏状态栏、小横条，画面延伸到底（`ignoresSafeArea(.container, edges: .bottom)`），只让开安全区的上、左、右。竖拿时只让开顶上灵动岛那一条，扣完仍比 2:1 长，Snug 照样夹到 2:1，等于不扣；横拿时左右各让开约 62 点（带灵动岛的机型），声明共 124 点
+- iPad：不进全屏，画面限在安全区里，上让开状态栏 24 点、下让开小横条 20 点，横竖一样，声明上下共 44 点。iPad 上不进全屏已在 kunkundi/crossdesk#425 反馈（#69），CrossDesk 改成全屏后这里改成不扣
+- 安卓：会话页藏起状态栏、导航栏，画面只让开挖孔（内边距取 `systemBars | displayCutout`，栏藏起来后只剩挖孔）。竖拿同 iPhone；横拿只让开挖孔那一侧，比声明的少，略有黑边
+- 悬浮的状态球、虚拟鼠标浮在画面上，可拖动，不缩画面，Snug 不让
+- 1.7.7 画面限在整块安全区里（#75 截图：iPhone Air 竖拿 1260×2430），1.7.8 起底部铺满
 
 ## 会话检测
 

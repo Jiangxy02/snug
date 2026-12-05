@@ -22,6 +22,15 @@ RustDesk 的适配器，接入方式见 [接入新的远控](../README.md)。只
 | 认屏 | `.anytime` | 被控端轮询显示器变化（`src/server/display_service.rs:655-733`）。实测：连着时加一块屏，手机的屏幕菜单从 1 2 3 变成 1 2 3 4；撤掉正在看的屏，会话不断，自动改推剩下的屏 |
 | 连上先推主屏 | 是 | 登录时取主屏的序号（`src/server/connection.rs:2153-2163`，`display_service.rs:929-930`）。实测：上次停在第 3 块屏，重连仍从主屏开始；把实验屏设成主屏后重连，推的就是它 |
 
+## 画面区域
+
+手机端会话页隐藏状态栏和导航栏（`flutter/lib/mobile/pages/remote_page.dart:134`，`SystemUiMode.manual, overlays: []`），画面等比缩放、居中，铺进 `CanvasModel.getSize()` 算出的区域：整块屏扣掉左右安全区，竖拿时再扣顶上安全区，底部不扣（`flutter/lib/models/model.dart:2339-2374`）。Snug 照此声明（`RustDeskRemote.viewport`）：
+
+- 手机竖拿：只让开顶上传感器那一条，扣完仍比 2:1 长，Snug 照样夹到 2:1，等于不扣
+- 手机横拿：左右安全区，带灵动岛的 iPhone 各约 62 点，声明共 124 点；安卓只让开挖孔那一侧，比声明的少，略有黑边
+- 平板：iPad 隐藏状态栏后顶上没有安全区，不扣
+- 底部工具栏（显示器、键盘等图标那一排）默认显示，不参与上面的计算，盖在画面最下面一条上，右下角的按钮收起。Snug 不为它让位（源码推断，未实拍）
+
 ## 信号
 
 **在场：本机 IPC 的 `VideoConnCount`。** 往 `/tmp/RustDesk-<uid>/ipc` 发一次查询，回的是已授权的远程桌面连接数（`src/ipc.rs:953-960`）。
