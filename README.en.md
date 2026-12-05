@@ -84,12 +84,12 @@ Follow the column for your remote desktop app; after the first setup, connect as
 | :--- | :--- | :--- | :--- | :--- |
 | 1. Remote app | Install [UU Remote](https://uuyc.163.com/) on the Mac and the phone | Install [CrossDesk](https://github.com/kunkundi/crossdesk) on the Mac and the phone (1.7.8 or later on the Mac) | Install [AskLink](https://www.asklink.com) on the Mac and the phone | Install [RustDesk](https://github.com/rustdesk/rustdesk) on the Mac and the phone, and enter your self-hosted ID server and Key; see [Self-hosted server](docs/remotes/rustdesk/self-hosted.md) (in Chinese) |
 | 2. Snug | Install and open Snug on the Mac; grant the Accessibility permission as the welcome window guides (renamed in macOS 27) | Same | Same | Same |
-| 3. Screens | Nothing to do; created on connection | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online; in the screen's details, set 「适配远控」 (Fit remote) to CrossDesk | Turn on 「提前准备虚拟屏」; set 「适配远控」 to 连连控 | Created on connection; in the screen's details, set 「适配远控」 to RustDesk |
+| 3. Screens | Nothing to do; created on connection | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online; in the screen's details, set 「适配远控」 (Fit remote) to CrossDesk | Turn on 「提前准备虚拟屏」; set 「适配远控」 to 连连控 (AskLink) | Created on connection; in the screen's details, set 「适配远控」 to RustDesk |
 | 4. Phone | Nothing to do | In the floating menu, tap Relative mouse to switch to Absolute Mouse (the button shows the current mode; the choice is remembered); after each connection, tap Hide mouse | After each connection, set the input mode to touch (cursor by default) | Tap the hand icon in the remote toolbar and choose Touch mode (Mouse mode by default); the choice is remembered |
 | 5. Connect | Connect to the Mac and choose "Snug 手机屏" in the screen list | Connect to the Mac and choose "Snug 手机屏" from the displays in the floating menu | Connect to the Mac, switch displays in the control panel, and choose the last one (the list shows no screen names) | Connect to the Mac, switch displays from the display menu, and choose the last one (the menu shows only numbers) |
 | 6. Use | The phone screen shows the App Library; tap an app or window to fill the screen | Same; on Android, selecting text by dragging is unavailable; see [Native Gestures](#native-gestures) | Same; scroll by holding for about half a second, then dragging; see [Native Gestures](#native-gestures) | Same; selecting text by dragging is unavailable; see [Native Gestures](#native-gestures) |
 
-- **Tablet, computer, or landscape phone**: add the screen on the Screens page of Settings first, then choose it after connecting
+- **Tablet, computer, or landscape phone**: add the screen on the Screens page of Settings first, then choose it after connecting; with CrossDesk, AskLink, or RustDesk, set 「适配远控」 (Fit remote) in the screen's details to that app
 - **Keyboard and mouse**: switch the screen to desktop mode; see [Two Modes](#modes)
 - **Picture quality**: set the remote app's picture quality to the highest; if a tablet still looks soft, set the resolution to 「最清晰」 (Sharpest); see [Resolution](#resolution)
 - **CrossDesk and AskLink**: when to reconnect, see [Known Limitations](docs/guide/limitations.en.md)
@@ -119,7 +119,7 @@ Up to 4 screens, each switched on or off independently; screens switched off are
 | :--- | :--- |
 | Device | Phone, tablet, or computer; determines proportions and the default mode |
 | Model | 785 phones and 46 tablets across 19 brands built in, plus 13 Macs and 9 common computer resolutions; custom aspect ratios (e.g. 9×20) or resolutions (e.g. 1920×1080) also supported. Changes take effect immediately, no reconnection required |
-| Fit remote | Phone and tablet screens take their proportions from the chosen remote app's picture area (toolbars and safe areas differ by app), so the picture fills the screen with no black bars when connecting with that app; UU Remote by default, changes take effect immediately |
+| Fit remote | Phone and tablet screens take their proportions from the chosen remote app's picture area (toolbars and safe areas differ by app), keeping black bars to a minimum when connecting with that app; UU Remote by default, changed after adding in the screen's details or the on-screen Screen Settings, taking effect immediately |
 | Orientation | Portrait or landscape, chosen when the screen is added; for both orientations, one screen each, with the other orientation added in one click from the screen's details |
 | Name | Shown in the remote app's screen list for easy identification |
 | Mode | Touch or desktop, switchable at any time; see [Two Modes](#modes) |
@@ -203,7 +203,7 @@ The Mac's apps managed from a mobile device: find, open, switch, create, close, 
 | New | Tap 「新窗口」 (New Window) on the app's card; opens at the screen's width |
 | Close, quit | The close button next to a window, or 「退出」 (Quit) on the app's card, then tap again to confirm; force quit available after 10 seconds; the save prompt appears on the current screen |
 | Back | The bottom indicator bar returns to the App Library; "‹ App name" in the top-left corner returns to the current window |
-| Screen Settings | Screen Settings at the top right: mode, model, resolution; 「退出此屏幕」 (Exit This Screen) at the bottom returns the windows and removes the screen, restored next session |
+| Screen Settings | Screen Settings at the top right: mode, model, fit remote, resolution; 「退出此屏幕」 (Exit This Screen) at the bottom returns the windows and removes the screen, restored next session |
 
 ### Full-Screen Windows
 

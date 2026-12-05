@@ -11,6 +11,8 @@ Snug's known limitations and their workarounds, listed as general and per remote
 | Relies on undocumented macOS APIs | May break after a major macOS update |
 | Not an official product | Unaffiliated with UU Remote, CrossDesk, AskLink, RustDesk, or their developers; their updates may affect some features |
 | No automatic portrait–landscape rotation | One screen per orientation, switched in the remote desktop app when rotating |
+| Each screen fits one remote app | Proportions follow the app chosen in 「适配远控」 (Fit remote) in the screen's details; connecting with another app leaves bars. If you switch apps often, add a screen for each |
+| Phones taller than 2:1 keep thin bars in portrait | Portrait proportions are capped at 2:1; the excess shows as bars at the top and bottom |
 | No return to the original screen on a Mac without a display | macOS provides a default screen only when no display is connected, and removes it once a Snug screen appears; exit the screen from 「屏幕设置」 (Screen Settings) on the screen, or switch it off in Settings, to restore the original picture |
 | A Snug screen may occasionally remain after a session | Occurs when the system log misses the end of the stream, with the menu bar still showing the session as active (「远程中」); switch off the active screens in Settings to restore |
 | VS Code and Cursor may keep the enlarged text size after a window is closed on the mobile device with a shortcut or menu | If the text appears too large after the session, press ⌘- to restore it (the number of steps is shown on screen at closing); unaffected when closing via the window's close button or from the App Library |

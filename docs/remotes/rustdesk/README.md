@@ -26,7 +26,7 @@ RustDesk 的适配器，接入方式见 [接入新的远控](../README.md)。只
 
 手机端会话页隐藏状态栏和导航栏（`flutter/lib/mobile/pages/remote_page.dart:134`，`SystemUiMode.manual, overlays: []`），画面等比缩放、居中，铺进 `CanvasModel.getSize()` 算出的区域：整块屏扣掉左右安全区，竖拿时再扣顶上安全区，底部不扣（`flutter/lib/models/model.dart:2339-2374`）。Snug 照此声明（`RustDeskRemote.viewport`）：
 
-- 手机竖拿：只让开顶上传感器那一条，扣完仍比 2:1 长，Snug 照样夹到 2:1，等于不扣
+- 手机竖拿：只让开顶上传感器那一条，比 2:1 长的直板手机扣完仍比 2:1 长，Snug 照样夹到 2:1，等于不扣（`RustDeskViewportTests`）；不到 2:1 又有前摄的屏（折叠屏内外屏、iPhone Duo 外屏）左右略有黑边，挖孔高度未验证
 - 手机横拿：左右安全区，带灵动岛的 iPhone 各约 62 点，声明共 124 点；安卓只让开挖孔那一侧，比声明的少，略有黑边
 - 平板：iPad 隐藏状态栏后顶上没有安全区，不扣
 - 底部工具栏（显示器、键盘等图标那一排）默认显示，不参与上面的计算，盖在画面最下面一条上，右下角的按钮收起。Snug 不为它让位（源码推断，未实拍）
