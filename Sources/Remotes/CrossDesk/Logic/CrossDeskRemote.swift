@@ -8,6 +8,8 @@ import SnugCore
 package enum CrossDeskRemote {
     package static let bundleID = "cn.crossdesk.app"
     package static let verifiedVersion = "v1.7.8-1-20261201"
+    /// 空闲时重新登记屏的最低版本：更早的只在启动时登记，「重新连接」对它没用
+    package static let minimumVersion = [1, 7, 8]
     /// 被远程时注入鼠标事件的进程：主程序自己（CGEventPost，事件带 CROSSDES 记号）
     package static let injectorProcess = "CrossDesk"
     /// 有人远程时 CrossDesk 持有的电源断言名
@@ -17,6 +19,13 @@ package enum CrossDeskRemote {
     package static let identity = RemoteIdentity(logName: "CrossDesk", displayName: "CrossDesk", bundleIDs: [bundleID],
                                                 injector: InjectedEventSource(executableName: injectorProcess), normalizer: CrossDeskTouch.self,
                                                 screenDiscovery: .perConnection)
+
+    /// 这一版空闲时会不会重新登记屏（按 CFBundleShortVersionString，「v1.7.8-1-20261201」这种写法）；认不出为 nil
+    package static func relistsWhenIdle(version: String) -> Bool? {
+        let numbers = version.drop { !$0.isNumber }.prefix { $0.isNumber || $0 == "." }.split(separator: ".").compactMap { Int($0) }
+        guard numbers.count >= minimumVersion.count else { return nil }
+        return !numbers.lexicographicallyPrecedes(minimumVersion)
+    }
 
     /// 电源断言（进程号 → 断言名）里持「共享桌面」断言的进程，按进程号排
     package static func sharingOwners(in assertions: [Int32: [String]]) -> [Int32] {

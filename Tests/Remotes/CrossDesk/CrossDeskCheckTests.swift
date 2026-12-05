@@ -115,7 +115,7 @@ struct CrossDeskCheckTests {
     @Test("认屏：此刻在线的 Snug 屏不在 CrossDesk 最近一遍登记的里面、也没有空出来的格：连着时要重连，没人连着时是没重新登记；重建换了编号的落在空格上算选得到；只认最近一遍登记；登记的日志滚动掉了、没记下屏各自说明")
     func displaySeen() throws {
         let unseen = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(online: [367, 368]))))
-        #expect(unseen.status == .warn && unseen.detail.contains("#368") && unseen.detail.contains("1.7.8"))
+        #expect(unseen.status == .warn && unseen.detail.contains("#368") && unseen.detail.contains("本该"))
         let connected = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(sharingNow: [78275], online: [367, 368]))))
         #expect(connected.status == .info && connected.detail.contains("#368") && connected.detail.contains("重新连接"))
         let renumbered = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(online: [368]))))
@@ -135,6 +135,26 @@ struct CrossDeskCheckTests {
                                                         crossdesk("09:10:08.955", "macOS display discovered: index=1, display_id=368, name='Snug 手机屏'")]
         #expect(item("认屏", in: CrossDeskCheck.evaluate(facts(log: relisted, online: [368])))?.detail.contains("都有格子推") == true)
         #expect(item("认屏", in: CrossDeskCheck.evaluate(facts(log: [started] + session)))?.status == .warn)
+    }
+
+    @Test("认屏能力：1.7.8 及以上不单列；1.7.7 只在启动时登记、Snug 的重连提示对它没用，不通过；版本号认不出需留意")
+    func minimumVersion() throws {
+        #expect(item("认屏能力", in: CrossDeskCheck.evaluate(facts())) == nil)
+        #expect(item("认屏能力", in: CrossDeskCheck.evaluate(facts(version: "v1.10.0-20270101"))) == nil)
+        let old = try #require(item("认屏能力", in: CrossDeskCheck.evaluate(facts(version: "v1.7.7-20261124"))))
+        #expect(old.status == .fail && old.detail.contains("升级"))
+        #expect(item("认屏能力", in: CrossDeskCheck.evaluate(facts(version: "nightly")))?.status == .warn)
+        // 旧版选不到 Snug 的屏，「认屏」不说「重新连接即可」，指向升级
+        let unseen = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(version: "v1.7.7-20261124", sharingNow: [78275], online: [367, 368]))))
+        #expect(unseen.status == .warn && !unseen.detail.contains("重新连接即可") && unseen.detail.contains("认屏能力"))
+    }
+
+    @Test("认屏：Snug 屏选不到时，CrossDesk 没在运行、查不了有没有人连着，都不归到「没重新登记」")
+    func displayUnseenWhy() throws {
+        let stopped = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(processes: [], online: [367, 368]))))
+        #expect(stopped.status == .info && stopped.detail.contains("没在运行"))
+        let unknown = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(sharingNow: nil, online: [367, 368]))))
+        #expect(unknown.status == .info && unknown.detail.contains("会话信号"))
     }
 
     @Test("取证材料只放回看起点之后的原文，续行跟着上一行走")

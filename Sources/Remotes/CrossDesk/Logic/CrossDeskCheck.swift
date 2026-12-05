@@ -50,6 +50,7 @@ package enum CrossDeskCheck {
     package static func evaluate(_ f: Facts) -> [RemoteCheck.Item] {
         guard let version = f.version else { return [RemoteCheck.notInstalled(CrossDeskRemote.identity, bundleID: CrossDeskRemote.bundleID)] }
         var items = [RemoteCheck.installed(CrossDeskRemote.identity, version: version, verified: CrossDeskRemote.verifiedVersion, scope: "最近 \(f.hours) 小时")]
+        if let item = minimum(version) { items.append(item) }
         items.append(process(f))
         items.append(injector(f))
         items.append(sharing(f))
@@ -70,6 +71,19 @@ package enum CrossDeskCheck {
     }
 
     // MARK: 逐项
+
+    /// 1.7.8 起没人连着时重新登记屏，Snug 按每次连接时认屏对待它；更早的只在启动时登记（达标的不单列）
+    private static func minimum(_ version: String) -> RemoteCheck.Item? {
+        switch CrossDeskRemote.relistsWhenIdle(version: version) {
+        case true?:
+            return nil
+        case false?:
+            return RemoteCheck.Item(status: .fail, title: "认屏能力",
+                                    detail: "\(version) 只在启动时登记屏：远程中新建的 Snug 屏要重启 CrossDesk 才选得到，Snug 的重连提示对它没用；请升级到 1.7.8 及以上")
+        case nil:
+            return RemoteCheck.Item(status: .warn, title: "认屏能力", detail: "版本号 \(version) 认不出，看不出是不是 1.7.8 及以上（1.7.8 起没人连着时重新登记屏）")
+        }
+    }
 
     private static func process(_ f: Facts) -> RemoteCheck.Item {
         guard !f.processes.isEmpty else {
@@ -166,14 +180,21 @@ package enum CrossDeskCheck {
         }
         let unseen = snug.filter(unreachable.contains)
         guard unseen.isEmpty else {
-            let screens = unseen.map { "#\($0)" }.joined(separator: "、")
-            // 远程中不重新登记，选不到是常态；没人连着还没登记上，说明 CrossDesk 空闲时没重新登记
-            guard f.sharingNow?.isEmpty == false else {
-                return RemoteCheck.Item(status: .warn, title: "认屏",
-                                        detail: "\(when)登记了 \(list)，此刻在线的 Snug 屏 \(screens) 不在里面：没人连着时 CrossDesk 本该重新登记，确认它是 1.7.8 及以上")
+            let missing = "\(when)登记了 \(list)，此刻在线的 Snug 屏 \(unseen.map { "#\($0)" }.joined(separator: "、")) 不在里面"
+            guard f.version.flatMap(CrossDeskRemote.relistsWhenIdle) != false else {
+                return RemoteCheck.Item(status: .warn, title: "认屏", detail: "\(missing)：这一版只在启动时登记，见「认屏能力」")
             }
-            return RemoteCheck.Item(status: .info, title: "认屏",
-                                    detail: "\(when)登记了 \(list)，Snug 屏 \(screens) 是这次远程中建的，这次连接选不到：断开后 CrossDesk 会重新登记，重新连接即可")
+            guard !f.processes.isEmpty else {
+                return RemoteCheck.Item(status: .info, title: "认屏", detail: "\(missing)；CrossDesk 没在运行，启动时会重新登记，待下次核对")
+            }
+            guard let sharing = f.sharingNow else {
+                return RemoteCheck.Item(status: .info, title: "认屏", detail: "\(missing)；此刻查不了有没有人连着（见「会话信号」），看不出它该不该已经登记")
+            }
+            // 远程中不重新登记，选不到是常态；没人连着还没登记上，说明 CrossDesk 空闲时没重新登记
+            guard !sharing.isEmpty else {
+                return RemoteCheck.Item(status: .warn, title: "认屏", detail: "\(missing)：没人连着时 CrossDesk 本该在屏幕变了 2 秒后重新登记，却没登记上")
+            }
+            return RemoteCheck.Item(status: .info, title: "认屏", detail: "\(missing)：是这次远程中建的，这次连接选不到；断开后 CrossDesk 会重新登记，重新连接即可")
         }
         let renumbered = snug.filter { !current.values.contains($0) }
         guard renumbered.isEmpty else {

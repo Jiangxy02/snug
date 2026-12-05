@@ -14,6 +14,8 @@ package final class CrossDeskRemoteAdapter: RemoteAdapter {
     private var slots = CrossDeskSlots()
     /// 上一拍的 CrossDesk 进程；还没看过为 nil
     private var hosts: Set<Int32>?
+    /// 跑着的 CrossDesk 低于 1.7.8：只在启动时登记屏，重新连接也选不到新屏，不报选不到的屏（不然一直提示重连）
+    private var outdated = false
     private var tailFailed = false
 
     package init() {}
@@ -40,7 +42,9 @@ package final class CrossDeskRemoteAdapter: RemoteAdapter {
 
     /// 此刻在线、CrossDesk 却选不到的屏；没在运行、还没读到、读不到在线的屏为 nil
     private func unreachableDisplays() -> Set<DisplayID>? {
-        let now = Set(CrossDeskHost.processes().map(\.processIdentifier))
+        let running = CrossDeskHost.processes()
+        let now = Set(running.map(\.processIdentifier))
+        if hosts != now { noteVersions(running.compactMap(CrossDeskHost.version)) }
         if let before = hosts, before != now {
             // 换了进程从头读：新进程登记得晚时，它启动那几句可能早一拍已经读过了，只清格子的话这个实例就再也记不上
             tail = LogTail(url: CrossDeskLogs.current)
@@ -49,7 +53,7 @@ package final class CrossDeskRemoteAdapter: RemoteAdapter {
         }
         hosts = now
         // 没在运行就不读：读到的只是上一个实例的格子
-        guard !now.isEmpty else { return nil }
+        guard !now.isEmpty, !outdated else { return nil }
         do {
             let before = slots.displays
             for line in try tail.poll() { slots.take(line) }
@@ -62,5 +66,13 @@ package final class CrossDeskRemoteAdapter: RemoteAdapter {
         }
         guard let online = Screens.online() else { return nil }
         return slots.unreachable(online: Set(online))
+    }
+
+    private func noteVersions(_ versions: [String]) {
+        let old = versions.filter { CrossDeskRemote.relistsWhenIdle(version: $0) == false }
+        outdated = !old.isEmpty
+        if let version = old.first {
+            Log.error("CrossDesk \(version) 低于 1.7.8：只在启动时认屏，远程中新建的 Snug 屏要重启 CrossDesk 才选得到，请升级")
+        }
     }
 }

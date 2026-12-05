@@ -29,4 +29,15 @@ struct CrossDeskRemoteTests {
         #expect(CrossDeskRemote.observation(sharing: [], unreachable: [400]).unreachableDisplays == nil)
         #expect(CrossDeskRemote.observation(sharing: nil, unreachable: [400]).unreachableDisplays == nil)
     }
+
+    @Test("空闲时重新登记屏要 1.7.8 及以上：按版本号前三段比，后面的修订号、日期不看；认不出为 nil")
+    func relistsWhenIdle() {
+        #expect(CrossDeskRemote.relistsWhenIdle(version: "v1.7.8-1-20261201") == true)
+        #expect(CrossDeskRemote.relistsWhenIdle(version: "v1.7.8-20261201") == true)
+        #expect(CrossDeskRemote.relistsWhenIdle(version: "1.10.0") == true)
+        #expect(CrossDeskRemote.relistsWhenIdle(version: "v1.7.7-20261124") == false)
+        #expect(CrossDeskRemote.relistsWhenIdle(version: "v1.7.6-20261112") == false)
+        #expect(CrossDeskRemote.relistsWhenIdle(version: "v2") == nil)
+        #expect(CrossDeskRemote.relistsWhenIdle(version: "") == nil)
+    }
 }

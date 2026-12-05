@@ -9,6 +9,11 @@ enum CrossDeskHost {
         NSRunningApplication.runningApplications(withBundleIdentifier: CrossDeskRemote.bundleID).filter { !$0.isTerminated }
     }
 
+    /// 这个进程的 CrossDesk 是哪一版（它自己包里的 CFBundleShortVersionString）；读不到为 nil
+    static func version(of app: NSRunningApplication) -> String? {
+        app.bundleURL.flatMap { Bundle(url: $0)?.infoDictionary?["CFBundleShortVersionString"] as? String }
+    }
+
     struct AssertionsUnreadable: Error, CustomStringConvertible {
         let code: IOReturn
         var description: String { "IOPMCopyAssertionsByProcess 返回 \(String(format: "0x%08x", code))" }
