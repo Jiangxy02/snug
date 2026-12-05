@@ -85,7 +85,7 @@ Follow the column for your remote desktop app; after the first setup, connect as
 | 1. Remote app | Install [UU Remote](https://uuyc.163.com/) on the Mac and the phone | Install [CrossDesk](https://github.com/kunkundi/crossdesk) on the Mac and the phone (1.7.8 or later on the Mac) | Install [AskLink](https://www.asklink.com) on the Mac and the phone | Install [RustDesk](https://github.com/rustdesk/rustdesk) on the Mac and the phone, and enter your self-hosted ID server and Key; see [Self-hosted server](docs/remotes/rustdesk/self-hosted.md) (in Chinese) |
 | 2. Snug | Install and open Snug on the Mac; grant the Accessibility permission as the welcome window guides (renamed in macOS 27) | Same | Same | Same |
 | 3. Screens | Nothing to do; created on connection | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online | Same | Nothing to do; created on connection |
-| 4. Phone | Nothing to do | In the floating menu, choose Absolute Mouse (Relative mouse by default); after each connection, tap Hide mouse | After each connection, set the input mode to touch (cursor by default) | Tap the hand icon in the remote toolbar and choose Touch mode (Mouse mode by default); the choice is remembered |
+| 4. Phone | Nothing to do | In the floating menu, tap Relative mouse to switch to Absolute Mouse (the button shows the current mode; the choice is remembered); after each connection, tap Hide mouse | After each connection, set the input mode to touch (cursor by default) | Tap the hand icon in the remote toolbar and choose Touch mode (Mouse mode by default); the choice is remembered |
 | 5. Connect | Connect to the Mac and choose "Snug 手机屏" in the screen list | Connect to the Mac and choose "Snug 手机屏" from the displays in the floating menu | Connect to the Mac, switch displays in the control panel, and choose the last one (the list shows no screen names) | Connect to the Mac, switch displays from the display menu, and choose the last one (the menu shows only numbers) |
 | 6. Use | The phone screen shows the App Library; tap an app or window to fill the screen | Same; on Android, selecting text by dragging is unavailable; see [Native Gestures](#native-gestures) | Same; scroll by holding for about half a second, then dragging; see [Native Gestures](#native-gestures) | Same; selecting text by dragging is unavailable; see [Native Gestures](#native-gestures) |
 
@@ -221,12 +221,12 @@ Remote desktop mobile clients mostly follow trackpad gesture conventions; on tou
 | Touch | UU Remote alone | Snug · UU Remote, CrossDesk | Snug · AskLink | Snug · RustDesk |
 | :--- | :--- | :--- | :--- | :--- |
 | One-finger swipe | Mouse drag, prone to accidental text selection | Scrolling, with momentum | Unavailable: AskLink uses it to pan its view | Scrolling, with momentum |
-| Long-press, then drag | Mouse drag | Text selection | Scrolling, with momentum | Unavailable: RustDesk sends a right-click on long-press and does not send the drag |
-| Long-press, then release | Regular click | Context menu | Context menu (hold for about 1 second) | Context menu (appears after holding about half a second) |
+| Long-press, then drag | Mouse drag | Text selection (unavailable with CrossDesk on Android) | Scrolling, with momentum | Unavailable: RustDesk sends a right-click on long-press and does not send the drag |
+| Long-press, then release | Regular click | Context menu (with CrossDesk on Android, appears after holding about 0.4 seconds) | Context menu (hold for about 1 second) | Context menu (appears after holding about half a second) |
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-demo.2cee4e81.webp" width="30%" alt="Live demo: opening a window, typing commands on the pop-up keyboard, resuming a session, one-finger scrolling, returning to the list"> <img src="https://dl.zephyrxiang.com/snug/media/phone-context-menu.997dd70f.png" width="30%" alt="Long-press context menu"><br><sub>One-finger scrolling · Long-press context menu</sub></p>
 
-Required phone settings: Absolute Mouse with the virtual mouse hidden in CrossDesk, touch input mode in AskLink, Touch mode in RustDesk; see [Quick Start](#quick-start). On Android, CrossDesk sends a right-click after a long-press of about 0.4 seconds and does not send the drag that follows, so selecting text by dragging is unavailable.
+Required phone settings: Absolute Mouse with the virtual mouse hidden in CrossDesk, touch input mode in AskLink, Touch mode in RustDesk; see [Quick Start](#quick-start). On Android, CrossDesk sends a right-click on a long-press (about 0.4 seconds, following the system long-press timeout) and does not send the drag that follows.
 
 ### Text Enlargement
 

@@ -18,7 +18,7 @@
 - [多屏](project-multi-screen.md) — 三条原则、拍板、UU 与 macOS 实测、没做完的、开着的需求与 bug（#67 没看）；设计记录在 git 历史里
 - [分辨率](project-resolution.md) — #54、#66：11-27 拍板的交互与范围，随 2.10.0 发布、issue 已关；面板变小定为接受；还差真手机上试单指滑动
 - [远控适配层](project-remote-adapter.md) — 已接 UU、CrossDesk、连连控、RustDesk，核心不认识任何一家；两类认屏（atLaunch 已删）、推流部件共用；接入指南 docs/remotes；约定、门禁、技术债
-- [CrossDesk（PR #58）](project-crossdesk.md) — 2.8.0 起支持；12-05 按 1.7.8 改成每次连接时认屏、补上安卓手势（分支未合并）；#75 方案待定、#62 等对方、#67 没看
+- [CrossDesk（PR #58）](project-crossdesk.md) — 2.8.0 起支持；12-05 按 1.7.8 改成每次连接时认屏、补上安卓手势（随下一版发布）；#75 方案待定、#62 等对方、#67 没看
 - [连连控（AskLink）](project-asklink.md) — 随 2.11.0 发布；按住再拖成滚动、每次连接时认屏（15 秒内重连）；「提前准备」不替人打开、靠开关说明讲清；手机弹粘贴提示是连连控读剪贴板
 - [向日葵官方适配](project-sunlogin-port.md) — skyvense/snug-sunlogin，主人定称「向日葵官方适配」、答应放醒目位置；与个人社区移植分开写
 - [界面原型与令牌](project-ui-redesign.md) — 界面以 design/prototype 为准、令牌在 design/design-tokens.json；先改原型再改代码

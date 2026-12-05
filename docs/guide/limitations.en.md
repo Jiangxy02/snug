@@ -30,7 +30,7 @@ Snug's known limitations and their workarounds, listed as general and per remote
 | CrossDesk 1.7.8 or later required on the Mac | Version 1.7.7 and earlier detect displays only at launch, so Snug's screens show up only after restarting CrossDesk; Snug no longer handles older versions separately |
 | Displays detected only when connecting | With 「提前准备虚拟屏」 on, the screen can be chosen right on connection. Without it, Snug creates its screen after the connection is made, so this connection's display menu leaves it out, and the menu bar shows 「重新连接 CrossDesk 以识别新屏幕」 (reconnect CrossDesk to detect new screens); reconnect within 15 seconds of disconnecting to choose it |
 | Absolute Mouse required, with the virtual mouse hidden | In Relative mouse mode, a one-finger drag only moves the pointer, and Snug does not translate it. From 1.7.8, a virtual mouse appears by default on every connection; while it shows, taps land at its arrow tip, not under the finger, so tap Hide mouse in the floating menu |
-| No drag-selecting text on Android | After a hold of about 0.4 seconds, the phone app treats it as a long-press and sends a right-click; the drag that follows is not sent to the Mac, so Snug has nothing to convert. To select text, double-tap a word, or use Copy or Select All in the context menu |
+| No drag-selecting text on Android | After a hold of about 0.4 seconds (the Android default long-press timeout, adjustable in Accessibility settings), the phone app treats it as a long-press and sends a right-click; the drag that follows is not sent to the Mac, so Snug has nothing to convert. To select text, double-tap a word, or use Copy or Select All in the context menu |
 
 More details: [CrossDesk adapter](../remotes/crossdesk/README.md) (in Chinese).
 

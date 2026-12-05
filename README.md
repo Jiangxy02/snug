@@ -87,7 +87,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 | 1. 远控 | Mac 与手机均安装 [UU远程](https://uuyc.163.com/) | Mac 与手机均安装 [CrossDesk](https://github.com/kunkundi/crossdesk)，Mac 端须 1.7.8 及以上 | Mac 与手机均安装 [连连控](https://www.asklink.com) | Mac 与手机均安装 [RustDesk](https://github.com/rustdesk/rustdesk)，并填入自建的 ID 服务器与 Key，参见[自建服务器](docs/remotes/rustdesk/self-hosted.md) |
 | 2. Snug | 在 Mac 上安装并打开 Snug，按欢迎页授予辅助功能权限（macOS 27 起名为「设备控制和数据访问」） | 同左 | 同左 | 同左 |
 | 3. 屏幕 | 无需操作，连接后自动建立 | 在设置「屏幕」页开启「提前准备虚拟屏」，屏幕随即上线 | 同左 | 无需操作，连接后自动建立 |
-| 4. 手机 | 无需操作 | 在悬浮菜单中选「绝对鼠标」（默认为「相对鼠标」）；每次连接后点「收起鼠标」 | 每次连接后，输入模式选「触控」（默认为「光标」） | 在远程画面工具栏的手形图标中选「触屏模式」（默认为「鼠标模式」），选定后保留 |
+| 4. 手机 | 无需操作 | 在悬浮菜单中点「相对鼠标」，切换为「绝对鼠标」（按钮显示当前模式，选定后保留）；每次连接后点「收起鼠标」 | 每次连接后，输入模式选「触控」（默认为「光标」） | 在远程画面工具栏的手形图标中选「触屏模式」（默认为「鼠标模式」），选定后保留 |
 | 5. 连接 | 连接 Mac，在屏幕列表中选择「Snug 手机屏」 | 连接 Mac，在悬浮菜单的「显示器」中选择「Snug 手机屏」 | 连接 Mac，在控制面板中切换显示器，选末尾一项（列表不显示屏名） | 连接 Mac，在显示器菜单中切换，选末尾一项（菜单仅显示序号） |
 | 6. 使用 | 手机屏显示 App 资源库，轻点 App 或窗口即铺满全屏 | 同左；安卓端拖选文字不可用，参见[原生手势](#原生手势) | 同左；滚动为按住约半秒再拖，参见[原生手势](#原生手势) | 同左；拖选文字不可用，参见[原生手势](#原生手势) |
 
@@ -223,12 +223,12 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 | 触屏操作 | UU远程 原版 | Snug · UU远程、CrossDesk | Snug · 连连控 | Snug · RustDesk |
 | :--- | :--- | :--- | :--- | :--- |
 | 单指滑动 | 鼠标拖拽，易误选文字 | 页面滚动，松手保留惯性 | 不可用：连连控用于平移画面 | 页面滚动，松手保留惯性 |
-| 长按后拖动 | 鼠标拖拽 | 拖选文字 | 页面滚动，松手保留惯性 | 不可用：RustDesk 长按即发右键，之后的拖动不发送 |
-| 长按松开 | 普通点击 | 右键菜单 | 右键菜单（按住约 1 秒） | 右键菜单（按住约半秒即弹出） |
+| 长按后拖动 | 鼠标拖拽 | 拖选文字（CrossDesk 安卓端不可用） | 页面滚动，松手保留惯性 | 不可用：RustDesk 长按即发右键，之后的拖动不发送 |
+| 长按松开 | 普通点击 | 右键菜单（CrossDesk 安卓端按住约 0.4 秒即弹出） | 右键菜单（按住约 1 秒） | 右键菜单（按住约半秒即弹出） |
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-demo.2cee4e81.webp" width="30%" alt="实机演示：打开窗口、弹出键盘输入命令、恢复会话、单指滚动、返回列表"> <img src="https://dl.zephyrxiang.com/snug/media/phone-context-menu.997dd70f.png" width="30%" alt="长按调出右键菜单"><br><sub>单指滚动 · 长按调出右键菜单</sub></p>
 
-手机端须选：CrossDesk「绝对鼠标」并收起虚拟鼠标，连连控「触控」，RustDesk「触屏模式」；参见 [快速上手](#quick-start)。CrossDesk 安卓端长按约 0.4 秒即发右键，之后的拖动不发送，拖选文字不可用。
+手机端须选：CrossDesk「绝对鼠标」并收起虚拟鼠标，连连控「触控」，RustDesk「触屏模式」；参见 [快速上手](#quick-start)。CrossDesk 安卓端长按即发右键（约 0.4 秒，随系统的长按时限），之后的拖动不发送。
 
 ### 字号放大
 
