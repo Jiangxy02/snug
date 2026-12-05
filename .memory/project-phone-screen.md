@@ -1,6 +1,6 @@
 ---
 name: project-phone-screen
-description: 实测坑（代码注释和 docs 没写的）：UU 更新先跑 remote-check uu；UU 推流与恢复模式的规律、看推哪块屏；系统按「这组屏幕」记模式；真机自测只从访达重开正式版；ColorSync；资源库与关窗的 App 实测
+description: 实测坑（代码注释和 docs 没写的）：UU 更新先跑 remote-check uu；UU 推流与恢复模式的规律、看推哪块屏；系统按「这组屏幕」记模式；真机自测只从访达重开正式版；ColorSync；Snug 屏变暗先查调光软件；资源库与关窗的 App 实测
 metadata:
   node_type: memory
   type: project
@@ -49,6 +49,8 @@ metadata:
 **程序坞搬家实测**（12-02，结论在 how-it-works「程序坞不移入」）：合成 `mouseMoved` 投 HID 层、停在屏最下面一行就能复现，约 0.27 秒搬过去，不用真手机。程序坞在哪块屏看 Dock 进程第 20 层那扇铺满整屏的窗口，`CoreDockGetRect` 会给旧值。在外接屏左下角压不动，推测是触发区只在程序坞那一段宽度内，不代表没有触发条件。改程序坞位置要 `killall Dock`，重启后它可能落到别的屏；测完 `defaults delete com.apple.dock orientation`，再把它搬回来。设主屏的实测要主人点头（会把主屏上的窗口换到 Snug 屏）：先列窗口，测试配置里写 `mainScreen` 加 `keepScreensReady` 直接起测试版，不过确认框；退出测试版时 Snug 自己摆回排布、撤屏，测完对一遍窗口（12-03 这样测过，全部复原）。**侧边**（12-03）：程序坞放左右两侧时落在紧贴主屏那条侧边的屏上（上下错开也算；主屏上下方的、隔空当的接不走），2.12.1 当时漏看了「改到左侧后程序坞已在 Snug 屏上」。换方向用 `CoreDockSetOrientationAndPinning`（同系统设置、不重启程序坞）；`UserDefaults(suiteName: "com.apple.dock")` 的 KVO 收得到别的进程改方向，要先读一次再订阅。CG 摆屏只在叠上时改位置，留空当照样接受。zsh 里 `$var` 不按空格拆参数，传坐标用 `${=var}`
 
 **ColorSync**：每块屏用固定身份（`ScreenConfig.serials`，新屏从 `AppConfig.serialBase` 起），实验屏用 999_000_001 起。colorsyncd 占 CPU 时先数 `/Library/ColorSync/Profiles/Displays/` 下 Snug 的 ICC 有没有变多。删 `.icc` 只给清单和命令，主人自己 sudo
+
+**Snug 屏变暗先查调光软件**（#87，12-05 关）：Lunar、BetterDisplay 这类软件会把 Snug 屏也当显示器管，盖一层半透明黑来软件调光。判法：Mac 上截的 Snug 屏就暗、且菜单栏右上的系统录屏紫点没暗，就是屏上盖了遮罩（色彩配置、伽马会连紫点一起暗）。在那款软件里把 Snug 屏亮度拉到 100% 即可
 
 **屏幕与 App 实测**
 - 命令行进程读不到它启动后才出现的虚拟屏的模式，每次读都要新起子进程
