@@ -59,6 +59,6 @@ metadata:
 - 「打开文件」面板报成标准窗口，按 Cancel 只能用辅助功能；收进菜单栏的 App 不报窗口时唤回不出来；后台启动、没激活过的文本编辑「新建窗口」建出来不显示
 - 「新建窗口」菜单名和快捷键照抄在 `NewWindowMenuTests`，别凭 ⌘N 猜
 
-**窗口在 Snug 之外关掉**（#14 仍开着，等报告人验收）：App 关窗当场就存下手机屏上的样子。字号存哪：Ghostty 存窗格、关了就没；终端、iTerm2 跟窗口；VS Code、Cursor 按工作区（尺寸会被重设、缩放还在）；Zed 全 App 共用、只在内存。测 VS Code 用 `code --user-data-dir <短路径>`（socket 路径超 103 字符起不来，用 `$TMPDIR`）；Electron 要先设 `AXManualAccessibility=true`
+**窗口在 Snug 之外关掉**（#14，2.4.2 修好，12-05 久无回音已关）：App 关窗当场就存下手机屏上的样子。字号存哪：Ghostty 存窗格、关了就没；终端、iTerm2 跟窗口；VS Code、Cursor 按工作区（尺寸会被重设、缩放还在）；Zed 全 App 共用、只在内存。测 VS Code 用 `code --user-data-dir <短路径>`（socket 路径超 103 字符起不来，用 `$TMPDIR`）；Electron 要先设 `AXManualAccessibility=true`
 
 相关：[[project-product]]、[[project-multi-screen]]

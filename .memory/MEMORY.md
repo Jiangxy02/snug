@@ -14,10 +14,10 @@
 - [UU远程 VIP 与别家远控](project-uu-vip.md) — 12-01 起多屏、虚拟屏纳入 VIP：对外立场以 README 为准、免费版不实测；接不接别家逐家由主人定（连连控 11-30 接入；RustDesk 12-03 随 2.14.0 发布、只支持自建服务器；独立仓 rustdesk-snug 只进社区移植）
 - [#74 面板残留（未复现）](project-issue74.md) — 远程结束后资源库残影浮在主屏：是我们的 bug，「睡着时撤屏」12-03 实测没复现；12-03 已回复要版本、机型和日志，等对方
 - [无显示器的 Mac（issue #8，已关）](project-headless-mac.md) — 手机屏会顶掉默认屏；退出入口已发布（各家都撤屏），替身主屏方案已定、缺实机验证
-- [多屏](project-multi-screen.md) — 三条原则、拍板、UU 与 macOS 实测、没做完的、开着的需求与 bug（#67 没看）；设计记录在 git 历史里
+- [多屏](project-multi-screen.md) — 三条原则、拍板、UU 与 macOS 实测、没做完的、开着的需求与 bug（#67 等材料）；设计记录在 git 历史里
 - [分辨率](project-resolution.md) — #54、#66：11-27 拍板的交互与范围，随 2.10.0 发布、issue 已关；面板变小定为接受；还差真手机上试单指滑动
 - [远控适配层](project-remote-adapter.md) — 已接 UU、CrossDesk、连连控、RustDesk，核心不认识任何一家；两类认屏（atLaunch 已删）、推流部件共用；接入指南 docs/remotes；约定、门禁、技术债
-- [CrossDesk（PR #58）](project-crossdesk.md) — 2.8.0 起支持；2.15.0 按 1.7.8 改成每次连接时认屏、补上安卓手势，#75 按「适配远控」修好；#62、#75 已关；#67 没看
+- [CrossDesk（PR #58）](project-crossdesk.md) — 2.8.0 起支持；2.15.0 按 1.7.8 改成每次连接时认屏、补上安卓手势，#75 按「适配远控」修好；#62、#75 已关；#67 等材料
 - [连连控（AskLink）](project-asklink.md) — 随 2.11.0 发布；按住再拖成滚动、每次连接时认屏（15 秒内重连）；「提前准备」不替人打开、靠开关说明讲清；手机弹粘贴提示是连连控读剪贴板
 - [向日葵官方适配](project-sunlogin-port.md) — skyvense/snug-sunlogin，主人定称「向日葵官方适配」、答应放醒目位置；与个人社区移植分开写
 - [界面原型与令牌](project-ui-redesign.md) — 界面以 design/prototype 为准、令牌在 design/design-tokens.json；先改原型再改代码
