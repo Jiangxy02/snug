@@ -1,5 +1,5 @@
 // CrossDesk 的适配器：每拍查一次电源断言判在场（见 CrossDeskRemote），同步；
-// 再看一眼日志新长出来的行，跟着 CrossDesk 各格推哪块屏（它只在启动时认屏，见 CrossDeskSlots），推算此刻选不到哪几块
+// 再看一眼日志新长出来的行，跟着 CrossDesk 各格推哪块屏（它每次连接时认屏，见 CrossDeskSlots），推算这次连接选不到哪几块
 import Foundation
 import RemoteCrossDesk
 import SnugCore

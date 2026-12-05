@@ -31,6 +31,19 @@ struct CrossDeskSlotsTests {
         #expect(rolled.displays == [0: 1, 2: 367])
     }
 
+    @Test("1.7.8 空闲时重新登记：从 index=0 起整批再写一遍，不带 Logger initialized；读到 index=0 从头记，屏变少时多出来的格不留")
+    func idleRelisting() {
+        var slots = CrossDeskSlots()
+        for l in [started, found(0, 1), found(1, 5), found(2, 151)] { slots.take(l) }
+        // 12-05 实测：远程中建了 #152，断开那一拍重新登记 4 块
+        for l in [found(0, 1), found(1, 5), found(2, 151), found(3, 152)] { slots.take(l) }
+        #expect(slots.displays == [0: 1, 1: 5, 2: 151, 3: 152])
+        // 撤了 #151：还在的留在原来那格，后面的往前挪
+        for l in [found(0, 1), found(1, 5), found(2, 152)] { slots.take(l) }
+        #expect(slots.displays == [0: 1, 1: 5, 2: 152])
+        #expect(slots.unreachable(online: [1, 5, 152]) == [])
+    }
+
     @Test("选不到哪些屏：格子推的还在线的都选得到；新屏不多于推着已下线屏的格（Snug 重启换了编号）按序号落上去也选得到；多了一律算选不到；没读到为 nil")
     func unreachable() {
         var slots = CrossDeskSlots()

@@ -56,7 +56,7 @@ package enum CrossDeskCheck {
         items.append(phrases(f))
         let lines = f.log.map { $0.compactMap { CrossDeskLogLine($0[...]) } }
         items.append(sessions(lines, f))
-        if let lines, let item = displays(CrossDeskLogLine.lastInstance(lines), f) { items.append(item) }
+        if let lines, let item = displays(CrossDeskLogLine.lastListing(lines), f) { items.append(item) }
         return items
     }
 
@@ -146,35 +146,41 @@ package enum CrossDeskCheck {
         return String(format: "；断开到放断言最长 %.1f 秒（Snug 收尾晚这么久）", longest)
     }
 
-    /// CrossDesk 只在启动时认屏：此刻在线的 Snug 屏没有格子推、也落不到推着已下线屏的格上，就选不到（规则见 CrossDeskSlots）
-    private static func displays(_ instance: ArraySlice<CrossDeskLogLine>, _ f: Facts) -> RemoteCheck.Item? {
-        guard let start = instance.first, start.event == .started else {
-            return RemoteCheck.Item(status: .info, title: "认屏", detail: "CrossDesk 最近一次启动的日志已滚动掉，看不出它认到了哪几块屏")
+    /// CrossDesk 每次连接时认屏：此刻在线的 Snug 屏没有格子推、也落不到推着已下线屏的格上，就选不到（规则见 CrossDeskSlots）
+    private static func displays(_ listing: ArraySlice<CrossDeskLogLine>, _ f: Facts) -> RemoteCheck.Item? {
+        guard let start = listing.first, start.startsListing else {
+            return RemoteCheck.Item(status: .info, title: "认屏", detail: "CrossDesk 最近一遍登记屏的日志已滚动掉，看不出它认到了哪几块屏")
         }
         var slots = CrossDeskSlots()
-        instance.forEach { slots.take($0) }
-        let when = "CrossDesk \(start.date(in: f.timeZone).map { RemoteCheck.clock($0, in: f.timeZone) } ?? String(start.stamp)) 启动时"
+        listing.forEach { slots.take($0) }
+        let when = "CrossDesk \(start.date(in: f.timeZone).map { RemoteCheck.clock($0, in: f.timeZone) } ?? String(start.stamp)) "
         guard let current = slots.displays, let unreachable = slots.unreachable(online: f.onlineDisplays) else {
-            return RemoteCheck.Item(status: .warn, title: "认屏", detail: "\(when)没记下认到的屏：日志写法可能改了，认不出它看没看到 Snug 的屏")
+            return RemoteCheck.Item(status: .warn, title: "认屏", detail: "\(when)启动后没记下登记的屏：日志写法可能改了，认不出它看没看到 Snug 的屏")
         }
-        let found = instance.compactMap { if case .displayFound(let index, let display, _) = $0.event { (index, display) } else { nil } }
+        let found = listing.compactMap { if case .displayFound(let index, let display, _) = $0.event { (index, display) } else { nil } }
         let moved = current.filter { slot in found.first { $0.0 == slot.key }?.1 != slot.value }.sorted { $0.key < $1.key }
         let list = found.map { "#\($0.1)" }.joined(separator: "、") + moved.map { "，第 \($0.key) 格后来改推 #\($0.value)" }.joined()
         let snug = f.onlineSnugDisplays.sorted()
         guard !snug.isEmpty else {
-            return RemoteCheck.Item(status: .info, title: "认屏", detail: "\(when)认到 \(list)；此刻没有 Snug 的屏，待下次核对")
+            return RemoteCheck.Item(status: .info, title: "认屏", detail: "\(when)登记了 \(list)；此刻没有 Snug 的屏，待下次核对")
         }
         let unseen = snug.filter(unreachable.contains)
         guard unseen.isEmpty else {
-            return RemoteCheck.Item(status: .warn, title: "认屏",
-                                    detail: "\(when)认到 \(list)，此刻在线的 Snug 屏 \(unseen.map { "#\($0)" }.joined(separator: "、")) 没有格子推、也没有空出来的格：CrossDesk 选不到它，要重启 CrossDesk")
+            let screens = unseen.map { "#\($0)" }.joined(separator: "、")
+            // 远程中不重新登记，选不到是常态；没人连着还没登记上，说明 CrossDesk 空闲时没重新登记
+            guard f.sharingNow?.isEmpty == false else {
+                return RemoteCheck.Item(status: .warn, title: "认屏",
+                                        detail: "\(when)登记了 \(list)，此刻在线的 Snug 屏 \(screens) 不在里面：没人连着时 CrossDesk 本该重新登记，确认它是 1.7.8 及以上")
+            }
+            return RemoteCheck.Item(status: .info, title: "认屏",
+                                    detail: "\(when)登记了 \(list)，Snug 屏 \(screens) 是这次远程中建的，这次连接选不到：断开后 CrossDesk 会重新登记，重新连接即可")
         }
         let renumbered = snug.filter { !current.values.contains($0) }
         guard renumbered.isEmpty else {
             return RemoteCheck.Item(status: .ok, title: "认屏",
-                                    detail: "\(when)认到 \(list)；Snug 屏 \(renumbered.map { "#\($0)" }.joined(separator: "、")) 是重建后换的编号，按序号落在空出来的格上，选得到")
+                                    detail: "\(when)登记了 \(list)；Snug 屏 \(renumbered.map { "#\($0)" }.joined(separator: "、")) 是重建后换的编号，按序号落在空出来的格上，选得到")
         }
-        return RemoteCheck.Item(status: .ok, title: "认屏", detail: "\(when)认到 \(list)，此刻在线的 Snug 屏都有格子推")
+        return RemoteCheck.Item(status: .ok, title: "认屏", detail: "\(when)登记了 \(list)，此刻在线的 Snug 屏都有格子推")
     }
 
 }

@@ -1,6 +1,6 @@
 // CrossDesk 日志里 Snug 认的几句。日志在 ~/Library/Logs/CrossDesk/crossdesk.log（spdlog，5MB 滚动，留 3 份旧的），
 // 一行：[yyyy-MM-dd HH:mm:ss.SSS] [crossdesk] [级别] [源文件:行] 内容，时间是本机的本地时间，自己那句 Logger initialized 不带源文件。
-// Snug 判在场不看日志（看电源断言，见 CrossDeskRemote）；日志只拿来自检（CrossDeskCheck）和推算 CrossDesk 选得到哪几块屏
+// Snug 判在场不看日志（看电源断言，见 CrossDeskRemote）；日志拿来推算 CrossDesk 选得到哪几块屏（CrossDeskSlots）和自检（CrossDeskCheck）
 import Foundation
 import SnugCore
 
@@ -8,11 +8,11 @@ package struct CrossDeskLogLine: Equatable, Sendable {
     package enum Event: Equatable, Sendable {
         /// 一个 CrossDesk 实例写的第一句：实例的边界
         case started
-        /// 启动时认到的一块屏。CrossDesk 只在启动时认屏，之后建的屏它选不到
+        /// 登记的一块屏。每登记一遍（启动时、1.7.8 起空闲时屏幕变了）从 index=0 起每块一句，远程中不登记
         case displayFound(index: Int, display: DisplayID, name: String)
         /// 建了「共享桌面」的电源断言：开始被远程
         case sharingBegan
-        /// 放了这条断言：停止抓屏（可能比最后一台断开晚几秒）
+        /// 放了这条断言：最后一台断开后的下一拍
         case sharingEnded
         /// 最后一台控制端断开
         case lastControllerLeft
@@ -68,9 +68,17 @@ package struct CrossDeskLogLine: Equatable, Sendable {
         return calendar.date(from: parts).map { $0 + Double(digits[6]) / 1000 }
     }
 
-    /// 最近一个实例写的那几行：从尾部往前找最近的 started，找不到（滚动掉了）就是全部
-    package static func lastInstance(_ lines: [CrossDeskLogLine]) -> ArraySlice<CrossDeskLogLine> {
-        lines[(lines.lastIndex { $0.event == .started } ?? lines.startIndex)...]
+    /// 最近一遍登记起的那几行：从尾部往前找最近的实例开头或 index=0，找不到（滚动掉了）就是全部
+    package static func lastListing(_ lines: [CrossDeskLogLine]) -> ArraySlice<CrossDeskLogLine> {
+        lines[(lines.lastIndex { $0.startsListing } ?? lines.startIndex)...]
+    }
+
+    /// 新实例或新一遍登记的头一句：格子从这里从头记
+    package var startsListing: Bool {
+        switch event {
+        case .started, .displayFound(index: 0, _, _): true
+        default: false
+        }
     }
 
     private static func event(_ message: Substring) -> Event? {

@@ -22,4 +22,11 @@ struct CrossDeskRemoteTests {
         #expect(CrossDeskRemote.observation(sharing: []).evidence == "共享断言=无")
         #expect(CrossDeskRemote.observation(sharing: nil).evidence == "共享断言=查不了")
     }
+
+    @Test("选不到的屏只在有人连着时报：CrossDesk 每次连接时认屏，没人连着时下次连上会重新登记")
+    func unreachableOnlyWhilePresent() {
+        #expect(CrossDeskRemote.observation(sharing: [12], unreachable: [400]).unreachableDisplays == [400])
+        #expect(CrossDeskRemote.observation(sharing: [], unreachable: [400]).unreachableDisplays == nil)
+        #expect(CrossDeskRemote.observation(sharing: nil, unreachable: [400]).unreachableDisplays == nil)
+    }
 }

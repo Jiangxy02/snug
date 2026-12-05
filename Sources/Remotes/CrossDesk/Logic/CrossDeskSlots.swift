@@ -1,13 +1,14 @@
-// CrossDesk 各格此刻推哪块屏、此刻选不到哪几块。它只在启动时认一次屏（抓屏模块初始化时），认到几块就有几格，
-// 之后加的屏没有格子。开始推某一格时先按这格记的编号找，找不到就换成系统此刻屏幕列表里同一序号的那块（CrossDesk 1.7.7；
-// 11-23 实测 Snug 重启换了编号，日志 display mapping refreshed: slot=0, old_id=24, new_id=25，照样推到新屏）。
+// CrossDesk 各格此刻推哪块屏、此刻选不到哪几块。它每登记一遍屏（启动时；1.7.8 起还有空闲时屏幕变了的 2 秒后），
+// 就从 index=0 起每块写一句 display discovered，登记了几块就有几格，远程中不再登记，这次连接里后建的屏没有格子。
+// 开始推某一格时先按这格记的编号找，找不到就换成系统此刻屏幕列表里同一序号的那块
+// （11-23 实测 Snug 重启换了编号，日志 display mapping refreshed: slot=0, old_id=24, new_id=25，照样推到新屏）。
 // 推着的屏被撤掉时，约 2 秒后那格自动改推别的屏（同一句日志，11-23 实测落到内建屏上），那格就被占了。
-// 从日志里跟着读：系统部分把新追加的行一行行交进来，遇到实例开头（Logger initialized）就从头记
+// 从日志里跟着读：系统部分把新追加的行一行行交进来，遇到实例开头（Logger initialized）或新一遍登记（index=0）就从头记
 import SnugCore
 
 package struct CrossDeskSlots: Sendable {
-    /// 格号 → 此刻推的屏：启动时认到的是初值，之后某格改推别的屏跟着改；
-    /// 还没读到（刚启动还没认、启动那段已滚动掉、一块都没认到）为 nil
+    /// 格号 → 此刻推的屏：最近一遍登记的是初值，之后某格改推别的屏跟着改；
+    /// 还没读到（刚启动还没登记、那段已滚动掉、一块都没登记到）为 nil
     package private(set) var displays: [Int: DisplayID]?
 
     package init() {}
@@ -17,8 +18,9 @@ package struct CrossDeskSlots: Sendable {
     }
 
     package mutating func take(_ line: CrossDeskLogLine) {
+        if line.startsListing { displays = nil }
         switch line.event {
-        case .started: displays = nil
+        case .started: break
         case .displayFound(let index, let display, _): displays = (displays ?? [:]).merging([index: display]) { $1 }
         case .displayRemapped(let slot, let display): displays?[slot] = display
         case .sharingBegan, .sharingEnded, .lastControllerLeft: break

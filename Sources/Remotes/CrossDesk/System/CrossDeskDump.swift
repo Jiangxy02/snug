@@ -26,14 +26,14 @@ package enum CrossDeskDump {
         }
         print("会话观测：\(CrossDeskRemote.observation(sharing: owners).evidence)")
         print("日志：\(CrossDeskLogs.directory.path)")
-        // CrossDesk 只在启动时认屏：整份日志回放最近一次启动，各格此刻推的屏对照此刻的屏
-        let instance = CrossDeskLogLine.lastInstance((CrossDeskLogs.lines() ?? []).compactMap { CrossDeskLogLine($0[...]) })
-        print("最近一次启动（\(instance.first.map { String($0.stamp) } ?? "日志里没有")）认到的屏：")
-        for line in instance {
+        // 整份日志回放最近一遍登记（启动时或空闲时），各格此刻推的屏对照此刻的屏
+        let listing = CrossDeskLogLine.lastListing((CrossDeskLogs.lines() ?? []).compactMap { CrossDeskLogLine($0[...]) })
+        print("最近一遍登记（\(listing.first.map { String($0.stamp) } ?? "日志里没有")）的屏：")
+        for line in listing {
             if case .displayFound(let index, let display, let name) = line.event { print("  [\(index)] #\(display) \(name)") }
         }
         var whole = CrossDeskSlots()
-        instance.forEach { whole.take($0) }
+        listing.forEach { whole.take($0) }
         let online = Set(Screens.online() ?? [])
         let unreachable = { (slots: CrossDeskSlots) in
             slots.unreachable(online: online).map { $0.isEmpty ? "没有" : $0.sorted().map { "#\($0)" }.joined(separator: "、") } ?? "不知道"

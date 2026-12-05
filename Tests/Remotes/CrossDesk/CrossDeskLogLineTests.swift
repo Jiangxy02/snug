@@ -18,7 +18,7 @@ private let lines = """
 
 @Suite("CrossDesk 日志里 Snug 认的几句")
 struct CrossDeskLogLineTests {
-    @Test("认出实例开头、启动时认到的屏、共享断言的建和放、最后一台断开、某一格改推别的屏；别的句子不认")
+    @Test("认出实例开头、登记的屏、共享断言的建和放、最后一台断开、某一格改推别的屏；别的句子不认")
     func events() {
         let events = lines.map { CrossDeskLogLine($0)?.event }
         #expect(events == [
@@ -51,12 +51,16 @@ struct CrossDeskLogLineTests {
         #expect(abs(date.timeIntervalSince1970 - 1_795_395_833.951) < 0.0005)
     }
 
-    @Test("最近一个实例：从最后一个 Logger initialized 起；一个都没有就是全部")
-    func lastInstance() {
+    @Test("最近一遍登记：从最后一个 Logger initialized 或 index=0 起（1.7.8 空闲时重新登记不带 Logger initialized）；一个都没有就是全部")
+    func lastListing() {
         let parsed = lines.compactMap { CrossDeskLogLine($0) }
         let restarted = parsed + [CrossDeskLogLine(lines[0])!, CrossDeskLogLine(lines[3])!]
-        #expect(CrossDeskLogLine.lastInstance(restarted).map(\.event) == [.started, .displayFound(index: 1, display: 3, name: "JU24F160L")])
+        #expect(CrossDeskLogLine.lastListing(restarted).map(\.event) == [.started, .displayFound(index: 1, display: 3, name: "JU24F160L")])
+        let relisted = parsed + [CrossDeskLogLine(lines[2])!, CrossDeskLogLine(lines[3])!]
+        #expect(CrossDeskLogLine.lastListing(relisted).count == 2)
         let rotated = Array(parsed.dropFirst())
-        #expect(CrossDeskLogLine.lastInstance(rotated).count == rotated.count)
+        #expect(CrossDeskLogLine.lastListing(rotated).count == rotated.count)
+        let none = Array(parsed.suffix(3))
+        #expect(CrossDeskLogLine.lastListing(none).count == none.count)
     }
 }

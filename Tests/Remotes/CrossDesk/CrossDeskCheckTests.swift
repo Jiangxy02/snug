@@ -112,20 +112,28 @@ struct CrossDeskCheckTests {
         #expect(item("远程记录", in: CrossDeskCheck.evaluate(facts(log: old, snug: [])))?.detail.contains("没有远程") == true)
     }
 
-    @Test("认屏：此刻在线的 Snug 屏不在 CrossDesk 启动时认到的里面、也没有空出来的格要重启；重建换了编号的落在空格上算选得到；只认最近一次启动；启动的日志滚动掉了、没记下屏各自说明")
+    @Test("认屏：此刻在线的 Snug 屏不在 CrossDesk 最近一遍登记的里面、也没有空出来的格：连着时要重连，没人连着时是没重新登记；重建换了编号的落在空格上算选得到；只认最近一遍登记；登记的日志滚动掉了、没记下屏各自说明")
     func displaySeen() throws {
         let unseen = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(online: [367, 368]))))
-        #expect(unseen.status == .warn && unseen.detail.contains("#368") && unseen.detail.contains("重启 CrossDesk"))
+        #expect(unseen.status == .warn && unseen.detail.contains("#368") && unseen.detail.contains("1.7.8"))
+        let connected = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(sharingNow: [78275], online: [367, 368]))))
+        #expect(connected.status == .info && connected.detail.contains("#368") && connected.detail.contains("重新连接"))
         let renumbered = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(online: [368]))))
         #expect(renumbered.status == .ok && renumbered.detail.contains("#368") && renumbered.detail.contains("空出来的格"))
         // 推着 #367 时 Snug 撤屏，CrossDesk 那格改推了内建屏 #1：再建的 #368 没格子
         let remapped = [started] + displays + session + [crossdesk("09:20:00.000", "macOS display mapping refreshed: slot=1, old_id=367, new_id=1, stream='Display2'")]
         let lost = try #require(item("认屏", in: CrossDeskCheck.evaluate(facts(log: remapped, online: [368]))))
-        #expect(lost.status == .warn && lost.detail.contains("第 1 格后来改推 #1") && lost.detail.contains("重启 CrossDesk"))
+        #expect(lost.status == .warn && lost.detail.contains("第 1 格后来改推 #1"))
         let restarted = [started] + displays + session + ["[2026-11-23 09:20:00.000] [crossdesk] [info] Logger initialized", displays[0]]
         #expect(item("认屏", in: CrossDeskCheck.evaluate(facts(log: restarted)))?.status == .warn)
         #expect(item("认屏", in: CrossDeskCheck.evaluate(facts(online: [])))?.status == .info)
-        #expect(item("认屏", in: CrossDeskCheck.evaluate(facts(log: displays + session)))?.status == .info)
+        // 启动那句滚动掉了、登记的还在：照样核对；连登记的都滚动掉了才说明
+        #expect(item("认屏", in: CrossDeskCheck.evaluate(facts(log: displays + session)))?.status == .ok)
+        #expect(item("认屏", in: CrossDeskCheck.evaluate(facts(log: session)))?.status == .info)
+        // 1.7.8 空闲时重新登记（不带 Logger initialized）：按这一遍算
+        let relisted = [started] + displays + session + [crossdesk("09:10:08.955", "macOS display discovered: index=0, display_id=1, name='Built-in Retina Display'"),
+                                                        crossdesk("09:10:08.955", "macOS display discovered: index=1, display_id=368, name='Snug 手机屏'")]
+        #expect(item("认屏", in: CrossDeskCheck.evaluate(facts(log: relisted, online: [368])))?.detail.contains("都有格子推") == true)
         #expect(item("认屏", in: CrossDeskCheck.evaluate(facts(log: [started] + session)))?.status == .warn)
     }
 

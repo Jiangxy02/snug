@@ -9,12 +9,14 @@ struct CrossDeskDriver: RemoteDriver {
     let injectorPath = "/Applications/CrossDesk.app/Contents/MacOS/CrossDesk"
     let appBundleID = CrossDeskRemote.bundleID
 
+    /// 适配器不管在不在场都把格子推算出的屏交进来：没人连着时 observation 自己不报
     func idle() -> RemoteObservation {
-        CrossDeskRemote.observation(sharing: CrossDeskRemote.sharingOwners(in: [352: ["Powerd - Prevent sleep while display is on"], 78275: []]))
+        CrossDeskRemote.observation(sharing: CrossDeskRemote.sharingOwners(in: [352: ["Powerd - Prevent sleep while display is on"], 78275: []]),
+                                    unreachable: [400])
     }
 
     func unreadable() -> RemoteObservation {
-        CrossDeskRemote.observation(sharing: nil)
+        CrossDeskRemote.observation(sharing: nil, unreachable: [400])
     }
 
     func connected(controllers: [String]) -> RemoteObservation {
@@ -26,14 +28,14 @@ struct CrossDeskDriver: RemoteDriver {
         connected(controllers: [])
     }
 
-    /// CrossDesk 只在启动时认屏：认到的从日志里跟着读
+    /// CrossDesk 每次连接时认屏：最近一遍登记的从日志里跟着读，连着时报
     func reaching(listed: Set<DisplayID>, online: Set<DisplayID>) -> RemoteObservation? {
         var slots = CrossDeskSlots()
         slots.take("[2026-11-23 18:52:52.680] [crossdesk] [info] Logger initialized")
         for (index, id) in listed.sorted().enumerated() {
             slots.take("[2026-11-23 18:52:52.825] [crossdesk] [info] [x.mm:426] macOS display discovered: index=\(index), display_id=\(id), name='屏'")
         }
-        return CrossDeskRemote.observation(sharing: [], unreachable: slots.unreachable(online: online))
+        return CrossDeskRemote.observation(sharing: [78275], unreachable: slots.unreachable(online: online))
     }
 
     /// iOS 选「绝对鼠标」时：点、长按带一个手指处的移动，滑动只发不按键的移动。
