@@ -2,7 +2,7 @@ import Foundation
 import RemoteCrossDesk
 import Testing
 
-/// 取自本机 CrossDesk 的日志（1.7.6、1.7.7 两版写法相同；1.7.7 的源文件行号变了，不影响）
+/// 取自本机 CrossDesk 的日志（1.7.6 到 1.7.8 写法相同，只是源文件行号变了，不影响）
 private let lines = """
 [2026-11-23 18:52:52.680] [crossdesk] [info] Logger initialized
 [2026-11-23 18:52:52.680] [crossdesk] [info] Build identity: CrossDesk=acf678d (clean) MiniRTC=1a2b3c4 (clean)

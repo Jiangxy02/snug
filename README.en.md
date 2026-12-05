@@ -82,17 +82,17 @@ Follow the column for your remote desktop app; after the first setup, connect as
 
 | Step | <img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="20" align="absmiddle" alt=""> UU Remote | <img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="20" align="absmiddle" alt=""> CrossDesk | <img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="20" align="absmiddle" alt=""> AskLink | <img src="https://dl.zephyrxiang.com/snug/media/remote-rustdesk.a7c33629.png" width="20" align="absmiddle" alt=""> RustDesk |
 | :--- | :--- | :--- | :--- | :--- |
-| 1. Remote app | Install [UU Remote](https://uuyc.163.com/) on the Mac and the phone | Install [CrossDesk](https://github.com/kunkundi/crossdesk) on the Mac and the phone | Install [AskLink](https://www.asklink.com) on the Mac and the phone | Install [RustDesk](https://github.com/rustdesk/rustdesk) on the Mac and the phone, and enter your self-hosted ID server and Key; see [Self-hosted server](docs/remotes/rustdesk/self-hosted.md) (in Chinese) |
+| 1. Remote app | Install [UU Remote](https://uuyc.163.com/) on the Mac and the phone | Install [CrossDesk](https://github.com/kunkundi/crossdesk) on the Mac and the phone (1.7.8 or later on the Mac) | Install [AskLink](https://www.asklink.com) on the Mac and the phone | Install [RustDesk](https://github.com/rustdesk/rustdesk) on the Mac and the phone, and enter your self-hosted ID server and Key; see [Self-hosted server](docs/remotes/rustdesk/self-hosted.md) (in Chinese) |
 | 2. Snug | Install and open Snug on the Mac; grant the Accessibility permission as the welcome window guides (renamed in macOS 27) | Same | Same | Same |
-| 3. Screens | Nothing to do; created on connection | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online; then quit and reopen CrossDesk on the Mac | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online | Nothing to do; created on connection |
-| 4. Phone | Nothing to do | Set the mouse mode to absolute (relative by default) | After each connection, set the input mode to touch (cursor by default) | Tap the hand icon in the remote toolbar and choose Touch mode (Mouse mode by default); the choice is remembered |
+| 3. Screens | Nothing to do; created on connection | Turn on 「提前准备虚拟屏」 (Prepare virtual screens in advance) on the Screens page of Settings, which brings the screens online | Same | Nothing to do; created on connection |
+| 4. Phone | Nothing to do | In the floating menu, choose Absolute Mouse (Relative mouse by default); after each connection, tap Hide mouse | After each connection, set the input mode to touch (cursor by default) | Tap the hand icon in the remote toolbar and choose Touch mode (Mouse mode by default); the choice is remembered |
 | 5. Connect | Connect to the Mac and choose "Snug 手机屏" in the screen list | Connect to the Mac and choose "Snug 手机屏" from the displays in the floating menu | Connect to the Mac, switch displays in the control panel, and choose the last one (the list shows no screen names) | Connect to the Mac, switch displays from the display menu, and choose the last one (the menu shows only numbers) |
-| 6. Use | The phone screen shows the App Library; tap an app or window to fill the screen | Same | Same; scroll by holding for about half a second, then dragging; see [Native Gestures](#native-gestures) | Same; selecting text by dragging is unavailable; see [Native Gestures](#native-gestures) |
+| 6. Use | The phone screen shows the App Library; tap an app or window to fill the screen | Same; on Android, selecting text by dragging is unavailable; see [Native Gestures](#native-gestures) | Same; scroll by holding for about half a second, then dragging; see [Native Gestures](#native-gestures) | Same; selecting text by dragging is unavailable; see [Native Gestures](#native-gestures) |
 
 - **Tablet, computer, or landscape phone**: add the screen on the Screens page of Settings first, then choose it after connecting
 - **Keyboard and mouse**: switch the screen to desktop mode; see [Two Modes](#modes)
 - **Picture quality**: set the remote app's picture quality to the highest; if a tablet still looks soft, set the resolution to 「最清晰」 (Sharpest); see [Resolution](#resolution)
-- **CrossDesk and AskLink**: when to restart or reconnect, see [Known Limitations](docs/guide/limitations.en.md)
+- **CrossDesk and AskLink**: when to reconnect, see [Known Limitations](docs/guide/limitations.en.md)
 - **RustDesk**: self-hosted servers only; the official public servers are overseas and hard to reach from mainland China. Setup and test results: [Self-hosted server](docs/remotes/rustdesk/self-hosted.md) (in Chinese)
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="Welcome window: how it works and the Accessibility permission"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="The General page of Settings: launch at login, permissions, and software update"><br><sub>Welcome window · Settings: General</sub></p>
@@ -226,7 +226,7 @@ Remote desktop mobile clients mostly follow trackpad gesture conventions; on tou
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-demo.2cee4e81.webp" width="30%" alt="Live demo: opening a window, typing commands on the pop-up keyboard, resuming a session, one-finger scrolling, returning to the list"> <img src="https://dl.zephyrxiang.com/snug/media/phone-context-menu.997dd70f.png" width="30%" alt="Long-press context menu"><br><sub>One-finger scrolling · Long-press context menu</sub></p>
 
-Required phone settings: absolute mouse mode in CrossDesk, touch input mode in AskLink, Touch mode in RustDesk; see [Quick Start](#quick-start).
+Required phone settings: Absolute Mouse with the virtual mouse hidden in CrossDesk, touch input mode in AskLink, Touch mode in RustDesk; see [Quick Start](#quick-start). On Android, CrossDesk sends a right-click after a long-press of about 0.4 seconds and does not send the drag that follows, so selecting text by dragging is unavailable.
 
 ### Text Enlargement
 

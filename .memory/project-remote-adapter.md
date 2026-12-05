@@ -8,12 +8,13 @@ metadata:
   modified: 2026-11-30T12:00:00.000Z
 ---
 
-11-19 合入 main（2.7.3），起因是 #33、#35 问其他远控，主人：「就算咱们不做，也要留个口子给别人做」。11-23 接 CrossDesk 时补上手势整理端口 `TouchNormalizer`；12-03 接 RustDesk（2.14.0 发布）时 `TouchStep` 加 `correctedLocation`（整理器可改按键位置，补发原事件用它）、远程记录检查抽成共用的 `RemoteCheck.sessions`；11-30 接连连控（2.11.0 发布）时把「只在启动时认显示器」扩成三类认屏方式 `ScreenDiscovery`（`anytime` UU、`perConnection` 连连控、`atLaunch` CrossDesk），并把走 ScreenCaptureKit 的推流部件从 UU 抽到核心：`CaptureLog`（解析，`CaptureSource` 声明哪个进程抓、声音另走一路还是和画面同一路）、`CaptureStreams`（推流表，含每轮开头列出的屏、`CaptureSample`）、`CaptureCheck`（自检条目、信号快照读法 `signals(in:)`），系统层 `CaptureLogWatcher`、`RemoteCheckTools`（回看推流日志、进程启动时刻）。
+11-19 合入 main（2.7.3），起因是 #33、#35 问其他远控，主人：「就算咱们不做，也要留个口子给别人做」。11-23 接 CrossDesk 时补上手势整理端口 `TouchNormalizer`；12-03 接 RustDesk（2.14.0 发布）时 `TouchStep` 加 `correctedLocation`（整理器可改按键位置，补发原事件用它）、远程记录检查抽成共用的 `RemoteCheck.sessions`；11-30 接连连控（2.11.0 发布）时把「只在启动时认显示器」扩成三类认屏方式 `ScreenDiscovery`；12-05 CrossDesk 1.7.8 改成每次连接时认屏，`atLaunch` 没人用了、整套删掉，现在只剩 `anytime`（UU、RustDesk）和 `perConnection`（连连控、CrossDesk）。11-30 那次还把走 ScreenCaptureKit 的推流部件从 UU 抽到核心：`CaptureLog`（解析，`CaptureSource` 声明哪个进程抓、声音另走一路还是和画面同一路）、`CaptureStreams`（推流表，含每轮开头列出的屏、`CaptureSample`）、`CaptureCheck`（自检条目、信号快照读法 `signals(in:)`），系统层 `CaptureLogWatcher`、`RemoteCheckTools`（回看推流日志、进程启动时刻）。
 
 - **文档**：接入指南 `docs/remotes/README.md`（分层、端口、步骤、几家并存、防回潮）、`docs/remotes/uu/README.md`、`docs/remotes/crossdesk/README.md`、`docs/remotes/asklink/README.md`、`docs/remotes/rustdesk/README.md`（自建服务器的实测另有 `self-hosted.md`）；取证工具是实验台 `snug dev lab`（安卓模拟器当控制端、录被控 Mac 的信号、只听不改的事件监听 `events`，用法见 `cli/lab/README.md`；原来的 `docs/remotes/tools/crossdesk_events.swift` 11-30 并进去了）。当初的设计记录和三份调研 11-30 按主人要求删了（过时）：`git show a19034c:docs/remote-adapter/README.md`
 - **约定**：每家两个目标 `Remote<家>`（纯逻辑，只 import Foundation、SnugCore）+ `Remote<家>System`，测试目标 `Remote<家>Tests` 在 `Tests/Remotes/<家>`；适配器类型叫 `<家>RemoteAdapter`，身份是它的静态 `identity`；只在 `Sources/Snug/App/Remotes.swift` 登记；契约驱动 `Tests/RemoteContractTests/Drivers/<家>Driver.swift`。`snug dev check` 先跑 `check_remote_boundaries`，漏一条就失败；名字检查按 `Sources/Remotes` 下的目录名按子串查核心、系统层、核心测试，某家的出处只能写在单独一行的注释里（`@Test` 描述里也不行），撞上无关子串加进放行表 `allowed`
 - **诊断命令**：`snug dev remote-check <家>`、`--dump-remote` / `--check-remote`
 - **契约测试的手势**：驱动的 `touchEvents` 交这家注入的原始事件；远控手机端做不到标准结果的在 `outcome` 里照实声明（连连控：长按松手是它自己发的右键、单指滑不发、按住再拖成滚动）
+- **一家有两种发法时在整理器里认**（12-05 CrossDesk）：iOS 发光标移动、安卓手指当左键，`CrossDeskTouch` 按事件的样子认出后，安卓那路交给组合进来的 `DirectTouch`，不另开端口
 - **注入事件只按进程名认**（`InjectedEventSource.executableName`）：界面和注入同一个可执行文件的（RustDesk），查源码确认界面不发鼠标事件，照样按进程名认，不用记号
 - **补发原事件从监听回调的 proxy 发**（12-03）：远控在事件上写了 `eventSourceUserData` 的（RustDesk 写 100），拷贝上改不掉、打不上 Snug 的记号，从 session 层补发会被自己的监听当成新事件，闭环里无限循环。回调外只发 Snug 新建的事件。要看远控原样发了什么，在最近一条「手势翻译已开启」之后开 `snug dev lab events --head`（屏连上才建时每次远程都重开监听，常驻屏跨远程不重开）
 - **技术债（没做）**：系统层几处判断没有测试——`CaptureLogWatcher`（现在在 SnugSystem）退避重启、`ControllerReader` 结果新鲜度、`UUAccessibility` 环检测与节点上限、`TouchTap` 分派，要先抽成纯值类型

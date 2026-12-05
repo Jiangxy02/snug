@@ -58,4 +58,5 @@ snug dev lab rec stop <名>
 - 远控的控制面板盖在画面上时，关面板别点它右上角的关闭：11-30 连连控疑似点穿到了画面后 Snug 屏右上角的按钮。点面板外的空白处
 - 连连控安卓端：`emu open ry.asklink.mobile/org.libsdl.app.Other.SplashActivity`；「Devices」页展开分组、点这台 Mac、点「Remote Control」即连上；控制面板在画面右下角齿轮，「Current Monitor」选屏，左下角切输入模式
 - RustDesk 安卓端：远程画面上的点按、滑动用 `emu touch`（点按写 `emu touch 1 x y x y 0.05`）。`emu tap`、`emu swipe` 的事件它在画面上不认：点按什么都不发，滑动变成挪画面（12-03 实测，原因没查）；长按 `emu long` 和菜单照常能用。画面挪走了用工具栏「⋮ → Reset canvas」复位
+- CrossDesk 安卓端（1.7.8-1，GitHub 发布页的 apk）：首页输入 Mac 的 ID 点「Connect」（284,189）。连上后右上角半隐的圆球（352,84）是悬浮菜单：「Hide mouse」（255,130）收起虚拟鼠标（每次连接都要点）、鼠标模式（106,182，显示的是当前模式）、「Display」（179,182）选屏；断开点「Disconnect」（菜单下方红条，y 随提示行在 336–367 间变）再点确认（278,465）。底部「The screen is unprotected」提示会挡住菜单，先点它右侧的 ×。远程画面上 `emu tap` 也能点，但按下到抬起只有几毫秒；要像手指那样按住约 0.1 秒用 `emu swipe x y x y 90`
 - 端到端（测试版 Snug 加模拟器）的步骤见 [端到端闭环](../../docs/development/end-to-end.md)，连连控那一轮的结果见 [连连控适配说明](../../docs/remotes/asklink/README.md#验证)

@@ -82,17 +82,17 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 | 手順 | <img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="20" align="absmiddle" alt=""> UU远程 | <img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="20" align="absmiddle" alt=""> CrossDesk | <img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="20" align="absmiddle" alt=""> AskLink | <img src="https://dl.zephyrxiang.com/snug/media/remote-rustdesk.a7c33629.png" width="20" align="absmiddle" alt=""> RustDesk |
 | :--- | :--- | :--- | :--- | :--- |
-| 1. アプリ | Mac とスマートフォンに [UU远程](https://uuyc.163.com/) をインストール | Mac とスマートフォンに [CrossDesk](https://github.com/kunkundi/crossdesk) をインストール | Mac とスマートフォンに [AskLink](https://www.asklink.com) をインストール | Mac とスマートフォンに [RustDesk](https://github.com/rustdesk/rustdesk) をインストールし、セルフホストの ID サーバーと Key を入力（[セルフホストサーバー](docs/remotes/rustdesk/self-hosted.md)（中国語）を参照） |
+| 1. アプリ | Mac とスマートフォンに [UU远程](https://uuyc.163.com/) をインストール | Mac とスマートフォンに [CrossDesk](https://github.com/kunkundi/crossdesk) をインストール（Mac 側は 1.7.8 以降） | Mac とスマートフォンに [AskLink](https://www.asklink.com) をインストール | Mac とスマートフォンに [RustDesk](https://github.com/rustdesk/rustdesk) をインストールし、セルフホストの ID サーバーと Key を入力（[セルフホストサーバー](docs/remotes/rustdesk/self-hosted.md)（中国語）を参照） |
 | 2. Snug | Mac に Snug をインストールして開き、ウェルカム画面の案内に従ってアクセシビリティ権限を許可（macOS 27 で名称変更） | 同左 | 同左 | 同左 |
-| 3. 画面 | 操作不要。接続時に自動で作成 | 設定の「画面」ページで「提前准备虚拟屏」（仮想画面を事前に準備）をオンにすると画面がオンラインになります。続いて Mac の CrossDesk を終了して再度開く | 設定の「画面」ページで「提前准备虚拟屏」（仮想画面を事前に準備）をオンにすると画面がオンラインになります | 操作不要。接続時に自動で作成 |
-| 4. スマートフォン | 操作不要 | マウスモードを絶対マウスに設定（既定は相対マウス） | 接続のたびに入力モードをタッチに設定（既定はカーソル） | リモート画面のツールバーにある手のアイコンで「タッチモード」を選択（既定は「マウスモード」）。選択は保持されます |
+| 3. 画面 | 操作不要。接続時に自動で作成 | 設定の「画面」ページで「提前准备虚拟屏」（仮想画面を事前に準備）をオンにすると画面がオンラインになります | 同左 | 操作不要。接続時に自動で作成 |
+| 4. スマートフォン | 操作不要 | フローティングメニューで「アブソリュートマウス」を選択（既定は「相対マウス」）。接続のたびに「マウスを隠す」をタップ | 接続のたびに入力モードをタッチに設定（既定はカーソル） | リモート画面のツールバーにある手のアイコンで「タッチモード」を選択（既定は「マウスモード」）。選択は保持されます |
 | 5. 接続 | Mac に接続し、画面リストで「Snug 手机屏」を選択 | Mac に接続し、フローティングメニューのディスプレイ一覧で「Snug 手机屏」を選択 | Mac に接続し、コントロールパネルでディスプレイを切り替えて最後の項目を選択（一覧に画面名は表示されません） | Mac に接続し、ディスプレイメニューで最後の項目に切り替え（メニューには番号のみ表示されます） |
-| 6. 使用 | スマートフォン画面に App ライブラリが表示され、アプリやウィンドウをタップすると画面いっぱいに表示 | 同左 | 同左。スクロールは約 0.5 秒長押ししてからドラッグ（[ネイティブなジェスチャー](#ネイティブなジェスチャー)を参照） | 同左。ドラッグによるテキスト選択は使用できません（[ネイティブなジェスチャー](#ネイティブなジェスチャー)を参照） |
+| 6. 使用 | スマートフォン画面に App ライブラリが表示され、アプリやウィンドウをタップすると画面いっぱいに表示 | 同左。Android ではドラッグによるテキスト選択は使用できません（[ネイティブなジェスチャー](#ネイティブなジェスチャー)を参照） | 同左。スクロールは約 0.5 秒長押ししてからドラッグ（[ネイティブなジェスチャー](#ネイティブなジェスチャー)を参照） | 同左。ドラッグによるテキスト選択は使用できません（[ネイティブなジェスチャー](#ネイティブなジェスチャー)を参照） |
 
 - **タブレット、コンピュータ、横向きのスマートフォン**：先に設定の「画面」ページで画面を追加し、接続後にその画面を選択
 - **キーボード・マウスで操作**：その画面をデスクトップモードに切り替え。[2 つのモード](#modes)を参照
 - **画質**：リモートアプリの画質を最高に設定。それでもタブレットで柔らかく見える場合は、解像度を「最清晰」（最も鮮明）に合わせます。[解像度](#解像度)を参照
-- **CrossDesk・AskLink**：再起動・再接続のタイミングは[既知の制限](docs/guide/limitations.ja.md)を参照
+- **CrossDesk・AskLink**：再接続のタイミングは[既知の制限](docs/guide/limitations.ja.md)を参照
 - **RustDesk**：セルフホストのサーバーのみ対応。公式の公開サーバーは海外にあり、中国本土からは接続しにくいため。構築と実測は[セルフホストサーバー](docs/remotes/rustdesk/self-hosted.md)（中国語）を参照
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="ウェルカムウィンドウ：仕組みとアクセシビリティ権限"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="設定の「一般」ページ：ログイン時に起動、権限、ソフトウェアアップデート"><br><sub>ウェルカムウィンドウ · 設定：一般</sub></p>
@@ -226,7 +226,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-demo.2cee4e81.webp" width="30%" alt="ライブデモ：ウィンドウを開き、ポップアップキーボードでコマンドを入力し、セッションを再開し、1 本指でスクロールし、一覧に戻る"> <img src="https://dl.zephyrxiang.com/snug/media/phone-context-menu.997dd70f.png" width="30%" alt="長押しのコンテキストメニュー"><br><sub>1 本指スクロール · 長押しのコンテキストメニュー</sub></p>
 
-スマートフォン側の設定：CrossDesk は絶対マウス、AskLink はタッチ、RustDesk はタッチモード。[クイックスタート](#quick-start)を参照。
+スマートフォン側の設定：CrossDesk はアブソリュートマウスにして仮想マウスを隠す、AskLink はタッチ、RustDesk はタッチモード。[クイックスタート](#quick-start)を参照。Android の CrossDesk は約 0.4 秒の長押しで右クリックを送り、その後のドラッグは送信しないため、ドラッグによるテキスト選択は使用できません。
 
 ### 文字の拡大
 

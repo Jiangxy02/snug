@@ -84,17 +84,17 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 | 步骤 | <img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="20" align="absmiddle" alt=""> UU远程 | <img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="20" align="absmiddle" alt=""> CrossDesk | <img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="20" align="absmiddle" alt=""> 连连控 | <img src="https://dl.zephyrxiang.com/snug/media/remote-rustdesk.a7c33629.png" width="20" align="absmiddle" alt=""> RustDesk |
 | :--- | :--- | :--- | :--- | :--- |
-| 1. 远控 | Mac 与手机均安装 [UU远程](https://uuyc.163.com/) | Mac 与手机均安装 [CrossDesk](https://github.com/kunkundi/crossdesk) | Mac 与手机均安装 [连连控](https://www.asklink.com) | Mac 与手机均安装 [RustDesk](https://github.com/rustdesk/rustdesk)，并填入自建的 ID 服务器与 Key，参见[自建服务器](docs/remotes/rustdesk/self-hosted.md) |
+| 1. 远控 | Mac 与手机均安装 [UU远程](https://uuyc.163.com/) | Mac 与手机均安装 [CrossDesk](https://github.com/kunkundi/crossdesk)，Mac 端须 1.7.8 及以上 | Mac 与手机均安装 [连连控](https://www.asklink.com) | Mac 与手机均安装 [RustDesk](https://github.com/rustdesk/rustdesk)，并填入自建的 ID 服务器与 Key，参见[自建服务器](docs/remotes/rustdesk/self-hosted.md) |
 | 2. Snug | 在 Mac 上安装并打开 Snug，按欢迎页授予辅助功能权限（macOS 27 起名为「设备控制和数据访问」） | 同左 | 同左 | 同左 |
-| 3. 屏幕 | 无需操作，连接后自动建立 | 在设置「屏幕」页开启「提前准备虚拟屏」，屏幕随即上线；再退出并重新打开 Mac 上的 CrossDesk | 在设置「屏幕」页开启「提前准备虚拟屏」，屏幕随即上线 | 无需操作，连接后自动建立 |
-| 4. 手机 | 无需操作 | 鼠标模式选「绝对鼠标」（默认为「相对鼠标」） | 每次连接后，输入模式选「触控」（默认为「光标」） | 在远程画面工具栏的手形图标中选「触屏模式」（默认为「鼠标模式」），选定后保留 |
+| 3. 屏幕 | 无需操作，连接后自动建立 | 在设置「屏幕」页开启「提前准备虚拟屏」，屏幕随即上线 | 同左 | 无需操作，连接后自动建立 |
+| 4. 手机 | 无需操作 | 在悬浮菜单中选「绝对鼠标」（默认为「相对鼠标」）；每次连接后点「收起鼠标」 | 每次连接后，输入模式选「触控」（默认为「光标」） | 在远程画面工具栏的手形图标中选「触屏模式」（默认为「鼠标模式」），选定后保留 |
 | 5. 连接 | 连接 Mac，在屏幕列表中选择「Snug 手机屏」 | 连接 Mac，在悬浮菜单的「显示器」中选择「Snug 手机屏」 | 连接 Mac，在控制面板中切换显示器，选末尾一项（列表不显示屏名） | 连接 Mac，在显示器菜单中切换，选末尾一项（菜单仅显示序号） |
-| 6. 使用 | 手机屏显示 App 资源库，轻点 App 或窗口即铺满全屏 | 同左 | 同左；滚动为按住约半秒再拖，参见[原生手势](#原生手势) | 同左；拖选文字不可用，参见[原生手势](#原生手势) |
+| 6. 使用 | 手机屏显示 App 资源库，轻点 App 或窗口即铺满全屏 | 同左；安卓端拖选文字不可用，参见[原生手势](#原生手势) | 同左；滚动为按住约半秒再拖，参见[原生手势](#原生手势) | 同左；拖选文字不可用，参见[原生手势](#原生手势) |
 
 - **平板、电脑或横屏手机**：先在设置「屏幕」页添加对应屏幕，连接后选择该屏
 - **键盘、鼠标操作**：将该屏切换为桌面模式，参见 [两种模式](#modes)
 - **画质**：建议将远控画质调至最高；平板上仍偏软时，将分辨率调至「最清晰」，参见 [分辨率](#分辨率)
-- **CrossDesk、连连控**：重启与重连的时机参见 [已知限制](docs/guide/limitations.md)
+- **CrossDesk、连连控**：重连的时机参见 [已知限制](docs/guide/limitations.md)
 - **RustDesk**：仅支持自建服务器，官方公共服务器位于海外，国内连接困难；搭建与实测参见[自建服务器](docs/remotes/rustdesk/self-hosted.md)
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/welcome.17a77714.png" width="30%" alt="欢迎页：用法与辅助功能授权"> <img src="https://dl.zephyrxiang.com/snug/media/settings-general.c04ca618.png" width="30%" alt="设置「通用」页：开机启动、权限与软件更新"><br><sub>欢迎页 · 设置：通用</sub></p>
@@ -228,7 +228,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-demo.2cee4e81.webp" width="30%" alt="实机演示：打开窗口、弹出键盘输入命令、恢复会话、单指滚动、返回列表"> <img src="https://dl.zephyrxiang.com/snug/media/phone-context-menu.997dd70f.png" width="30%" alt="长按调出右键菜单"><br><sub>单指滚动 · 长按调出右键菜单</sub></p>
 
-手机端须选：CrossDesk「绝对鼠标」，连连控「触控」，RustDesk「触屏模式」；参见 [快速上手](#quick-start)。
+手机端须选：CrossDesk「绝对鼠标」并收起虚拟鼠标，连连控「触控」，RustDesk「触屏模式」；参见 [快速上手](#quick-start)。CrossDesk 安卓端长按约 0.4 秒即发右键，之后的拖动不发送，拖选文字不可用。
 
 ### 字号放大
 

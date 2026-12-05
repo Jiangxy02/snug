@@ -4,7 +4,7 @@ import Foundation
 public struct AppConfig: Codable, Equatable, Sendable {
     /// 屏幕列表：远程时建出开着的那几块，设为主屏的那块常驻（见 ScreenPlan）。新装只有一块竖屏手机屏
     public var screens = [ScreenConfig.legacyPhone(.standard, enabled: true)]
-    /// 提前准备虚拟屏：开着的屏常驻、不等远程，给不随时认屏的远控（只在启动时认的、每次连接时认的）。默认关，只在开着时写进配置
+    /// 提前准备虚拟屏：开着的屏常驻、不等远程，给每次连接时才认屏的远控。默认关，只在开着时写进配置
     public var keepScreensReady = false
     /// 程序坞不移入 Snug 屏幕：程序坞留在本机屏幕上，不落到 Snug 屏上（主屏那块除外，怎么拦见 Sources/Dock）。默认关，只在开着时写进配置
     public var keepDockOff = false
