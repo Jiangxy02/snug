@@ -96,6 +96,24 @@ struct ConfigModelTests {
         #expect(try JSONDecoder().decode(AppConfig.self, from: JSONEncoder().encode(c)) == c)
     }
 
+    @Test("适配远控：旧配置没有按默认；写出去原样读回；类型写错按默认读，不把整份配置判为损坏")
+    func fitRemote() throws {
+        var c = AppConfig()
+        #expect(c.screens[0].fitRemote == nil)
+        let added = c.addScreen(orientation: .landscape, device: .standard, fitRemote: "甲")
+        #expect(added?.fitRemote == "甲")
+        let data = try JSONEncoder().encode(c)
+        #expect(try JSONDecoder().decode(AppConfig.self, from: data) == c)
+        var json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var screens = try #require(json["screens"] as? [[String: Any]])
+        #expect(screens[0]["fitRemote"] == nil)
+        screens[1]["fitRemote"] = 3
+        json["screens"] = screens
+        let read = try JSONDecoder().decode(AppConfig.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(read.screens.count == 2)
+        #expect(read.screens[1].fitRemote == nil)
+    }
+
     @Test("没有竖屏手机屏时，旧字段写成关着的默认手机：降级回 2.5 不会凭空多出一块屏")
     func legacyFieldsWithoutPhone() throws {
         var c = AppConfig()

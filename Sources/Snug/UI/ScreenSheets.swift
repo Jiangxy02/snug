@@ -1,6 +1,6 @@
 // 设置窗口「屏幕」页弹出的两张表单，和设置窗口同一种分组样式（标签在左、控件在右，提示写在对应那一行的标签下）：
 // - 添加屏幕：先选设备，再选方向（电脑只能横），型号列表只列这一类的；名字不填就按型号和方向起（空着时灰字提示建议的名字）
-// - 屏幕详情：一块屏自己的设置。改型号、模式当场生效、不用重连；方向添加后不可更改；删除在左下、红字，再问一次
+// - 屏幕详情：一块屏自己的设置。改型号、适配远控、分辨率、模式当场生效、不用重连；方向添加后不可更改；删除在左下、红字，再问一次
 import AppKit
 import SwiftUI
 import SnugCore
@@ -78,7 +78,7 @@ struct AddScreenSheet: View {
                 Button("取消", action: close).keyboardShortcut(.cancelAction)
                 Button("添加") {
                     // 没填就由加屏那一层按型号起名，和这里提示的是同一个（ScreenConfig.suggestedName）
-                    intents.addScreen(orientation: orientation, device: chosen, name: name)
+                    intents.addScreen(orientation: orientation, device: chosen, name: name, fitRemote: nil)
                     close()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -117,12 +117,13 @@ struct ScreenDetailSheet: View {
     private func content(_ screen: ScreenConfig) -> some View {
         let other = state.config.otherOrientation(for: screen)
         let behavior = ScreenPlan.behavior(of: screen)
+        let resizable = state.resolution(of: screen) != nil
         return VStack(alignment: .leading, spacing: MacTokens.Space.l) {
             HStack(spacing: MacTokens.Space.m) {
                 StatusTile(MacTokens.IconTile.screen(symbol: screen.symbol))
                 VStack(alignment: .leading, spacing: MacTokens.Space.xxs) {
                     Text(screen.name).font(.headline)
-                    Text("\(screen.device.kind.title) · \(screen.sizeText)").foregroundStyle(.secondary)
+                    Text("\(screen.device.kind.title) · \(state.sizeText(of: screen))").foregroundStyle(.secondary)
                 }
             }
             Form {
@@ -153,11 +154,24 @@ struct ScreenDetailSheet: View {
                             }
                         }
                     }
+                    if ScreenPlan.adaptsToRemote(screen) {
+                        LabeledContent {
+                            Picker("适配远控", selection: Binding(get: { ScreenPlan.fitRemote(of: screen, registered: state.remotes)?.logName },
+                                                              set: { name in state.remotes.first { $0.logName == name }.map { intents.setScreenFitRemote(id, $0) } })) {
+                                ForEach(state.remotes) { Text($0.displayName).tag(Optional($0.logName)) }
+                            }
+                            .labelsHidden()
+                            .fixedSize()
+                        } label: {
+                            Text("适配远控")
+                            Text("比例贴合其画面区域，不留黑边")
+                        }
+                    }
                     // 手机、平板才有：电脑屏照搬电脑自己的分辨率
-                    if screen.resolution != nil {
+                    if resizable {
                         LabeledContent("分辨率") {
                             HStack(spacing: MacTokens.Space.m) {
-                                Text(screen.resolutionText).foregroundStyle(.secondary)
+                                Text(state.resolutionText(of: screen)).foregroundStyle(.secondary)
                                 Button("调整…") { navigation.openResolution(id) }
                             }
                         }
@@ -187,7 +201,7 @@ struct ScreenDetailSheet: View {
                         } else if other == .limitReached {
                             Text("已达到 \(ScreenConfig.limit) 块屏幕上限，腾出位置后可添加另一方向。")
                         }
-                        Text("\(screen.resolution == nil ? "型号与模式" : "型号、分辨率与模式")即时生效，无需重新连接；名字下次远程连接时生效，方向添加后不可更改。")
+                        Text("\(Self.instantItems(screen, resizable: resizable))即时生效，无需重新连接；名字下次远程连接时生效，方向添加后不可更改。")
                     }
                     .font(.callout).foregroundStyle(.secondary)
                     // 折成两行时表单的脚注默认居中，这里和上面的行左对齐
@@ -221,11 +235,17 @@ struct ScreenDetailSheet: View {
         }
     }
 
+    /// 脚注里当场生效的几项：这块屏有的才写（「型号、适配远控、分辨率与模式」，电脑屏只有「型号与模式」）
+    private static func instantItems(_ screen: ScreenConfig, resizable: Bool) -> String {
+        let items = ["型号"] + (ScreenPlan.adaptsToRemote(screen) ? ["适配远控"] : []) + (resizable ? ["分辨率"] : [])
+        return items.joined(separator: "、") + "与模式"
+    }
+
     private func useOtherOrientation() {
         // 点按时再读配置：连按添加、或在另一处改过型号，都只操作此刻需要的那块屏。
         guard let screen = state.screen(id) else { return }
         switch state.config.otherOrientation(for: screen) {
-        case .add(let direction): intents.addScreen(orientation: direction, device: screen.device, name: "")
+        case .add(let direction): intents.addScreen(orientation: direction, device: screen.device, name: "", fitRemote: screen.fitRemote)
         case .existing(let saved) where !saved.enabled: intents.setScreenEnabled(saved.id, true)
         default: break
         }

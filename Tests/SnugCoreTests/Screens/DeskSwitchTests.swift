@@ -148,7 +148,7 @@ struct DeskSwitchTests {
     func touchOnComputer() async throws {
         let rig = try Rig()
         rig.desk.setDefaultZoom(1, for: .tablet)
-        let mac = ScreenFit(device: DeviceScreen(width: 956, height: 1470), kind: .computer, orientation: .landscape)
+        let mac = ScreenFit(device: DeviceScreen(width: 956, height: 1470), kind: .computer, orientation: .landscape, viewport: toolbarViewport)
         rig.set.setWishes([ScreenWish(id: .phone, spec: rig.desk.wish.spec, fit: mac, behavior: .touch, zoomGroup: DeviceKind.computer.zoomGroup)])
         await rig.set.idle()
         rig.set.pull(ghostty, on: .phone)

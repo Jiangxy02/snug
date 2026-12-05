@@ -13,7 +13,7 @@ struct TouchResolutionPage: View {
     let intents: any TouchIntents
 
     var body: some View {
-        if let config = state.screen(screen), let resolution = config.resolution {
+        if let config = state.screen(screen), let resolution = state.resolution(of: config) {
             Editor(resolution: resolution, stored: config.baseWidth, kind: config.device.kind, cancel: { pages.open(.screen) }) {
                 pages.close()
                 intents.setResolution($0)

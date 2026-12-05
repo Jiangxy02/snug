@@ -2,7 +2,7 @@ import CoreGraphics
 import Testing
 @testable import SnugCore
 
-private func phone(_ screen: DeviceScreen) -> ScreenFit { ScreenFit(device: screen, kind: .phone, orientation: .portrait) }
+private func phone(_ screen: DeviceScreen) -> ScreenFit { ScreenFit(device: screen, kind: .phone, orientation: .portrait, viewport: toolbarViewport) }
 
 @Suite("屏幕适配 ScreenFit")
 struct ScreenFitTests {
@@ -10,7 +10,7 @@ struct ScreenFitTests {
     private let baseArea = CGSize(width: 540, height: 897)
     private let fit = ScreenFit.standard
 
-    @Test("没选过手机（iPhone 17 Pro Max）：还是原来的 540×950，档位 540 到 1080、每 10 点一档、比例都一样")
+    @Test("设计尺寸 540×950：档位 540 到 1080、每 10 点一档、比例都一样")
     func standard() {
         #expect(fit.size(width: 540) == CGSize(width: 540, height: 950))
         #expect(fit.size(width: 1080) == CGSize(width: 1080, height: 1900))
@@ -30,8 +30,7 @@ struct ScreenFitTests {
         #expect(longest.size(width: 1080).height * 2 == ScreenFit.portraitPixels.height)
     }
 
-    // 91 点按 UU远程 的工具栏实测（ScreenFit.clientToolbarInset）
-    @Test("比例 = 手机屏幕的高宽比扣掉上下各 91 点（远控工具栏）；不知道逻辑宽度按 400 点估")
+    @Test("比例 = 手机屏幕的高宽比扣掉远控让出的上下共 182 点；不知道逻辑宽度按 400 点估")
     func ratio() {
         // 20:9 安卓 1080×2400：2.222 - 182/400 = 1.767
         let android = phone(DeviceScreen(width: 1080, height: 2400))
@@ -40,6 +39,33 @@ struct ScreenFitTests {
         #expect(android.size(width: 540) == CGSize(width: 540, height: 954))
         // 只看比例：自己填 9×20 和 1080×2400 一样
         #expect(phone(DeviceScreen(width: 9, height: 20)) == android)
+    }
+
+    @Test("#75：同一台手机，比例按适配远控的画面区域算：让出边的扣掉，铺满的按整块屏（再夹到 2）")
+    func viewport() {
+        let iPhoneAir = DeviceScreen(width: 1260, height: 2736, points: 420)
+        let toolbar = ScreenFit(device: iPhoneAir, kind: .phone, orientation: .portrait, viewport: toolbarViewport)
+        let fullScreen = ScreenFit(device: iPhoneAir, kind: .phone, orientation: .portrait, viewport: .fullScreen)
+        #expect(abs(toolbar.ratio - 730.0 / 420) < 1e-9)
+        #expect(fullScreen.ratio == 2)
+        #expect(toolbar.baseWidth == fullScreen.baseWidth)
+    }
+
+    @Test("平板：基准宽度按整块屏算，比例扣掉远控让出的；电脑和原生比例的机型不看画面区域")
+    func viewportExceptions() {
+        let ipad = DeviceScreen(width: 1640, height: 2360, points: 820)
+        let insetTop = RemoteViewport(tabletPortrait: .init(vertical: 44))
+        let tablet = ScreenFit(device: ipad, kind: .tablet, orientation: .portrait, viewport: insetTop)
+        #expect(abs(tablet.ratio - 1136.0 / 820) < 1e-9)
+        #expect(tablet.baseWidth == ScreenFit(device: ipad, kind: .tablet, orientation: .portrait, viewport: .fullScreen).baseWidth)
+        let air = DeviceScreen(width: 956, height: 1470, notch: 33)
+        #expect(ScreenFit(device: air, kind: .computer, orientation: .landscape, viewport: toolbarViewport)
+            == ScreenFit(device: air, kind: .computer, orientation: .landscape, viewport: .fullScreen))
+        let duo = DeviceScreen(width: 1878, height: 2670, points: 669, usesNativeAspectRatio: true)
+        for orientation in Orientation.allCases {
+            #expect(ScreenFit(device: duo, kind: .phone, orientation: orientation, viewport: toolbarViewport)
+                == ScreenFit(device: duo, kind: .phone, orientation: orientation, viewport: .fullScreen))
+        }
     }
 
     @Test("矮的屏（16:9 的 iPhone 8）：540 宽时高不到 800、没有 2 倍，基准加宽到够高的一档")
@@ -99,20 +125,19 @@ struct ScreenFitTests {
     @Test("不登记某一档 2 倍少 1 点的宽度：iPad 第 9 代横屏基准 871，登记到 1731 为止、没有 1741（有 1741 时 871 的 2 倍列出却不能当桌面用，切过去报 1001）")
     func skipsDoubledLessOne() {
         let ipad9 = DeviceScreen(width: 1620, height: 2160, points: 810)
-        let fit = ScreenFit(device: ipad9, kind: .tablet, orientation: .landscape)
+        let fit = ScreenFit(device: ipad9, kind: .tablet, orientation: .landscape, viewport: toolbarViewport)
         #expect(fit.size(width: fit.baseWidth) == CGSize(width: 871, height: 653))
         #expect(fit.widths.last == 1731)
         #expect(!fit.widths.contains(1741))
         // 分辨率的范围跟着到 1731，存过 1741 的夹回 1731
         let choice = DeviceChoice(model: nil, screen: ipad9, kind: .tablet)
-        #expect(ScreenResolution(device: choice, orientation: .landscape)?.range == 871...1731)
-        #expect(ScreenFit(device: ipad9, kind: .tablet, orientation: .landscape, width: 1741).baseWidth == 1731)
+        #expect(ScreenResolution(device: choice, orientation: .landscape, viewport: toolbarViewport)?.range == 871...1731)
+        #expect(ScreenFit(device: ipad9, kind: .tablet, orientation: .landscape, viewport: toolbarViewport, width: 1741).baseWidth == 1731)
     }
 
-    // 左右 82+72 点按 UU远程 的工具栏和暗带实测（ScreenFit.clientLandscapeInsets）
-    @Test("手机横屏：扣掉左右远控的工具栏和暗带（154 个手机点），取 2 倍门槛里最窄的一档，短边 525")
+    @Test("手机横屏：扣掉远控让出的左右共 154 个手机点，取 2 倍门槛里最窄的一档，短边 525")
     func phoneLandscape() {
-        let f = ScreenFit(device: DeviceChoice.standard.screen, kind: .phone, orientation: .landscape)
+        let f = ScreenFit(device: DeviceChoice.standard.screen, kind: .phone, orientation: .landscape, viewport: toolbarViewport)
         // 17 Pro Max 横放 956×440 点，扣完 802×440
         #expect(abs(f.ratio - 440.0 / 802) < 1e-9)
         #expect(f.size(width: f.baseWidth) == CGSize(width: 957, height: 525))
@@ -122,7 +147,7 @@ struct ScreenFitTests {
 
     @Test("登记给系统时最宽的在前：第一档比像素上限小太多屏不上线（实测 6144×3840 上限下 2 倍高 1050 像素的不上线；机型库每一条见 bundledFits）")
     func registrationOrder() {
-        let landscape = ScreenFit(device: DeviceChoice.standard.screen, kind: .phone, orientation: .landscape)
+        let landscape = ScreenFit(device: DeviceChoice.standard.screen, kind: .phone, orientation: .landscape, viewport: toolbarViewport)
         #expect(landscape.registrationOrder.first == landscape.widths.last)
         #expect(landscape.registrationOrder == landscape.widths.reversed())
     }
@@ -130,27 +155,27 @@ struct ScreenFitTests {
     @Test("平板不扣，横竖都铺满；基准是逻辑分辨率除以 1.24（V10：iPad 第 10 代竖 660×950、横 950×660 上下）")
     func tablet() {
         let ipad = DeviceScreen(width: 1640, height: 2360, points: 820)
-        let portrait = ScreenFit(device: ipad, kind: .tablet, orientation: .portrait)
+        let portrait = ScreenFit(device: ipad, kind: .tablet, orientation: .portrait, viewport: toolbarViewport)
         #expect(portrait.size(width: portrait.baseWidth) == CGSize(width: 661, height: 951))
-        let landscape = ScreenFit(device: ipad, kind: .tablet, orientation: .landscape)
+        let landscape = ScreenFit(device: ipad, kind: .tablet, orientation: .landscape, viewport: toolbarViewport)
         #expect(landscape.size(width: landscape.baseWidth) == CGSize(width: 952, height: 662))
         // 安卓平板不知道逻辑分辨率：短边按 800 点估
-        let android = ScreenFit(device: DeviceScreen(width: 2136, height: 3200), kind: .tablet, orientation: .landscape)
+        let android = ScreenFit(device: DeviceScreen(width: 2136, height: 3200), kind: .tablet, orientation: .landscape, viewport: toolbarViewport)
         #expect(android.baseWidth == 967)
     }
 
     @Test("电脑照搬自己的分辨率；有刘海的扣掉顶上那一条（Air 13：1470×956 → 1470×923，一像素对一像素）")
     func computer() {
-        let air = ScreenFit(device: DeviceScreen(width: 956, height: 1470, notch: 33), kind: .computer, orientation: .landscape)
+        let air = ScreenFit(device: DeviceScreen(width: 956, height: 1470, notch: 33), kind: .computer, orientation: .landscape, viewport: toolbarViewport)
         #expect(air.size(width: air.baseWidth) == CGSize(width: 1470, height: 923))
         #expect(air.widths.last == 2940)
-        let monitor = ScreenFit(device: DeviceScreen(width: 1080, height: 1920), kind: .computer, orientation: .landscape)
+        let monitor = ScreenFit(device: DeviceScreen(width: 1080, height: 1920), kind: .computer, orientation: .landscape, viewport: toolbarViewport)
         #expect(monitor.size(width: monitor.baseWidth) == CGSize(width: 1920, height: 1080))
         // 超出像素上限（3072 宽）的按上限，字大一点
-        let wide = ScreenFit(device: DeviceScreen(width: 2160, height: 3840), kind: .computer, orientation: .landscape)
+        let wide = ScreenFit(device: DeviceScreen(width: 2160, height: 3840), kind: .computer, orientation: .landscape, viewport: toolbarViewport)
         #expect(wide.baseWidth == 3072)
         // 竖着用的显示器
-        let tall = ScreenFit(device: DeviceScreen(width: 1080, height: 1920), kind: .computer, orientation: .portrait)
+        let tall = ScreenFit(device: DeviceScreen(width: 1080, height: 1920), kind: .computer, orientation: .portrait, viewport: toolbarViewport)
         #expect(tall.size(width: tall.baseWidth) == CGSize(width: 1080, height: 1920))
     }
 
@@ -203,27 +228,27 @@ struct ScreenFitTests {
 
     @Test("分辨率选了更宽的基准：从它往上登记到它的 2 倍（手机竖屏到 1080 为止），比例不变")
     func chosenWidth() {
-        let phone = ScreenFit(device: DeviceChoice.standard.screen, kind: .phone, orientation: .portrait, width: 660)
+        let phone = ScreenFit(device: DeviceChoice.standard.screen, kind: .phone, orientation: .portrait, viewport: toolbarViewport, width: 660)
         #expect(phone.baseWidth == 660)
         #expect(phone.widths.first == 660)
         #expect(phone.widths.last == 1080)
-        #expect(phone.ratio == ScreenFit.standard.ratio)
+        #expect(phone.ratio == ScreenFit(device: DeviceChoice.standard.screen, kind: .phone, orientation: .portrait, viewport: toolbarViewport).ratio)
         let ipad = DeviceScreen(width: 1640, height: 2360, points: 820)
-        let tablet = ScreenFit(device: ipad, kind: .tablet, orientation: .landscape, width: 1180)
+        let tablet = ScreenFit(device: ipad, kind: .tablet, orientation: .landscape, viewport: toolbarViewport, width: 1180)
         #expect(tablet.baseWidth == 1180)
         #expect(tablet.widths.last == 2360)
-        #expect(tablet.ratio == ScreenFit(device: ipad, kind: .tablet, orientation: .landscape).ratio)
+        #expect(tablet.ratio == ScreenFit(device: ipad, kind: .tablet, orientation: .landscape, viewport: toolbarViewport).ratio)
     }
 
     @Test("选的基准出了范围夹回去：不比默认窄，不比默认的最宽一档宽；电脑屏不认")
     func chosenWidthClamped() {
         let screen = DeviceChoice.standard.screen
-        #expect(ScreenFit(device: screen, kind: .phone, orientation: .portrait, width: 300).baseWidth == 540)
-        #expect(ScreenFit(device: screen, kind: .phone, orientation: .portrait, width: 5000).baseWidth == 1080)
+        #expect(ScreenFit(device: screen, kind: .phone, orientation: .portrait, viewport: toolbarViewport, width: 300).baseWidth == 540)
+        #expect(ScreenFit(device: screen, kind: .phone, orientation: .portrait, viewport: toolbarViewport, width: 5000).baseWidth == 1080)
         let ipad = DeviceScreen(width: 1640, height: 2360, points: 820)
-        #expect(ScreenFit(device: ipad, kind: .tablet, orientation: .landscape, width: 5000).baseWidth == 1902)
+        #expect(ScreenFit(device: ipad, kind: .tablet, orientation: .landscape, viewport: toolbarViewport, width: 5000).baseWidth == 1902)
         let air = DeviceScreen(width: 956, height: 1470, notch: 33)
-        #expect(ScreenFit(device: air, kind: .computer, orientation: .landscape, width: 2000) == ScreenFit(device: air, kind: .computer, orientation: .landscape))
+        #expect(ScreenFit(device: air, kind: .computer, orientation: .landscape, viewport: toolbarViewport, width: 2000) == ScreenFit(device: air, kind: .computer, orientation: .landscape, viewport: toolbarViewport))
     }
 
     @Test("手势翻译的范围：整块屏，阈值按这一档放大")

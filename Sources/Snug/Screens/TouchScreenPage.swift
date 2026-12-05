@@ -2,7 +2,8 @@
 // 和 iOS 的设置一样分组：
 // - 模式在最上面，选中的打勾；选另一种回到首页，整屏写明「正在切换」，窗口还原后换过去。
 //   每种下面一行最短的概括，拿不准时点下面的「两种模式有什么不同？」看对照（见 TouchModesPage）
-// - 显示：型号、分辨率两行，右边写现在的值，点进去调（见 TouchModelPage、TouchResolutionPage；电脑屏没有分辨率这一行）
+// - 显示：型号、适配远控、分辨率三行，右边写现在的值，点进去调（见 TouchModelPage、TouchFitRemotePage、TouchResolutionPage；
+//   电脑屏没有后两行，原生比例的机型没有适配远控）
 // - 最底下单独一组红字「退出此屏幕」，设为主屏的那块上面多一组「取消主屏」，下面一行各写明后果。
 //   点了不马上做：那一行原地换成「退出此屏幕？」和「取消 / 退出」，再点一下才做；离开这一页就作废
 // 宽屏（平板横屏）上内容收在中间一栏，最宽 readableWidth，行不会拉得太长
@@ -55,9 +56,13 @@ struct TouchScreenPage: View {
             TitledSection("显示") {
                 VStack(spacing: 0) {
                     LinkRow(title: "型号", value: config.device.displayName) { pages.open(.model) }
-                    if config.resolution != nil {
+                    if ScreenPlan.adaptsToRemote(config) {
                         Divider().padding(.leading, TouchTokens.Space.margin)
-                        LinkRow(title: "分辨率", value: config.resolutionText) { pages.open(.resolution) }
+                        LinkRow(title: "适配远控", value: state.fitRemoteName(of: config)) { pages.open(.fitRemote) }
+                    }
+                    if state.resolution(of: config) != nil {
+                        Divider().padding(.leading, TouchTokens.Space.margin)
+                        LinkRow(title: "分辨率", value: state.resolutionText(of: config)) { pages.open(.resolution) }
                     }
                 }
                 .card()

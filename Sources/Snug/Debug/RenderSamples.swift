@@ -61,13 +61,16 @@ enum RenderSamples {
         s.launchAtLogin = true
         s.devices = devices
         s.config = sampleConfig()
-        s.remotes = Remotes.all.map(\.identity)
+        s.remotes = registered
         return s
     }
 
+    /// 登记的远控（比例按各屏适配的那家算，和 App 里一样）
+    private static let registered = Remotes.all.map(\.identity)
+
     /// 登记的远控里这样认屏的那几家（「提前准备虚拟屏」按它们显示）
     private static func remotes(_ discovery: ScreenDiscovery) -> [RemoteIdentity] {
-        Remotes.all.map(\.identity).filter { $0.screenDiscovery == discovery }
+        registered.filter { $0.screenDiscovery == discovery }
     }
 
     /// 装了全部登记的远控：「提前准备虚拟屏」显示出来
@@ -153,7 +156,7 @@ enum RenderSamples {
     /// 调整分辨率的窗口：大小按 1280×800 的屏算（同 ResolutionWindowController）。width：配置里存的分辨率
     private static func resolution(_ name: String, on id: ScreenID = tabletID, dark: Bool = false, width: Int? = nil) -> RenderSample {
         let config = allScreens.first { $0.id == id }!
-        let size = ResolutionWindowController.contentSize(for: config.resolution!, on: nil)
+        let size = ResolutionWindowController.contentSize(for: ScreenPlan.resolution(of: config, registered: registered)!, on: nil)
         return RenderSample(name: name, dark: dark, size: size) {
             let s = sampleState()
             if let i = s.config.screens.firstIndex(where: { $0.id == id }) { s.config.screens[i].baseWidth = width }
@@ -411,6 +414,11 @@ enum RenderSamples {
             },
             panel("phone-model") { _, pages in pages.open(.model) },
             panel("phone-model-adjusted-dark", dark: true, width: 660) { _, pages in pages.open(.model) },
+            panel("phone-fit-remote") { _, pages in pages.open(.fitRemote) },
+            panel("phone-fit-remote-dark", dark: true) { s, pages in
+                s.config.screens[0].fitRemote = s.remotes.last?.logName
+                pages.open(.fitRemote)
+            },
             panel("phone-resolution") { _, pages in pages.open(.resolution) },
             panel("phone-resolution-sharpest", width: 660) { _, pages in pages.open(.resolution) },
             panel("phone-resolution-sharpest-dark", dark: true, width: 660) { _, pages in pages.open(.resolution) },
@@ -541,7 +549,7 @@ enum RenderSamples {
         var config = allScreens.first { $0.id == id }!
         config.enabled = true
         config.baseWidth = width
-        let fit = ScreenPlan.fit(of: config)
+        let fit = ScreenPlan.fit(of: config, registered: registered)
         let size = fit.size(width: fit.baseWidth)
         return RenderSample(name: name, dark: dark, size: size) {
             let s = sampleState()

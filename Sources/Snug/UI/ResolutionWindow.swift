@@ -20,7 +20,7 @@ final class ResolutionWindowController {
     /// screen：在哪块屏上打开（设置窗口所在的那块）
     func show(_ id: ScreenID, on screen: NSScreen?) {
         window?.close()
-        guard let config = state.screen(id), let resolution = config.resolution else { return }
+        guard let config = state.screen(id), let resolution = state.resolution(of: config) else { return }
         let view = ResolutionWindowView(id: id, state: state, intents: intents) { [weak self] in self?.window?.close() }
         let hosting = NSHostingController(rootView: view)
         // 窗口大小由这里和用户定，不跟着内容的理想尺寸走
@@ -56,7 +56,7 @@ struct ResolutionWindowView: View {
     let close: () -> Void
 
     var body: some View {
-        if let config = state.screen(id), let resolution = config.resolution {
+        if let config = state.screen(id), let resolution = state.resolution(of: config) {
             ResolutionEditor(resolution: resolution, stored: config.baseWidth, cancel: close) {
                 intents.setScreenResolution(id, $0)
                 close()

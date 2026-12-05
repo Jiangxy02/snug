@@ -2,7 +2,7 @@
 // 范围取自默认 ScreenFit 登记的档位（默认档到最宽一档：默认的 2 倍、不超过像素上限）。ScreenFit 是唯一的真相源，
 // 建屏时由它夹选中的宽度，这里只读它。
 // 屏都是 2 倍渲染，推出去的像素 = 点数 × 2：比控制端屏幕的像素少时，控制端要放大显示，画面略软；
-// 「最清晰」是 2 倍像素正好等于屏幕像素的那一档，再往右只多装内容，不会更细。电脑屏照搬电脑自己的分辨率，不调。
+// 「最清晰」是 2 倍像素正好等于画面用到的屏幕像素的那一档（远控让出的边不算），再往右只多装内容，不会更细。电脑屏照搬电脑自己的分辨率，不调。
 // 选的值存在 ScreenConfig.baseWidth（默认存 nil），换型号时回到默认
 import CoreGraphics
 
@@ -11,7 +11,7 @@ public struct ScreenResolution: Hashable, Sendable {
     public let range: ClosedRange<Int>
     /// 「最清晰」那一档：比默认宽、又在范围里时才有（默认就够清晰、或屏幕像素多到够不着时没有）
     public let sharpest: Int?
-    /// 控制端屏幕在这块屏宽度方向上的像素。自己填的是比例（9 × 20）、或比默认档还少时不认：不知道屏幕有多少像素，不报清晰度
+    /// 画面在这块屏宽度方向上用到的控制端屏幕像素。自己填的是比例（9 × 20）、或比默认档还少时不认：不知道屏幕有多少像素，不报清晰度
     let pixels: Int?
     /// 默认那一档的 ScreenFit：比例、档位都从它取
     private let standard: ScreenFit
@@ -25,14 +25,17 @@ public struct ScreenResolution: Hashable, Sendable {
         case beyond
     }
 
-    /// 电脑屏没有（nil）
-    public init?(device: DeviceChoice, orientation: Orientation) {
+    /// viewport：比例按哪家远控的画面区域（和建屏一样，见 ScreenPlan.fit）。电脑屏没有（nil）
+    public init?(device: DeviceChoice, orientation: Orientation, viewport: RemoteViewport) {
         guard device.kind.isTouch else { return nil }
-        let standard = ScreenFit(device: device.screen, kind: device.kind, orientation: orientation)
+        let standard = ScreenFit(device: device.screen, kind: device.kind, orientation: orientation, viewport: viewport)
         self.standard = standard
         range = standard.baseWidth...(standard.widths.last ?? standard.baseWidth)
-        // 远控把画面等比铺满控制端屏幕：竖屏撑满宽，横屏撑满高（短边），宽度方向用到的像素按这块屏的比例从短边换算
-        let across = orientation == .portrait ? device.screen.width : Int((Double(device.screen.width) / standard.ratio).rounded())
+        // 远控把画面等比铺进它的画面区域，撑满宽或高；宽度方向用到的点按屏幕的像素密度（短边的像素 ÷ 点）换成像素
+        let held = ScreenFit.held(device.screen, device.kind, orientation)
+        let area = ScreenFit.area(device.screen, device.kind, orientation, viewport)
+        let pixelsPerPoint = Double(device.screen.width) / min(held.width, held.height)
+        let across = Int((min(area.width, area.height / standard.ratio) * pixelsPerPoint).rounded())
         let half = across / 2
         pixels = half >= range.lowerBound ? across : nil
         sharpest = range.lowerBound < half && half <= range.upperBound ? half : nil

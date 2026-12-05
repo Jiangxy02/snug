@@ -125,7 +125,7 @@ struct DeviceCatalogTests {
         let c = try DeviceCatalog(contentsOf: Self.bundled)
         for model in c.models {
             for orientation in model.kind == .computer ? [Orientation.landscape] : Orientation.allCases {
-                let fit = ScreenFit(device: model.screen, kind: model.kind, orientation: orientation)
+                let fit = ScreenFit(device: model.screen, kind: model.kind, orientation: orientation, viewport: toolbarViewport)
                 let cap = orientation == .portrait ? ScreenFit.portraitPixels : ScreenFit.landscapePixels
                 for width in fit.widths {
                     let size = fit.size(width: width)
@@ -155,14 +155,14 @@ struct DeviceCatalogTests {
         var inner = try #require(config.screens.first)
         let outer = DeviceChoice(try #require(catalog.model(id: "Apple iPhone Duo 外屏")))
         let computer = DeviceChoice(model: nil, screen: DeviceScreen(width: 1878, height: 2670), kind: .computer)
-        let computerFit = ScreenPlan.fit(computer, .landscape)
+        let computerFit = ScreenPlan.fit(computer, .landscape, viewport: toolbarViewport)
 
         // When 启动时更新旧机型数据，添加外屏，连接远控。
         inner.device = catalog.resolve(inner.device)
         inner.baseWidth = 1335
         config.screens = [inner, ScreenConfig(id: ScreenID("outer"), orientation: .portrait,
                                              device: outer, name: "Duo 外屏", serials: [13])]
-        let wishes = ScreenPlan.wishes(config: config, remote: true, trusted: true)
+        let wishes = ScreenPlan.wishes(config: config, registered: [fakeRemote], remote: true, trusted: true)
         let innerFit = try #require(wishes.first).fit
         let outerFit = try #require(wishes.last).fit
 
@@ -175,10 +175,10 @@ struct DeviceCatalogTests {
         #expect(computerSize == CGSize(width: 2670, height: 1878))
         #expect(CGSize(width: 2 * innerSize.width, height: 2 * innerSize.height) == computerSize)
         #expect(outerFit.size(width: outerFit.baseWidth) == CGSize(width: 760, height: 809))
-        #expect(ScreenResolution(device: inner.device, orientation: .landscape)?.sharpest == 1335)
+        #expect(ScreenResolution(device: inner.device, orientation: .landscape, viewport: toolbarViewport)?.sharpest == 1335)
 
         // Then 竖置内屏也能输出原生分辨率。
-        let portrait = ScreenPlan.fit(inner.device, .portrait, width: 939)
+        let portrait = ScreenPlan.fit(inner.device, .portrait, viewport: toolbarViewport, width: 939)
         #expect(portrait.size(width: portrait.baseWidth) == CGSize(width: 939, height: 1335))
     }
 
@@ -223,7 +223,7 @@ struct DeviceCatalogTests {
             screen.device = catalog.resolve(screen.device)
             #expect(screen.device.model == "Apple iPad mini（第 6 代）")
             #expect(screen.device.kind == .tablet)
-            let fit = ScreenPlan.fit(of: screen)
+            let fit = ScreenPlan.fit(of: screen, registered: [fakeRemote])
             #expect(fit.size(width: fit.baseWidth) == size)
         }
     }

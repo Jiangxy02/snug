@@ -130,6 +130,19 @@ struct RemoteContractTests {
         }
     }
 
+    @Test("画面区域：让出的边不为负，手机、平板横竖拿着都留下大半块屏（让出太多说明量错了）", arguments: drivers)
+    func viewport(driver: any RemoteDriver) {
+        let held: [(DeviceKind, Orientation, CGSize)] = [
+            (.phone, .portrait, CGSize(width: 400, height: 870)), (.phone, .landscape, CGSize(width: 870, height: 400)),
+            (.tablet, .portrait, CGSize(width: 820, height: 1180)), (.tablet, .landscape, CGSize(width: 1180, height: 820)),
+        ]
+        for (kind, orientation, size) in held {
+            let insets = driver.identity.viewport.insets(kind, orientation)
+            #expect(insets.horizontal >= 0 && insets.vertical >= 0, "\(kind) \(orientation)")
+            #expect(size.width - insets.horizontal > size.width / 2 && size.height - insets.vertical > size.height / 2, "\(kind) \(orientation)")
+        }
+    }
+
     @Test("身份：日志名、界面名不为空，日志名不含空格（命令行参数、日志解析都靠它），各家不重名")
     func identities() {
         let names = drivers.map { $0.identity.logName.lowercased() }

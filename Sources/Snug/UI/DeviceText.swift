@@ -128,19 +128,29 @@ extension ScreenConfig {
     /// 列表里名字下面那一行：「竖 · iPhone 17 Pro Max」
     var summary: String { "\(orientation.title) · \(device.displayName)" }
     var symbol: String { device.kind.symbol(orientation) }
+}
+
+// 比例、分辨率按这块屏适配的远控算，要登记处的远控：读 AppState 里的那份（和建屏同一份）
+extension AppState {
     /// 屏上的点数（基准那一档）：「950 × 660 点」
-    var sizeText: String {
-        let fit = ScreenPlan.fit(of: self)
+    func sizeText(of screen: ScreenConfig) -> String {
+        let fit = ScreenPlan.fit(of: screen, registered: remotes)
         let size = fit.size(width: fit.baseWidth)
         return "\(Int(size.width)) × \(Int(size.height)) 点"
     }
 
     /// 分辨率能调的屏（手机、平板）才有
-    var resolution: ScreenResolution? { ScreenResolution(device: device, orientation: orientation) }
-    /// 用的是不是默认档：存的值夹回范围后落在默认档也算（机型库改了数值、手改了配置），和调整界面一个判法
-    var usesDefaultResolution: Bool { resolution.map { $0.width(stored: baseWidth) == $0.range.lowerBound } ?? true }
-    /// 屏幕详情、型号页上分辨率的值：默认写「默认」，调过写点数
-    var resolutionText: String { usesDefaultResolution ? "默认" : sizeText }
+    func resolution(of screen: ScreenConfig) -> ScreenResolution? { ScreenPlan.resolution(of: screen, registered: remotes) }
+
+    /// 屏幕详情、屏幕设置里分辨率的值：默认写「默认」，调过写点数。存的值夹回范围后落在默认档也算默认
+    /// （机型库改了数值、手改了配置），和调整界面一个判法
+    func resolutionText(of screen: ScreenConfig) -> String {
+        let isDefault = resolution(of: screen).map { $0.width(stored: screen.baseWidth) == $0.range.lowerBound } ?? true
+        return isDefault ? "默认" : sizeText(of: screen)
+    }
+
+    /// 适配远控的名字（界面名）
+    func fitRemoteName(of screen: ScreenConfig) -> String { ScreenPlan.fitRemote(of: screen, registered: remotes)?.displayName ?? "" }
 }
 
 extension ScreenResolution {

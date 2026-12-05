@@ -117,10 +117,13 @@ struct PanelState: Equatable {
 protocol AppIntents: AnyObject, Sendable {
     /// 屏幕列表：开关、增删、改型号、改名字（远程进行中改，只影响那一块屏，见 docs/architecture/how-it-works.md「屏幕列表」）
     func setScreenEnabled(_ id: ScreenID, _ on: Bool)
-    func addScreen(orientation: Orientation, device: DeviceChoice, name: String)
+    /// fitRemote：适配远控（日志名），nil 按默认；添加另一方向时沿用原来那块的
+    func addScreen(orientation: Orientation, device: DeviceChoice, name: String, fitRemote: String?)
     func removeScreen(_ id: ScreenID)
     /// 换型号：屏在就马上换成它的比例，分辨率回到默认
     func setScreenDevice(_ id: ScreenID, _ device: DeviceChoice)
+    /// 适配远控（手机、平板）：比例按这家的画面区域算；屏在就马上换比例，和换型号一样
+    func setScreenFitRemote(_ id: ScreenID, _ remote: RemoteIdentity)
     /// 分辨率（手机、平板）：选的基准宽度，nil 回到默认；屏在就马上换档位
     func setScreenResolution(_ id: ScreenID, _ width: Int?)
     /// 模式（触摸、桌面）：屏在用就先放回屏上的窗口再换
@@ -170,6 +173,8 @@ protocol TouchIntents: AnyObject, Sendable {
     func zoom(by delta: Int)
     /// 换这块屏的型号
     func setDevice(_ device: DeviceChoice)
+    /// 换这块屏的适配远控
+    func setFitRemote(_ remote: RemoteIdentity)
     /// 改这块屏的分辨率（nil 回到默认）
     func setResolution(_ width: Int?)
     /// 换这块屏的模式

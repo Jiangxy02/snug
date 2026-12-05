@@ -17,13 +17,13 @@ import AppKit
 import SnugCore
 import SwiftUI
 
-/// 盖在首页上的页面：搜索、屏幕设置，两种模式的对照、型号和分辨率（从屏幕设置进），调整字号（从 App 卡片进）。搜索、型号页有输入框，打开着时列表面板临时接收键盘（见 ScreenWindows），
+/// 盖在首页上的页面：搜索、屏幕设置，两种模式的对照、型号、适配远控和分辨率（从屏幕设置进），调整字号（从 App 卡片进）。搜索、型号页有输入框，打开着时列表面板临时接收键盘（见 ScreenWindows），
 /// query 是打开着的那一页的搜索词
 @MainActor
 @Observable
 final class TouchPages {
     enum Page {
-        case search, screen, modes, zoom, model, resolution
+        case search, screen, modes, zoom, model, fitRemote, resolution
     }
 
     private(set) var page: Page?
@@ -102,11 +102,12 @@ struct TouchHomeView: View {
                 case .modes: TouchModesPage(pages: pages)
                 case .zoom: TouchZoomPage(pages: pages)
                 case .model: TouchModelPage(screen: screen, state: state, pages: pages, intents: intents)
+                case .fitRemote: TouchFitRemotePage(screen: screen, state: state, pages: pages, intents: intents)
                 case .resolution: TouchResolutionPage(screen: screen, state: state, pages: pages, intents: intents)
                 case nil:
                     if geo.size.width > geo.size.height { split(width: geo.size.width) } else { home }
                 }
-                if let busy = BusyView.Content(panel.work, catalog: catalog, screen: config) {
+                if let busy = BusyView.Content(panel.work, catalog: catalog, screen: config, size: config.map(state.sizeText(of:))) {
                     BusyView(content: busy).transition(.opacity)
                 }
             }
@@ -488,7 +489,7 @@ private struct BusyView: View {
         let status: String
 
         @MainActor
-        init?(_ work: DeskWork?, catalog: AppCatalog, screen: ScreenConfig?) {
+        init?(_ work: DeskWork?, catalog: AppCatalog, screen: ScreenConfig?, size: String?) {
             switch work {
             case .opening(let app):
                 (art, title, subtitle, status) = (.icon(catalog.icon(for: app)), app.name, nil, "正在打开")
@@ -497,7 +498,7 @@ private struct BusyView: View {
                                                   window.title.isEmpty ? nil : window.title, "正在打开")
             case .reshaping:
                 (art, title, subtitle, status) = (.symbol(screen?.symbol ?? "iphone"), screen?.device.displayName ?? "",
-                                                  screen?.sizeText, "正在调整屏幕")
+                                                  size, "正在调整屏幕")
             case .switching(let behavior):
                 (art, title, subtitle, status) = (.symbol(behavior.symbol), "\(behavior.title)模式", screen?.name, "正在切换")
             case .dismissing:

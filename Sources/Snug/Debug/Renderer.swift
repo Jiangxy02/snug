@@ -63,9 +63,10 @@ enum Renderer {
 @MainActor
 final class RenderStub: AppIntents, TouchIntents, Navigation {
     func setScreenEnabled(_ id: ScreenID, _ on: Bool) {}
-    func addScreen(orientation: Orientation, device: DeviceChoice, name: String) {}
+    func addScreen(orientation: Orientation, device: DeviceChoice, name: String, fitRemote: String?) {}
     func removeScreen(_ id: ScreenID) {}
     func setScreenDevice(_ id: ScreenID, _ device: DeviceChoice) {}
+    func setScreenFitRemote(_ id: ScreenID, _ remote: RemoteIdentity) {}
     func setScreenResolution(_ id: ScreenID, _ width: Int?) {}
     func setScreenBehavior(_ id: ScreenID, _ behavior: ScreenBehavior) {}
     func renameScreen(_ id: ScreenID, _ name: String) {}
@@ -98,6 +99,7 @@ final class RenderStub: AppIntents, TouchIntents, Navigation {
     func putBack() {}
     func zoom(by delta: Int) {}
     func setDevice(_ device: DeviceChoice) {}
+    func setFitRemote(_ remote: RemoteIdentity) {}
     func setResolution(_ width: Int?) {}
     func setBehavior(_ behavior: ScreenBehavior) {}
     func dismissScreen() {}

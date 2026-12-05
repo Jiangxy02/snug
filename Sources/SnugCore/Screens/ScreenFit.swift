@@ -1,11 +1,10 @@
 // 屏幕适配：屏的比例跟着型号、方向和类别走，宽度跟着屏上的窗口走（docs/architecture/how-it-works.md「屏幕适配」）。
-// 比例：把型号的屏幕按这块屏的方向摆好，扣掉远控在这个方向上压住画面的部分。让位都按 UU 实测标定：
-// 建屏早于知道是哪家远控来连（常驻的主屏甚至不等远程），没法按家给，接别家时实测再调：
-// - 手机竖屏：UU 把画面等比缩放、居中铺在手机上，上下压掉 clientToolbarInset（17 Pro Max 上是 540×950，真机调出来的）
-// - 手机横屏：UU 的工具栏在右边压一条，左边（灵动岛那侧）压一条暗带，上下不压（V6，11-17 主人定扣左右）
+// 比例：把型号的屏幕按这块屏的方向摆好，扣掉远控在这台设备上让出的边（RemoteViewport）。让多少各家不同、由适配层声明，
+// 每块屏按用户在「适配远控」里选的那家算（ScreenPlan.fit）。建屏早于知道是哪家来连，所以由用户选、不靠识别：
+// - 手机、平板：远控把画面等比缩放、居中铺进让完的区域，比例和它一样就铺满（UU 手机竖屏上下压着工具栏，17 Pro Max 上是 540×950）
 // - iPhone Duo 内屏：原生比例就铺满（#72 用户实测，电脑模式 2670×1878 铺满），机型库标了 usesNativeAspectRatio 的手机横竖都不扣
-// - 平板：UU 铺满、不压，横竖都不扣（V6）
-// - 电脑：UU 全屏时等比缩小、四周留黑边，不挡东西；有刘海的 MacBook 扣掉顶上那一条，画面正好一像素对一像素（V6）
+// - 电脑：不分远控。全屏时等比缩小、四周留黑边，不挡东西；有刘海的 MacBook 扣掉顶上那一条（Mac 上的全屏窗口都由系统避开刘海），
+//   画面正好一像素对一像素（V6）
 // 宽度：平时用基准宽度。2 倍高清的门槛按屏自己的方向算，长边 ≥ 800、短边 ≥ 525 点（V4）；
 // 手机竖屏沿用 540 宽（2.8：降到 525 字只大约 3%，老用户升级后无感更要紧），手机横屏取门槛里最窄的一档（字最大），
 // 平板按 V10 的体感取逻辑分辨率除以 1.24，电脑取它自己的分辨率（超出像素上限的按上限，字大一点）。
@@ -33,11 +32,6 @@ public struct ScreenFit: Hashable, Sendable, CustomStringConvertible {
     /// 横屏框得住 6K 的 3008×1692 的 2 倍（V5：新身份当场上线）
     public static let portraitPixels = CGSize(width: 2160, height: 4320)
     public static let landscapePixels = CGSize(width: 6144, height: 3840)
-    /// 手机竖屏画面上下各让出的高度（点）。UU 底部工具栏 17 Pro Max 实测约 268 像素（89 点）；取 91 让 17 Pro Max 正好是
-    /// 真机上调好的 540×950（取 89 是 540×955），多出的 2 点当余量
-    static let clientToolbarInset: Double = 91
-    /// 手机横屏左右让出的宽度（手机的点）：右边 UU 的工具栏约 82，左边（灵动岛那侧）的暗带约 72（V6 第一轮实测粗估，待截图量准）
-    static let clientLandscapeInsets: Double = 82 + 72
     /// 不知道逻辑分辨率时（安卓、自己填的）按这个估短边：安卓手机默认显示大小下常见 360–412dp，平板 800dp 上下
     static let assumedPhonePoints: Double = 400
     static let assumedTabletPoints: Double = 800
@@ -58,34 +52,43 @@ public struct ScreenFit: Hashable, Sendable, CustomStringConvertible {
     /// 最宽一档在前当场上线，窄的档照样列出、能切
     public var registrationOrder: [Int] { widths.reversed() }
 
-    /// 没选过型号时的比例（17 Pro Max 竖屏，540×950）
-    public static let standard = ScreenFit(device: DeviceChoice.standard.screen, kind: .phone, orientation: .portrait)
+    /// 设计尺寸：Snug 自己的面板按 540×950 设计（17 Pro Max 竖拿、UU远程 的画面区域）。渲染样例、测试里没有具体型号时用它
+    public static let standard = ScreenFit(ratio: 950.0 / Double(designWidth))
 
-    /// 按型号、类别和这块屏的方向算。width：用户在「分辨率」里选的基准宽度（nil 用默认），夹在默认档到默认的最宽一档之间
-    /// （ScreenResolution 的范围就取自这里）；电脑不认
-    public init(device: DeviceScreen, kind: DeviceKind, orientation: Orientation, width chosen: Int? = nil) {
+    /// 按型号、类别和这块屏的方向算。viewport：比例按哪家远控的画面区域（电脑不看）；
+    /// width：用户在「分辨率」里选的基准宽度（nil 用默认），夹在默认档到默认的最宽一档之间（ScreenResolution 的范围就取自这里）；电脑不认
+    public init(device: DeviceScreen, kind: DeviceKind, orientation: Orientation, viewport: RemoteViewport, width chosen: Int? = nil) {
         let short = Double(device.width), long = Double(device.height)
-        let avoidsToolbar = device.usesNativeAspectRatio != true
         switch (kind, orientation) {
         case (.phone, .portrait):
-            let points = device.points.map(Double.init) ?? Self.assumedPhonePoints
-            let insets = avoidsToolbar ? 2 * Self.clientToolbarInset : 0
-            self.init(ratio: long / short - insets / points, chosen: chosen)
+            self.init(ratio: Self.area(device, kind, orientation, viewport).ratio, chosen: chosen)
         case (.phone, .landscape):
-            let points = device.points.map(Double.init) ?? Self.assumedPhonePoints
-            let insets = avoidsToolbar ? Self.clientLandscapeInsets : 0
-            self.init(ratio: points / (long * points / short - insets), orientation: .landscape, width: nil, chosen: chosen)
+            self.init(ratio: Self.area(device, kind, orientation, viewport).ratio, orientation: .landscape, width: nil, chosen: chosen)
         case (.tablet, _):
-            let points = device.points.map(Double.init) ?? Self.assumedTabletPoints
-            let across = orientation == .portrait ? points : long * points / short
-            let ratio = orientation == .portrait ? long / short : short / long
-            self.init(ratio: ratio, orientation: orientation, width: Int((across / Self.tabletScale).rounded()), chosen: chosen)
+            // 基准按整块屏的宽定（字号的体感），不按让完的
+            let across = Self.held(device, kind, orientation).width
+            self.init(ratio: Self.area(device, kind, orientation, viewport).ratio, orientation: orientation,
+                      width: Int((across / Self.tabletScale).rounded()), chosen: chosen)
         case (.computer, .landscape):
             // 电脑的分辨率本来就是点（系统设置「显示器」里的那一档），照搬，和它本机看着一样大
             self.init(ratio: (short - Double(device.notch ?? 0)) / long, orientation: .landscape, width: device.height)
         case (.computer, .portrait):
             self.init(ratio: long / short, orientation: .portrait, width: device.width)
         }
+    }
+
+    /// 手机、平板这样拿着时的宽高（设备的点）。不知道逻辑分辨率时按估值
+    static func held(_ device: DeviceScreen, _ kind: DeviceKind, _ orientation: Orientation) -> CGSize {
+        let points = device.points.map(Double.init) ?? (kind == .tablet ? assumedTabletPoints : assumedPhonePoints)
+        let long = Double(device.height) * points / Double(device.width)
+        return orientation == .portrait ? CGSize(width: points, height: long) : CGSize(width: long, height: points)
+    }
+
+    /// 远控铺画面的区域（设备的点）：这样拿着的屏扣掉它让出的边。原生比例的机型不扣
+    static func area(_ device: DeviceScreen, _ kind: DeviceKind, _ orientation: Orientation, _ viewport: RemoteViewport) -> CGSize {
+        let held = held(device, kind, orientation)
+        let insets = device.usesNativeAspectRatio == true ? .none : viewport.insets(kind, orientation)
+        return CGSize(width: held.width - insets.horizontal, height: held.height - insets.vertical)
     }
 
     /// 手机竖屏：默认档是 2.5 以前的算法，一点不变；chosen 是用户选的基准宽度，夹在默认档到 1080 之间
@@ -168,4 +171,9 @@ extension TouchRegion {
     public init(screen bounds: CGRect, closeButton: CloseButton? = nil) {
         self.init(frame: bounds, scale: ScreenFit.scale(screen: bounds.size), closeButton: closeButton)
     }
+}
+
+private extension CGSize {
+    /// 高宽比
+    var ratio: Double { height / width }
 }

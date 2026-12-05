@@ -2,6 +2,7 @@
 // 方向添加时定、之后不改；型号随时能改（在线换比例，不撤屏）；名字显示在「显示器」设置和远控的屏幕列表里。
 // 分辨率（基准宽度）手机、平板能调，同样在线换；换型号时回到默认（见 ScreenResolution）。
 // 模式（触摸、桌面）每块屏一个开关，换型号时不变。
+// 适配远控（手机、平板）：比例按哪家远控的画面区域算，换型号时不变（见 ScreenPlan.fitRemote）。
 // 身份（序列号）添加时分配、写进配置、永不复用：系统按身份记住一块屏的设置、排布和 ICC 文件
 import CoreGraphics
 import Foundation
@@ -19,9 +20,11 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
     /// 模式：nil 按类别（见 ScreenPlan.behavior）。没拨过不写进配置；旧版不认这一项，照类别用（降级后再写盘会丢掉它）；
     /// 不认识的值（更新的版本加的）也按没拨过读，屏照旧留着
     public var behavior: ScreenBehavior?
+    /// 适配远控：比例按这家的画面区域算，存它的日志名；nil 按默认（ScreenPlan.fitRemote）。没选过不写进配置，旧版不认、照 UU 算
+    public var fitRemote: String?
 
     public init(id: ScreenID, orientation: Orientation, device: DeviceChoice, enabled: Bool = true, name: String, serials: [UInt32],
-                baseWidth: Int? = nil) {
+                baseWidth: Int? = nil, fitRemote: String? = nil) {
         self.id = id
         self.orientation = orientation
         self.device = device
@@ -29,9 +32,10 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
         self.name = name
         self.serials = serials
         self.baseWidth = baseWidth
+        self.fitRemote = fitRemote
     }
 
-    /// 只有 behavior 宽松解：合成的解码遇到不认识的值会抛错，AppConfig 就把这一整块屏丢掉（型号、名字、身份都没了）
+    /// behavior、fitRemote 宽松解：合成的解码遇到不认识的值会抛错，AppConfig 就把这一整块屏丢掉（型号、名字、身份都没了）
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(ScreenID.self, forKey: .id)
@@ -42,6 +46,7 @@ public struct ScreenConfig: Codable, Equatable, Sendable, Identifiable {
         serials = try c.decode([UInt32].self, forKey: .serials)
         baseWidth = try c.decodeIfPresent(Int.self, forKey: .baseWidth)
         behavior = try? c.decodeIfPresent(ScreenBehavior.self, forKey: .behavior)
+        fitRemote = try? c.decodeIfPresent(String.self, forKey: .fitRemote)
     }
 
     /// 换型号：分辨率回到默认。范围和最清晰那一格都跟着型号变，原来选的点数放到新型号上不一定合适。

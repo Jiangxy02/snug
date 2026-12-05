@@ -54,14 +54,15 @@ public struct AppConfig: Codable, Equatable, Sendable {
 
     /// 加一块屏：分配一段没用过的序列号，名字按型号起。已经有 ScreenConfig.limit 块就不加，返回 nil
     @discardableResult
-    public mutating func addScreen(orientation: Orientation, device: DeviceChoice, name: String? = nil, now: Date = Date()) -> ScreenConfig? {
+    public mutating func addScreen(orientation: Orientation, device: DeviceChoice, name: String? = nil, fitRemote: String? = nil,
+                                   now: Date = Date()) -> ScreenConfig? {
         guard screens.count < ScreenConfig.limit else { return nil }
         let block = min(max(nextSerialBlock, Int(max(0, now.timeIntervalSince(Self.serialEpoch)) / 60)), Self.maxSerialBlock)
         let base = Self.serialBase + UInt32(block) * 10
         nextSerialBlock = block + 1
         let screen = ScreenConfig(id: .make(), orientation: orientation, device: device, enabled: true,
                                   name: name ?? ScreenConfig.suggestedName(for: device, orientation: orientation),
-                                  serials: [base, base + 1, base + 2])
+                                  serials: [base, base + 1, base + 2], fitRemote: fitRemote)
         screens.append(screen)
         return screen
     }

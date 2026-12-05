@@ -11,18 +11,18 @@ extension AppController: AppIntents {
     }
 
     /// name 是表单里原样填的；没填（只打了空格也算）就交给 AppConfig.addScreen 按型号和方向起名
-    func addScreen(orientation: Orientation, device: DeviceChoice, name: String) {
+    func addScreen(orientation: Orientation, device: DeviceChoice, name: String, fitRemote: String?) {
         let name = name.trimmingCharacters(in: .whitespaces)
         var added: ScreenConfig?
         // 最后起成什么名字记在下面「新屏」那一行
         guard changeConfig("加屏：\(orientation.title) · \(device.title)", {
-            added = $0.addScreen(orientation: orientation, device: device, name: name.isEmpty ? nil : name)
+            added = $0.addScreen(orientation: orientation, device: device, name: name.isEmpty ? nil : name, fitRemote: fitRemote)
         }), let added else {
             // 满了 AppConfig 不加（配置没变）；写盘失败 changeConfig 已经记过
             if added == nil { Log.warn("屏幕列表已有 \(ScreenConfig.limit) 块，不再加") }
             return
         }
-        Log.info("新屏「\(added.name)」\(ScreenPlan.fit(of: added))，序列号 \(added.serials.map(String.init).joined(separator: "/"))")
+        Log.info("新屏「\(added.name)」\(ScreenPlan.fit(of: added, registered: state.remotes))，序列号 \(added.serials.map(String.init).joined(separator: "/"))")
         applyPlan()
     }
 
@@ -32,14 +32,21 @@ extension AppController: AppIntents {
     }
 
     func setScreenDevice(_ id: ScreenID, _ device: DeviceChoice) {
-        let fit = ScreenPlan.fit(device, state.screen(id)?.orientation ?? .portrait)
-        let reset = state.screen(id)?.baseWidth == nil ? "" : "，分辨率回到默认"
+        guard let screen = state.screen(id) else { return }
+        let fit = ScreenPlan.fit(device, screen.orientation, viewport: ScreenPlan.viewport(of: screen, registered: state.remotes))
+        let reset = screen.baseWidth == nil ? "" : "，分辨率回到默认"
         editScreen(id, "型号 → \(device.title)（\(fit)）\(reset)") { $0.setDevice(device) }
+    }
+
+    func setScreenFitRemote(_ id: ScreenID, _ remote: RemoteIdentity) {
+        guard let screen = state.screen(id), ScreenPlan.fitRemote(of: screen, registered: state.remotes) != remote else { return }
+        let fit = ScreenPlan.fit(screen.device, screen.orientation, viewport: remote.viewport, width: screen.baseWidth)
+        editScreen(id, "适配远控 → \(remote.displayName)（\(fit)）") { $0.fitRemote = remote.logName }
     }
 
     func setScreenResolution(_ id: ScreenID, _ width: Int?) {
         guard let screen = state.screen(id) else { return }
-        let fit = ScreenPlan.fit(screen.device, screen.orientation, width: width)
+        let fit = ScreenPlan.fit(screen.device, screen.orientation, viewport: ScreenPlan.viewport(of: screen, registered: state.remotes), width: width)
         editScreen(id, "分辨率 → \(width.map { "\($0) 点宽" } ?? "默认")（\(fit)）") { $0.baseWidth = width }
     }
 
@@ -247,6 +254,7 @@ final class ScreenIntents: TouchIntents {
     func putBack() { desks.putBack(on: id) }
     func zoom(by delta: Int) { desks.zoom(by: delta, on: id) }
     func setDevice(_ device: DeviceChoice) { app.setScreenDevice(id, device) }
+    func setFitRemote(_ remote: RemoteIdentity) { app.setScreenFitRemote(id, remote) }
     func setResolution(_ width: Int?) { app.setScreenResolution(id, width) }
     func setBehavior(_ behavior: ScreenBehavior) { app.setScreenBehavior(id, behavior) }
     func dismissScreen() { desks.dismissScreen(id) }

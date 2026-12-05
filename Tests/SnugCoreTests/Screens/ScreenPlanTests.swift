@@ -21,19 +21,54 @@ struct ScreenPlanTests {
     @Test("远程中（含重连等待期）：建出所有开着的屏，按列表顺序；关着的不建")
     func enabledScreens() {
         let c = config()
-        let wishes = ScreenPlan.wishes(config: c, remote: remote, trusted: true)
+        let wishes = ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: remote, trusted: true)
         #expect(wishes.map(\.id) == [.phone, c.screens[1].id])
         #expect(wishes[0].spec == ScreenPlan.spec(of: c.screens[0]))
-        #expect(wishes[1].fit == ScreenPlan.fit(of: c.screens[1]))
+        #expect(wishes[1].fit == ScreenPlan.fit(of: c.screens[1], registered: [fakeRemote]))
+    }
+
+    @Test("适配远控：选了、还登记着的那家按它；没选或那家不在了按登记处第一家；一家都没登记按铺满")
+    func fitRemote() {
+        var phone = AppConfig().screens[0]
+        let both = [fakeRemote, otherRemote]
+        #expect(ScreenPlan.fitRemote(of: phone, registered: both) == fakeRemote)
+        phone.fitRemote = otherRemote.logName
+        #expect(ScreenPlan.fitRemote(of: phone, registered: both) == otherRemote)
+        #expect(ScreenPlan.viewport(of: phone, registered: both) == otherRemote.viewport)
+        #expect(ScreenPlan.fitRemote(of: phone, registered: [fakeRemote]) == fakeRemote)
+        #expect(ScreenPlan.fitRemote(of: phone, registered: []) == nil)
+        #expect(ScreenPlan.viewport(of: phone, registered: []) == .fullScreen)
+    }
+
+    @Test("建屏时各屏按自己的适配远控算比例：同一型号，适配铺满那家的比压工具栏那家的长")
+    func wishesFollowFitRemote() throws {
+        var c = AppConfig()
+        let added = c.addScreen(orientation: .portrait, device: .standard, fitRemote: otherRemote.logName)
+        let full = try #require(added)
+        let wishes = ScreenPlan.wishes(config: c, registered: [fakeRemote, otherRemote], remote: remote, trusted: true)
+        #expect(wishes.map(\.id) == [.phone, full.id])
+        #expect(wishes[0].fit.ratio < wishes[1].fit.ratio)
+        #expect(wishes[1].fit == ScreenPlan.fit(DeviceChoice.standard, .portrait, viewport: .fullScreen))
+    }
+
+    @Test("比例跟不跟适配远控走：手机、平板跟；电脑、原生比例的机型不跟（界面上不给这一项）")
+    func adaptsToRemote() {
+        let c = config()
+        #expect(ScreenPlan.adaptsToRemote(c.screens[0]))
+        #expect(ScreenPlan.adaptsToRemote(c.screens[1]))
+        #expect(!ScreenPlan.adaptsToRemote(c.screens[2]))
+        var duo = c.screens[0]
+        duo.device = DeviceChoice(model: "Apple iPhone Duo 内屏", screen: DeviceScreen(width: 1878, height: 2670, points: 669, usesNativeAspectRatio: true))
+        #expect(!ScreenPlan.adaptsToRemote(duo))
     }
 
     @Test("不在远程（没设主屏）、没有辅助功能权限：一块都不要；预览模式不等远程")
     func gates() {
         let c = config()
-        #expect(ScreenPlan.wishes(config: c, remote: false, trusted: true).isEmpty)
-        #expect(ScreenPlan.wishes(config: c, remote: remote, trusted: false).isEmpty)
-        #expect(ScreenPlan.wishes(config: c, remote: false, trusted: true, preview: true).count == 2)
-        #expect(ScreenPlan.wishes(config: c, remote: false, trusted: false, preview: true).isEmpty)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: true).isEmpty)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: remote, trusted: false).isEmpty)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: true, preview: true).count == 2)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: false, preview: true).isEmpty)
     }
 
     @Test("提前准备虚拟屏：存盘读回后还开着；没人远程也要所有开着的屏（常驻、不当主屏），远程中一样；没权限一块不要，关掉就不要")
@@ -42,34 +77,34 @@ struct ScreenPlanTests {
         #expect(!c.keepScreensReady)
         c.keepScreensReady = true
         c = try JSONDecoder().decode(AppConfig.self, from: JSONEncoder().encode(c))
-        let idle = ScreenPlan.wishes(config: c, remote: false, trusted: true)
+        let idle = ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: true)
         #expect(idle.map(\.id) == [.phone, c.screens[1].id])
         #expect(idle.map(\.main) == [false, false])
         #expect(idle.allSatisfy { $0.prepared && $0.resident })
-        #expect(ScreenPlan.wishes(config: c, remote: true, trusted: true) == idle)
-        #expect(ScreenPlan.wishes(config: c, remote: false, trusted: false).isEmpty)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: true, trusted: true) == idle)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: false).isEmpty)
         c.keepScreensReady = false
-        #expect(ScreenPlan.wishes(config: c, remote: false, trusted: true).isEmpty)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: true).isEmpty)
         // 没开时远程中建的屏不常驻；设为主屏的那块总是常驻
-        #expect(ScreenPlan.wishes(config: c, remote: true, trusted: true).allSatisfy { !$0.resident })
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: true, trusted: true).allSatisfy { !$0.resident })
         c.mainScreen = .phone
-        #expect(ScreenPlan.wishes(config: c, remote: true, trusted: true).map(\.resident) == [true, false])
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: true, trusted: true).map(\.resident) == [true, false])
     }
 
     @Test("预览自测开着提前准备：屏不算提前准备的（远程结束不收拾，开发者正看着）")
     func previewNotPrepared() {
         var c = config()
         c.keepScreensReady = true
-        #expect(ScreenPlan.wishes(config: c, remote: false, trusted: true, preview: true).allSatisfy { !$0.prepared })
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: true, preview: true).allSatisfy { !$0.prepared })
     }
 
     @Test("模式：没拨过开关按类别（手机、平板触摸，电脑桌面）；手势总开关不改模式（翻不翻译由界面层按开关定）")
     func behavior() {
         var c = config()
         c.screens[2].enabled = true
-        let on = ScreenPlan.wishes(config: c, remote: remote, trusted: true)
+        let on = ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: remote, trusted: true)
         c.gestures = false
-        #expect(ScreenPlan.wishes(config: c, remote: remote, trusted: true) == on)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: remote, trusted: true) == on)
         #expect(on.map(\.behavior) == [.touch, .touch, .desktop])
     }
 
@@ -78,7 +113,7 @@ struct ScreenPlanTests {
         var c = config()
         c.screens[2].enabled = true
         c.screens[2].behavior = .touch
-        #expect(ScreenPlan.wishes(config: c, remote: remote, trusted: true).map(\.zoomGroup) == [.phone, .tablet, .tablet])
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: remote, trusted: true).map(\.zoomGroup) == [.phone, .tablet, .tablet])
     }
 
     @Test("模式：拨过开关按开关，和类别、方向无关（手机竖屏当桌面、电脑当触摸都随用户）")
@@ -87,13 +122,13 @@ struct ScreenPlanTests {
         c.screens[2].enabled = true
         c.screens[0].behavior = .desktop
         c.screens[2].behavior = .touch
-        #expect(ScreenPlan.wishes(config: c, remote: remote, trusted: true).map(\.behavior) == [.desktop, .touch, .touch])
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: remote, trusted: true).map(\.behavior) == [.desktop, .touch, .touch])
     }
 
     @Test("身份按方向：竖屏 0xF0、横屏 0xF1，像素上限跟着方向；迁移来的那块沿用老身份")
     func identity() {
         let c = config()
-        let wishes = ScreenPlan.wishes(config: c, remote: remote, trusted: true)
+        let wishes = ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: remote, trusted: true)
         #expect(wishes[0].spec.productID == ScreenSpec.portraitProductID)
         #expect(wishes[0].spec.maxPixels == ScreenFit.portraitPixels)
         #expect(wishes[0].spec.serials == [200_000_108, 200_000_118, 200_000_128])
@@ -106,7 +141,7 @@ struct ScreenPlanTests {
     func main() {
         var c = config()
         c.mainScreen = c.screens[1].id
-        let wishes = ScreenPlan.wishes(config: c, remote: remote, trusted: true)
+        let wishes = ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: remote, trusted: true)
         #expect(wishes.map(\.main) == [false, true])
     }
 
@@ -114,12 +149,12 @@ struct ScreenPlanTests {
     func persistentMain() {
         var c = config()
         c.mainScreen = c.screens[1].id
-        let idle = ScreenPlan.wishes(config: c, remote: false, trusted: true)
+        let idle = ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: true)
         #expect(idle.map(\.id) == [c.screens[1].id])
         #expect(idle.map(\.main) == [true])
-        #expect(ScreenPlan.wishes(config: c, remote: false, trusted: false).isEmpty)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: false).isEmpty)
         c.screens[1].enabled = false
-        #expect(ScreenPlan.wishes(config: c, remote: false, trusted: true).isEmpty)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: false, trusted: true).isEmpty)
     }
 
     @Test("加到上限就不再加；手改配置开了更多块：只建前 4 块")
@@ -128,7 +163,7 @@ struct ScreenPlanTests {
         for _ in 1..<ScreenConfig.limit { #expect(c.addScreen(orientation: .portrait, device: .standard) != nil) }
         #expect(c.addScreen(orientation: .portrait, device: .standard) == nil)
         c.screens.append(ScreenConfig(id: .make(), orientation: .portrait, device: .standard, enabled: true, name: "手改的", serials: [1]))
-        #expect(ScreenPlan.wishes(config: c, remote: remote, trusted: true).count == ScreenConfig.limit)
+        #expect(ScreenPlan.wishes(config: c, registered: [fakeRemote], remote: remote, trusted: true).count == ScreenConfig.limit)
     }
 }
 

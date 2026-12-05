@@ -3,7 +3,7 @@ import Testing
 @testable import SnugCore
 
 /// 换了手机型号（16:9 的 iPhone 8）：基准 620×802
-private let iPhone8 = ScreenFit(device: DeviceScreen(width: 750, height: 1334, points: 375), kind: .phone, orientation: .portrait)
+private let iPhone8 = ScreenFit(device: DeviceScreen(width: 750, height: 1334, points: 375), kind: .phone, orientation: .portrait, viewport: toolbarViewport)
 
 @Suite("一块屏的调度：换型号")
 @MainActor
@@ -49,7 +49,7 @@ struct DeskFitTests {
     func resolutionOnly() async throws {
         let rig = try Rig()
         await rig.ready()
-        let wider = ScreenFit(device: DeviceChoice.standard.screen, kind: .phone, orientation: .portrait, width: 660)
+        let wider = ScreenFit(ratio: ScreenFit.standard.ratio, chosen: 660)
         rig.desk.setFit(wider)
         #expect(rig.desk.state.work == .reshaping)
         await rig.desk.idle()

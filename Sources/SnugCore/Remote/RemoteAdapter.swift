@@ -3,7 +3,7 @@
 import Foundation
 
 /// 一家远控的身份
-public struct RemoteIdentity: Equatable, Sendable {
+public struct RemoteIdentity: Equatable, Identifiable, Sendable {
     /// 写进日志和命令行参数的名字（「检测到 UU 连入」）。日志措辞靠它保持不变，自检也按它认
     public let logName: String
     /// 界面上的名字（「在 UU远程 中选择 Snug 的屏」）
@@ -18,17 +18,22 @@ public struct RemoteIdentity: Equatable, Sendable {
     public let screenDiscovery: ScreenDiscovery
     /// 这家连上时先推 Mac 的主屏：设为主屏的那块，每次连接即进入（界面上讲「设为主屏」时点它的名字）
     public let opensOnMainScreen: Bool
+    /// 控制端上把画面铺在哪：屏的「适配远控」选这家时，比例按它算（见 RemoteViewport）。照源码或实测填，各家都要写明
+    public let viewport: RemoteViewport
 
-    public init(logName: String, displayName: String, bundleIDs: Set<String>, injector: InjectedEventSource,
+    public init(logName: String, displayName: String, bundleIDs: Set<String>, injector: InjectedEventSource, viewport: RemoteViewport,
                 normalizer: any TouchNormalizer.Type = DirectTouch.self, screenDiscovery: ScreenDiscovery = .anytime, opensOnMainScreen: Bool = false) {
         self.logName = logName
         self.displayName = displayName
         self.bundleIDs = bundleIDs
         self.injector = injector
+        self.viewport = viewport
         self.normalizer = normalizer
         self.screenDiscovery = screenDiscovery
         self.opensOnMainScreen = opensOnMainScreen
     }
+
+    public var id: String { logName }
 
     /// 身份按日志名认：各家不重名由契约测试守着。整理是元类型，不能自动合成判等；逐项比的话每加一项能力都要记得补
     public static func == (a: Self, b: Self) -> Bool { a.logName == b.logName }
