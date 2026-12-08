@@ -28,8 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # 最低能编的版本（Package.swift 要 Swift 6.0，即 Xcode 16）和最新版
-          - { runner: macos-15, xcode: "16.0" }
+          # 最低能编的版本（内置的 PermissionFlow 要 Swift 6.1，即 Xcode 16.3）和最新版
+          - { runner: macos-15, xcode: "16.3" }
           - { runner: xcode-27, xcode: "27.2" }
     env:
       DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
@@ -83,3 +83,15 @@ jobs:
             echo "### 门禁 · Xcode $XCODE"
             grep -hE "Test run with|^Ran [0-9]+ tests|^❌" "$RUNNER_TEMP/gate.log" 2>/dev/null | sed 's/^/- /' || echo "- 没跑到测试"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # 分支保护只认这一项：矩阵里换 Xcode 版本，不用改保护规则
+  passed:
+    name: CI 通过
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 门禁的每一路都通过
+        env:
+          RESULT: ${{ needs.check.result }}
+        run: '[[ $RESULT == success ]] || { echo "门禁没有全部通过：$RESULT"; exit 1; }'
