@@ -42,7 +42,7 @@ public struct WindowLook: Equatable, Sendable {
     public var frame: CGRect
     public var fullScreen: Bool
     public var minimized: Bool
-    /// 挂在窗口上的 sheet（打开、存储面板，「要存储吗」）的大小，没挂是 nil。sheet 跟着窗口水平居中，可以比窗口宽（#89）
+    /// 挂在窗口上的 sheet（打开、存储面板，「要存储吗」）的大小，没挂是 nil。sheet 跟着窗口居中，可以比窗口宽（#89）
     public var sheet: CGSize?
 
     public init(frame: CGRect, fullScreen: Bool = false, minimized: Bool = false, sheet: CGSize? = nil) {

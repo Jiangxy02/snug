@@ -10,7 +10,7 @@
 // 平板按 V10 的体感取逻辑分辨率除以 1.24，电脑取它自己的分辨率（超出像素上限的按上限，字大一点）。
 // 手机、平板的基准宽度可以在「分辨率」里调宽，最宽到默认的最宽一档（见 ScreenResolution）：画面更细、字更小、装得更多。
 // App 限定了最小尺寸、基准宽度铺不满时，屏换成刚好装得下它的一档，窗口照样铺满，整屏等比缩小（手机上可以双指放大）；
-// 窗口挂着比屏宽的 sheet（系统的打开、存储面板）时也换到装得下它的一档，收起后换回来（#89）。
+// 窗口挂着屏装不下的 sheet（系统的打开、存储面板）时也换到装得下它的一档，收起后换回来（#89）。
 // 档位建屏时一次登记好，宽高比都一样：换档时 UU 不用重新推流、点击位置照样准，画面平滑缩放；
 // 换档只是选一档（帮手进程切，约 0.4 秒，屏不掉线、编号不变）。同一块屏上不登记相差太大的档（V4），最宽到基准的 2 倍
 import CoreGraphics
@@ -179,6 +179,20 @@ public struct ScreenFit: Hashable, Sendable, CustomStringConvertible {
         let base = CGFloat(current)
         let needed = max(base * window.width / area.width, base * window.height / area.height)
         return widths.first { CGFloat($0) >= needed.rounded(.up) } ?? widths.last ?? current
+    }
+
+    /// 装得下 content（窗口挂着的 sheet）的最窄一档，最宽一档也装不下就用最宽一档。area 是 current 这一档读到的可放区域（让出了小横条），
+    /// 换算到各档再比：屏的宽高跟着档位变，菜单栏不变，小横条按那一档的大小让。只看 content 多大、不看屏停在哪一档，
+    /// 所以停在哪一档算出来都一样：sheet 变小、收起都换得回来，也不会在两档之间来回换
+    public func width(holding content: CGSize, area: CGSize, at current: Int) -> Int {
+        let from = size(width: current)
+        // 可放区域比整屏少的那部分里，菜单栏（和挡着的程序坞）不跟着档位变
+        let fixed = CGSize(width: from.width - area.width, height: from.height - Self.homeBarHeight(screen: from) - area.height)
+        return widths.first { width in
+            let screen = size(width: width)
+            return content.width <= screen.width - fixed.width
+                && content.height <= screen.height - Self.homeBarHeight(screen: screen) - fixed.height
+        } ?? widths.last ?? current
     }
 
     /// 屏上的点比设计尺寸大了几倍：Snug 自己的面板和手势阈值按它放大，在手机上看着、划着一样大。
