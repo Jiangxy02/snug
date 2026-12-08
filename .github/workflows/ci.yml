@@ -28,8 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # 最低能编的版本（内置的 PermissionFlow 要 Swift 6.1，即 Xcode 16.3）和最新版
-          - { runner: macos-15, xcode: "16.3" }
+          # 最低能编的版本（代码用了 Swift 6.2 的 isolated deinit，即 Xcode 26）和最新版
+          - { runner: macos-26, xcode: "26.0.1" }
           - { runner: xcode-27, xcode: "27.2" }
     env:
       DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
