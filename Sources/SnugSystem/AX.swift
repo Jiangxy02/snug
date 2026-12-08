@@ -58,8 +58,12 @@ public enum AX {
     /// （同时有几个未存储的文稿时，退出先问「要先检查吗」，是个子角色为 AXDialog 的模态窗口，实测 11-14）
     static func isAsking(_ window: AXUIElement) -> Bool {
         let subrole = string(window, kAXSubroleAttribute)
-        return subrole == kAXDialogSubrole || subrole == kAXSystemDialogSubrole
-            || children(window).contains { string($0, kAXRoleAttribute) == kAXSheetRole }
+        return subrole == kAXDialogSubrole || subrole == kAXSystemDialogSubrole || sheet(of: window) != nil
+    }
+
+    /// 挂在窗口上的 sheet：「要存储吗」，App 弹的打开、存储面板
+    static func sheet(of window: AXUIElement) -> AXUIElement? {
+        children(window).first { string($0, kAXRoleAttribute) == kAXSheetRole }
     }
 
     /// 菜单栏里的菜单项（跳过苹果菜单），标题带「窗口」的子菜单再展开一层（终端的「Shell › New Window ›」），

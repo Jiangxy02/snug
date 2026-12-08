@@ -1,5 +1,5 @@
 // 触摸模式的屏：屏上盖着 App 资源库，一次放一个窗口，铺满整块屏、放大字号；屏用哪一档（ScreenFit）跟着屏上显示的东西走，
-// 露着列表是基准宽度，放着窗口是那个窗口要的一档。一块屏一份还原账（placed/<屏 id>.json），放下一个窗口前先把上次没放回去的放回去
+// 露着列表是基准宽度，放着窗口是那个窗口和它挂着的 sheet 都装得下的一档。一块屏一份还原账（placed/<屏 id>.json），放下一个窗口前先把上次没放回去的放回去
 import CoreGraphics
 import Foundation
 
@@ -158,10 +158,10 @@ final class TouchDesk: Desk {
     /// 屏此刻的比例：选档只能在屏上登记的档位里选。换比例还没轮到、或者没换成时，它和要的不一样
     private var screenFit: ScreenFit { screens.fit(id) ?? .standard }
 
-    /// 屏该用哪一档：露着列表（或没放窗口）是基准宽度，放着窗口是它那一档
+    /// 屏该用哪一档：露着列表（或没放窗口）是基准宽度，放着窗口是它和它挂着的 sheet 都装得下的一档
     private var wantedWidth: Int {
         guard let p = placement, !view.listVisible else { return screenFit.baseWidth }
-        return p.width
+        return p.screenWidth
     }
 
     func matchWidth() async {
@@ -169,11 +169,11 @@ final class TouchDesk: Desk {
         await screens.setWidth(id, wantedWidth)
     }
 
-    /// 屏换到窗口那一档，把窗口铺满。铺不满（App 限定了最小尺寸）就按它实际的大小换到装得下的一档再铺。
+    /// 屏换到窗口和它挂着的 sheet 都装得下的那一档，把窗口铺满。铺不满（App 限定了最小尺寸）就按它实际的大小换到装得下的一档再铺。
     /// 换档没成时屏还是原来那一档，算出来的还是这一档，不会一直往上换。返回最后挪到的位置；挪不动（窗口关了、App 没响应）返回 nil
     @discardableResult
     private func fill(_ p: inout Placement) async -> CGRect? {
-        await screens.setWidth(id, p.width)
+        await screens.setWidth(id, p.screenWidth)
         guard let area = screens.windowArea(id, withHomeBar: true), let got = await moveOnto(p.window, area) else { return nil }
         p.settled = got
         // App 关窗时存下的就是这个大小：窗口在 Snug 之外没了，凭它认出回来的是不是它
@@ -219,13 +219,20 @@ final class TouchDesk: Desk {
     /// 收起列表、露出屏上的窗口：先换到它那一档、重新铺满，再收列表、激活它。
     /// 换档时列表还盖着，手机上看不到窗口被挪来挪去
     func reveal() async {
-        guard screens.display(id) != nil, let p = placement else { return }
-        // 资源库露着时不查收起来没有（见 verify）：要回到它时才看，被收起来了就按关了处理，不露出空桌面
-        if await windows.look(p.window.key) == nil, await windows.withdrawn(p.window.key) {
+        guard screens.display(id) != nil, var p = placement else { return }
+        // 资源库露着时不查收起来没有、不跟 sheet（见 verify）：要回到它时才看，被收起来了就按关了处理，不露出空桌面
+        let look = await windows.look(p.window.key)
+        if look == nil, await windows.withdrawn(p.window.key) {
             return await lostOutside(p, "被 App 收起来了（点关闭只是收起来），算在 Snug 之外关了")
         }
+        if let look, case let width = sheetWidth(look.sheet, over: p), width != p.sheetWidth {
+            // 露着列表时 sheet 挂上或收起了：上次挪完的样子是按原来那一档铺的，忘掉它，下面一定重新铺
+            p.sheetWidth = width
+            p.settled = nil
+            placement = p
+        }
         // 先换档：App 一时读不到时 refill 什么都不做，档位也得对；换档触发的复查会在 App 恢复后补铺
-        await screens.setWidth(id, p.width)
+        await screens.setWidth(id, p.screenWidth)
         await refill(because: "回到窗口")
         view.listVisible = false
         await windows.focus(p.window.key)
@@ -242,17 +249,43 @@ final class TouchDesk: Desk {
     private func refill(because reason: String) async {
         guard screens.display(id) != nil, var p = placement, let frame = await windows.look(p.window.key)?.frame else { return }
         let moved = p.settled.map { !frame.matches($0) } ?? true
-        guard moved || screens.width(id) != p.width else { return }
-        let what = moved ? "变成了 \(frame.short)" : "要的 \(p.width) 宽不是屏现在这一档"
+        guard moved || screens.width(id) != p.screenWidth else { return }
+        let what = moved ? "变成了 \(frame.short)" : "要的 \(p.screenWidth) 宽不是屏现在这一档"
         Log.info("\(reason)，\(p.window.label) \(what)，重新铺满")
+        await fill(&p)
+        placement = p
+    }
+
+    /// 挂着的 sheet 要的那一档：比窗口自己那一档宽才算，没挂、装得下是 nil。
+    /// sheet 跟着窗口水平居中，窗口铺满整个区域，区域装得下 sheet 它就整个在屏上
+    private func sheetWidth(_ sheet: CGSize?, over p: Placement) -> Int? {
+        guard let sheet, let area = screens.windowArea(id, withHomeBar: true), let current = screens.width(id) else { return nil }
+        let width = screenFit.width(toFit: sheet, in: area.size, at: current)
+        return width > p.width ? width : nil
+    }
+
+    /// 窗口上挂上、收起 sheet 时屏跟着换档（#89）：系统的打开、存储面板最窄 882 点，比手机竖屏宽，
+    /// 弹出时系统只把它挪进屏一次（把窗口推开），装不下就露出屏外、按钮按不到。比屏宽就换到装得下它的一档、重新铺满，
+    /// 收起后换回窗口自己那一档
+    private func followSheet() async {
+        guard var p = placement, let look = await windows.look(p.window.key) else { return }
+        let width = sheetWidth(look.sheet, over: p)
+        guard width != p.sheetWidth else { return }
+        p.sheetWidth = width
+        if let width, let sheet = look.sheet {
+            Log.info("\(p.window.label) 挂上了比屏宽的 sheet（\(Int(sheet.width))×\(Int(sheet.height))），换到 \(width) 宽重新铺满")
+        } else {
+            Log.info("\(p.window.label) 的 sheet \(look.sheet == nil ? "收起了" : "装得下了")，换回 \(p.width) 宽重新铺满")
+        }
         await fill(&p)
         placement = p
     }
 
     func refit() async {
         guard var p = placement else { return }
-        // 窗口要的档位按新比例从基准宽度重新找；忘掉上次挪完的样子，露出来时一定重新铺
+        // 窗口要的档位按新比例从基准宽度重新找，sheet 要的那一档等下次核对按新档位再算；忘掉上次挪完的样子，露出来时一定重新铺
         p.width = screenFit.baseWidth
+        p.sheetWidth = nil
         p.settled = nil
         if !view.listVisible {
             Log.info("换了比例或分辨率，\(p.window.label) 按新档位重新铺满")
@@ -311,13 +344,14 @@ final class TouchDesk: Desk {
 
     // MARK: 核对
 
-    /// 屏上的窗口在 Snug 之外关了（窗口没了，或被 App 收起来了），就回到 App 资源库。
+    /// 屏上的窗口在 Snug 之外关了（窗口没了，或被 App 收起来了），就回到 App 资源库；露着的窗口挂上、收起 sheet 时跟着换档。
     /// 只认确切的结论：App 一时没响应不算关了。窗口还在却不在屏上（被最小化、App 被隐藏），屏上只剩空桌面：也回到列表，
     /// 但它照旧算放着、还原记录留着，可以返回它、还原或换一个
     func verify() async {
         guard let p = placement else { return }
         guard await windows.exists(p.window.key) else { return await lostOutside(p, "在 Snug 之外关了") }
-        guard !view.listVisible, await !windows.isShown(p.window.key) else { return }
+        guard !view.listVisible else { return }
+        guard await !windows.isShown(p.window.key) else { return await followSheet() }
         // 进出全屏的动画里窗口服务器有半秒报它没显示（11-25 实测 0.5～0.6 秒），这时屏上不是空桌面。
         // 动画末尾那几十毫秒和 App 把窗口收起来时读到的一模一样（同一个桌面空间、没排在屏上、辅助功能列表里没有），
         // 一次读数分不清：隔过动画再看一次，还没显示才算不在屏上
@@ -428,8 +462,12 @@ final class TouchDesk: Desk {
 private struct Placement {
     let window: WindowInfo
     var record: PlacedRecord
-    /// 屏用哪一档（ScreenFit）：先按基准宽度，铺不满时换成装得下它的一档
+    /// 窗口自己要的那一档（ScreenFit）：先按基准宽度，铺不满时换成装得下它的一档
     var width: Int
+    /// 挂着的 sheet 要的那一档：比窗口自己那一档宽时才有，sheet 收起后是 nil（#89）
+    var sheetWidth: Int?
+    /// 屏用哪一档：窗口和它挂着的 sheet 都装得下
+    var screenWidth: Int { max(width, sheetWidth ?? width) }
     /// 上次挪完的样子：比最宽一档还宽的窗口铺不满，以它为准判断窗口有没有被再挪动
     var settled: CGRect?
     /// 放上来时它的 App 已经开着的其它窗口：它在 Snug 之外没了以后，不在这里面的才算 App 换上的新窗口

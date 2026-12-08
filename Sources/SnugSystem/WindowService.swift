@@ -58,7 +58,8 @@ public final class WindowService: WindowControl {
     public func look(_ window: WindowKey) async -> WindowLook? {
         await run {
             guard let element = AX.element(for: window), let frame = AX.frame(element) else { return nil }
-            return WindowLook(frame: frame, fullScreen: AX.flag(element, AX.fullScreen), minimized: AX.flag(element, kAXMinimizedAttribute))
+            return WindowLook(frame: frame, fullScreen: AX.flag(element, AX.fullScreen), minimized: AX.flag(element, kAXMinimizedAttribute),
+                              sheet: AX.sheet(of: element).flatMap(AX.frame)?.size)
         }
     }
 
