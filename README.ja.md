@@ -302,7 +302,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <h1 id="development">🔧 開発</h1>
 
-**ソースからビルド**（Xcode と Swift 6 が必要）
+**ソースからビルド**（Xcode 26 以降が必要、開発者アカウントは不要）
 
 ```bash
 git clone https://github.com/zephyr4123/snug.git

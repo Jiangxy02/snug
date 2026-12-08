@@ -304,7 +304,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <h1 id="development">🔧 开发</h1>
 
-**从源码构建**（需要 Xcode 与 Swift 6）
+**从源码构建**（需要 Xcode 26 或更新，不需要开发者账号）
 
 ```bash
 git clone https://github.com/zephyr4123/snug.git

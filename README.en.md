@@ -302,7 +302,7 @@ Relies on undocumented macOS APIs and may break after a major macOS update. Snug
 
 <h1 id="development">🔧 Development</h1>
 
-**Build from source** (Xcode and Swift 6 required)
+**Build from source** (Xcode 26 or later; no Apple Developer account needed)
 
 ```bash
 git clone https://github.com/zephyr4123/snug.git
