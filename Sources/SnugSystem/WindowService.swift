@@ -57,8 +57,16 @@ public final class WindowService: WindowControl {
 
     public func look(_ window: WindowKey) async -> WindowLook? {
         await run {
-            guard let element = AX.element(for: window), let frame = AX.frame(element) else { return nil }
-            return WindowLook(frame: frame, fullScreen: AX.flag(element, AX.fullScreen), minimized: AX.flag(element, kAXMinimizedAttribute))
+            guard let element = AX.element(for: window), let frame = AX.frame(element),
+                  let children = AX.respondingChildren(element) else { return nil }
+            var sheet: CGSize?
+            if let attached = children.first(where: AX.isSheet) {
+                // 挂着却读不到大小：App 一时没响应，不当成收起了
+                guard let size = AX.frame(attached)?.size else { return nil }
+                sheet = size
+            }
+            return WindowLook(frame: frame, fullScreen: AX.flag(element, AX.fullScreen), minimized: AX.flag(element, kAXMinimizedAttribute),
+                              sheet: sheet)
         }
     }
 

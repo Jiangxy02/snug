@@ -58,9 +58,24 @@ public enum AX {
     /// （同时有几个未存储的文稿时，退出先问「要先检查吗」，是个子角色为 AXDialog 的模态窗口，实测 11-14）
     static func isAsking(_ window: AXUIElement) -> Bool {
         let subrole = string(window, kAXSubroleAttribute)
-        return subrole == kAXDialogSubrole || subrole == kAXSystemDialogSubrole
-            || children(window).contains { string($0, kAXRoleAttribute) == kAXSheetRole }
+        return subrole == kAXDialogSubrole || subrole == kAXSystemDialogSubrole || sheet(of: window) != nil
     }
+
+    /// 子元素。App 一时没响应（等满超时）交回 nil，不跟没有子元素混在一起；别的错（不支持、没有值）都当没有，
+    /// 不让个别 App 的窗口因此一直读不到
+    static func respondingChildren(_ element: AXUIElement) -> [AXUIElement]? {
+        var value: AnyObject?
+        switch AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &value) {
+        case .success: return (value as? [AXUIElement]) ?? []
+        case .cannotComplete: return nil
+        default: return []
+        }
+    }
+
+    /// 挂在窗口上的 sheet：「要存储吗」，App 弹的打开、存储面板
+    static func isSheet(_ element: AXUIElement) -> Bool { string(element, kAXRoleAttribute) == kAXSheetRole }
+
+    static func sheet(of window: AXUIElement) -> AXUIElement? { children(window).first(where: isSheet) }
 
     /// 菜单栏里的菜单项（跳过苹果菜单），标题带「窗口」的子菜单再展开一层（终端的「Shell › New Window ›」），
     /// 交给 NewWindowMenu 挑。不全展开：大 App 的菜单有上千项
