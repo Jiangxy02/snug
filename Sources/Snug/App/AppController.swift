@@ -196,13 +196,12 @@ final class AppController: Sendable {
     /// - 没人远程、屏还在（提前准备的屏）：用户越过边缘滑进去，就退回看得见的屏上最近的那一点
     /// 设为主屏的那块除外：它常驻、远程结束也不撤，指针留在上面正是设主屏的本意（重连后接着用），和撤屏时指针落到主屏一致。
     /// 预览自测（--preview-screens）时也不管：那时就是要看这些屏。
-    /// 停用的屏（合着盖撤不得，见 ScreenSet.parked）不论在不在远程都不让进：Snug 里它已经撤了，远控也不在推它
+    /// 停用的屏（合着盖撤不得，见 ScreenSet.parked）也一样：没人远程时不让进；远程中照常，远控可能正推着它（在手机上退出的那块）
     private func keepPointerOffSnugScreens() {
-        let away = !session.isConnected && !state.previewing
-        var hidden = state.desks.parked
-        if away { hidden.formUnion(state.desks.desks.filter { $0.key != store.config.mainScreen }.compactMap(\.value.display)) }
+        guard !session.isConnected, !state.previewing else { return }
+        let hidden = state.desks.parked.union(state.desks.desks.filter { $0.key != store.config.mainScreen }.compactMap(\.value.display))
         guard !hidden.isEmpty else { return }
-        if away && session.inEpisode { hidden.forEach(Cursor.leave) } else { Cursor.keepOff(hidden) }
+        if session.inEpisode { hidden.forEach(Cursor.leave) } else { Cursor.keepOff(hidden) }
     }
 
     /// 不等重连窗口，立即结束本次远程（菜单栏「立即结束本次远程」，issue #29）。

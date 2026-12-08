@@ -32,6 +32,23 @@ private extension Rig {
         set.settleDisplays()
         await set.idle()
     }
+
+    /// App 记着上次在那块屏上，又把窗口开到了这块屏上
+    func addMemo(on display: DisplayID) throws -> (WindowInfo, CGRect) {
+        let bounds = try #require(displays.bounds(display))
+        let memo = WindowInfo(key: WindowKey(pid: 30, id: 40), app: "备忘录", bundleID: "com.apple.Notes", title: "新开的")
+        let frame = CGRect(x: bounds.minX + 50, y: 100, width: 600, height: 400)
+        windows.add(memo.key, frame: frame, info: memo)
+        return (memo, frame)
+    }
+
+    /// 两块屏都在、合着盖，第二块停用
+    func parkSecond() async {
+        closeLid()
+        await want([desk.wish, secondWish])
+        timeline.advance(10)
+        await want([desk.wish])
+    }
 }
 
 @Suite("合盖时撤屏（#88）")
@@ -156,14 +173,8 @@ struct DeskLidTests {
     @Test("停用后又有窗口落到屏上（App 记着上次在那块屏上）：撤之前照样清场，挪到主屏居中")
     func clearsParkedBeforeRetire() async throws {
         let rig = try Rig()
-        rig.closeLid()
-        await rig.want([rig.desk.wish, rig.secondWish])
-        rig.timeline.advance(10)
-        await rig.want([rig.desk.wish])
-        let bounds = try #require(rig.displays.bounds(102))
-        let memo = WindowInfo(key: WindowKey(pid: 30, id: 40), app: "备忘录", bundleID: "com.apple.Notes", title: "新开的")
-        let frame = CGRect(x: bounds.minX + 50, y: 100, width: 600, height: 400)
-        rig.windows.add(memo.key, frame: frame, info: memo)
+        await rig.parkSecond()
+        let (memo, frame) = try rig.addMemo(on: 102)
         rig.journal.clear()
 
         rig.displays.lidClosed = false
@@ -185,5 +196,93 @@ struct DeskLidTests {
         #expect(!rig.journal.all.contains { $0.hasPrefix("retire") })
         #expect(rig.set.state.parked == [101, 102])
         #expect(rig.windows.window(finder.key)?.frame == finderHome)
+    }
+
+    @Test("合着盖、显示器睡着：唯一的一块也先停用（睡着时释放的屏要等唤醒才下线，那时还剩几块说不准），醒了再撤")
+    func parksWhileAsleep() async throws {
+        let rig = try Rig()
+        rig.closeLid()
+        await rig.ready()
+        rig.timeline.advance(10)
+        rig.displays.asleep = [builtinID]
+        rig.desk.setWanted(false)
+        await rig.desk.idle()
+        #expect(!rig.journal.all.contains("retire 101"))
+        #expect(rig.set.state.parked == [101])
+
+        rig.displays.asleep = []
+        await rig.settle()
+        #expect(rig.journal.all.contains("retire 101"))
+        #expect(rig.set.state.parked.isEmpty)
+    }
+
+    @Test("撤了还没下线的屏（开着盖、显示器睡着时撤的）也算一块外接屏：合上盖再撤剩下的那块，要停用")
+    func countsLingering() async throws {
+        let rig = try Rig()
+        rig.closeLid()
+        rig.displays.lidClosed = false
+        await rig.want([rig.desk.wish, rig.secondWish])
+        rig.timeline.advance(10)
+        rig.displays.staysOnline = true
+        await rig.want([rig.desk.wish])
+        #expect(rig.displays.isOnline(102))
+
+        rig.displays.lidClosed = true
+        rig.journal.clear()
+        await rig.want([])
+        #expect(!rig.journal.all.contains("retire 101"))
+        #expect(rig.set.state.parked == [101])
+    }
+
+    @Test("合着盖时在手机上退出一块屏：停用（屏还在，远控停在它的桌面上），这次远程不再加")
+    func dismissParks() async throws {
+        let rig = try Rig()
+        rig.closeLid()
+        await rig.want([rig.desk.wish, rig.secondWish])
+        rig.timeline.advance(10)
+        rig.set.dismissScreen(second)
+        await rig.set.idle()
+        #expect(!rig.journal.all.contains("retire 102"))
+        #expect(rig.set.state.parked == [102])
+        #expect(rig.set.state.dismissed == [second])
+        #expect(rig.set.state.desks[second] == nil)
+    }
+
+    @Test("停用的屏接着用：和新建的一样回到基准档（停用前停在放窗口的那一档）")
+    func resumesAtBaseWidth() async throws {
+        let rig = try Rig()
+        rig.closeLid()
+        await rig.want([rig.desk.wish, rig.secondWish])
+        let fit = try #require(rig.displays.fits[102])
+        let wide = try #require(fit.widths.last { $0 != fit.baseWidth })
+        await rig.displays.setWidth(102, wide)
+        rig.timeline.advance(10)
+        await rig.want([rig.desk.wish])
+        rig.journal.clear()
+        await rig.want([rig.desk.wish, rig.secondWish])
+        #expect(rig.journal.all.contains("width 102 \(fit.baseWidth)"))
+        #expect(rig.displays.widths[102] == fit.baseWidth)
+    }
+
+    @Test("合着盖退出：停用的屏不撤，屏上的窗口照样清走（进程一退屏就没了，窗口会落在所有屏之外）")
+    func shutdownClearsParked() async throws {
+        let rig = try Rig()
+        await rig.parkSecond()
+        let (memo, frame) = try rig.addMemo(on: 102)
+        await rig.set.shutdown()
+        #expect(!rig.journal.all.contains { $0.hasPrefix("retire") })
+        #expect(rig.windows.window(memo.key)?.frame == FakeDisplays.main.centered(frame.size))
+    }
+
+    @Test("停用的屏上的窗口放上手机屏：原位按落在 Snug 屏上处理，放回时到主屏居中，不回那块看不见的屏")
+    func homesWindowOffParked() async throws {
+        let rig = try Rig()
+        await rig.parkSecond()
+        let (memo, frame) = try rig.addMemo(on: 102)
+        rig.set.pull(memo, on: .phone)
+        await rig.set.idle()
+        rig.set.putBack(on: .phone)
+        await rig.set.idle()
+        #expect(rig.windows.window(memo.key)?.frame == FakeDisplays.main.centered(frame.size))
     }
 }

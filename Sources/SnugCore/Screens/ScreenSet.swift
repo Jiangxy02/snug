@@ -34,6 +34,7 @@ public final class ScreenSet {
     public private(set) var states: [ScreenID: State] = [:] {
         didSet { if states != oldValue { onChange?() } }
     }
+    /// 屏的状态变了，或系统里在的屏变了（停用的屏撤掉时它的状态不变，见 parked）
     public var onChange: (() -> Void)?
     /// 即将加屏、撤屏，或把被拨动的别的屏设回去：会话层据此暂缓断开判定（屏幕一变，远控的信号会抖一下，UU 实测）
     public var onTopologyChange: (() -> Void)?
@@ -57,7 +58,9 @@ public final class ScreenSet {
     /// 要的屏，按屏幕列表的顺序（建屏按这个顺序，UU 也按建屏顺序列出）
     private var wishes: [ScreenWish] = []
     /// 系统里此刻在的 Snug 的屏：要的（就绪的），和停用的（parked）
-    private var live: [ScreenID: (display: DisplayID, bornAt: TimeInterval)] = [:]
+    private var live: [ScreenID: (display: DisplayID, bornAt: TimeInterval)] = [:] {
+        didSet { if Set(live.keys) != Set(oldValue.keys) { onChange?() } }
+    }
     private var failures: [ScreenID: Int] = [:]
     private var pendingRetries: [ScreenID: Task<Void, Never>] = [:]
     /// 撤掉了、还没真正下线的屏：下线那一刻 macOS 才挪窗口、拨别的屏。显示器睡着（Mac 锁屏）时释放的虚拟屏
@@ -88,8 +91,9 @@ public final class ScreenSet {
         for id in pendingRetries.keys where !wanted.contains(id) { cancelRetry(id) }
         let wasParked = Set(parked.keys)
         self.wishes = wishes
-        resume(wasParked)
-        await reconcile(retiring: retireOrPark(wasParked))
+        await resume(wasParked)
+        let retire = retireOrPark(wasParked)
+        await reconcile(retire: retire)
         var reshaped: [ScreenID: Bool] = [:]
         for wish in wishes {
             guard let display = live[wish.id]?.display, let now = displays.fit(display), now != wish.fit else { continue }
@@ -102,7 +106,7 @@ public final class ScreenSet {
     /// 撤掉给的这几块（apply 定，已经清过场），建出要了还没有的；失败的按 retryDelays 排队重试。
     /// 失败的那块只在轮到它的重试（retrying）时再建：别的设置改了也走这里，当场再建会把重试次数提前耗掉，用完了还每次都建。
     /// 重试只建不撤：停用的屏撤之前要先清场，只在 apply 里撤
-    private func reconcile(retiring retire: [ScreenID] = [], retrying: ScreenID? = nil) async {
+    private func reconcile(retire: [ScreenID] = [], retrying: ScreenID? = nil) async {
         let wanted = Set(wishes.map(\.id))
         let create = wishes.filter { live[$0.id] == nil && (states[$0.id] != .failed || $0.id == retrying) }
         for id in states.keys where !wanted.contains(id) && live[id] == nil { states[id] = nil }
@@ -200,22 +204,23 @@ public final class ScreenSet {
 
     // MARK: 停用
 
-    /// 停用的屏：不要了、却还没撤的屏（撤了 macOS 会关掉内建屏，见 releasable）。Snug 里当它已经撤了：不在 states 里、没有 Desk；
-    /// 系统里还在。撤得了时由 DeskSet 清场后在 apply 里撤；又要它时接着用（远控里还是同一块屏）
-    public var parked: [ScreenID: DisplayID] {
+    /// 停用的屏：不要了、却还没撤的屏（此刻撤不得，见 releasable）。Snug 里当它已经撤了：不在 states 里、没有 Desk；
+    /// 系统里还在。DeskSet 每轮差量都给它清场，撤得了时在 apply 里撤；又要它时接着用（远控里还是同一块屏）
+    var parked: [ScreenID: DisplayID] {
         live.filter { id, _ in !wishes.contains { $0.id == id } }.mapValues(\.display)
     }
 
-    /// 停用的屏又要了：接着用这块。它一直在线，不算换屏幕组合
-    private func resume(_ wasParked: Set<ScreenID>) {
-        for id in wasParked where wishes.contains(where: { $0.id == id }) {
-            guard let display = live[id]?.display else { continue }
-            states[id] = .ready(display)
-            Log.info("停用的屏 #\(display)（\(id)）又要了，接着用")
+    /// 停用的屏又要了：接着用这块。它一直在线，不算换屏幕组合；和新建的屏一样从基准档开始（停用前可能停在放窗口的那一档）
+    private func resume(_ wasParked: Set<ScreenID>) async {
+        for wish in wishes where wasParked.contains(wish.id) {
+            guard let display = live[wish.id]?.display else { continue }
+            if let fit = displays.fit(display), displays.width(display) != fit.baseWidth { await displays.setWidth(display, fit.baseWidth) }
+            states[wish.id] = .ready(display)
+            Log.info("停用的屏 #\(display)（\(wish.id)）又要了，接着用")
         }
     }
 
-    /// 不要了的屏：撤得了的交回去撤，撤不了的停用
+    /// 不要了的屏：撤得了的交回去撤，撤不得的停用
     private func retireOrPark(_ wasParked: Set<ScreenID>) -> [ScreenID] {
         let leaving = parked.keys.sorted { $0.rawValue < $1.rawValue }
         let retire = releasable(leaving)
@@ -225,28 +230,26 @@ public final class ScreenSet {
                 if wasParked.contains(id) { Log.info("停用的屏 #\(display)（\(id)）撤得了，撤掉") }
             } else if !wasParked.contains(id) {
                 states[id] = nil
-                Log.warn("合着盖、内建屏还亮着：撤掉屏 #\(display)（\(id)）会让 macOS 关掉内建屏，开盖才回来（#88）。先停用、留着不撤，"
-                         + "开盖、内建屏没了、或只剩它一块外接屏时再撤")
+                Log.warn("合着盖、内建屏还亮着：屏 #\(display)（\(id)）此刻撤了可能让 macOS 关掉内建屏，开盖才回来（#88），先停用、留着不撤")
             }
         }
         return retire
     }
 
-    /// 有停用的屏此刻撤得了（开了盖、内建屏没了、或只剩它一块外接屏）：DeskSet 据此走一遍差量
-    var parkedReleasable: Bool {
+    /// 有停用的屏此刻撤得了（开了盖、内建屏没了、或只剩它一块外接屏且没睡着）：DeskSet 据此走一遍差量
+    var owesRelease: Bool {
         let ids = Array(parked.keys)
         return !ids.isEmpty && !releasable(ids).isEmpty
     }
 
     /// 这几块不要了的屏里此刻撤得了的。合着盖、内建屏还亮着（没进合盖模式）时，撤掉一块外接屏而还剩别的外接屏（含虚拟屏、别家远控建的屏），
     /// macOS 立刻关掉内建屏，开盖才回来；撤掉唯一的一块、加屏、设主屏都不会（#88，12-08 合盖实测）。所以这时只撤得了唯一的那块外接屏，
-    /// 别的先停用。进程退出、系统一次收走几块屏也会触发（实测），所以退出时同样不撤：合着盖、开着两块以上时退出 Snug，躲不开
-    func releasable(_ ids: [ScreenID]) -> [ScreenID] {
-        guard !ids.isEmpty, displays.lidClosed else { return ids }
-        let others = displays.otherDisplays()
-        guard others.contains(where: \.builtin) else { return ids }
-        let externals = Set(others.filter { !$0.builtin }.map(\.id)).union(live.values.map(\.display))
-        return ids.filter { id in live[id].map { externals == [$0.display] } ?? true }
+    /// 而且要当场下线：显示器睡着时释放的屏要等唤醒才下线，到那时还剩几块屏说不准。
+    /// 进程退出、系统一次收走几块屏也会触发（实测），所以退出时同样不撤：合着盖、开着两块以上时退出 Snug，躲不开
+    private func releasable(_ ids: [ScreenID]) -> [ScreenID] {
+        guard !ids.isEmpty, let lid = displays.closedLid(), lid.builtinOnline else { return ids }
+        guard !lid.asleep else { return [] }
+        return ids.filter { id in live[id].map { lid.externals == [$0.display] } ?? true }
     }
 
     /// 换比例：屏在线换成新档位（屏不掉线、编号不变，远控里选中的屏不丢）。换不成屏还是原来的档位，下次建屏按新的建
@@ -539,9 +542,9 @@ public final class ScreenSet {
         return bounds
     }
 
-    /// 这个点落在哪块 Snug 屏上（就绪的）
+    /// 这个点落在哪块 Snug 屏上：系统里在的都算，含停用的（窗口原位落在上面，屏一撤那个位置就不存在了）
     func screen(at point: CGPoint) -> ScreenID? {
-        states.keys.first { bounds($0)?.contains(point) == true }
+        live.keys.first { bounds($0)?.contains(point) == true }
     }
 }
 

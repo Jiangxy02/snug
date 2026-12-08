@@ -147,11 +147,17 @@ public final class VirtualDisplayService: VirtualDisplays {
     public func otherDisplays() -> [OtherDisplay] {
         (Screens.standalone() ?? []).filter { displays[$0] == nil }.compactMap { id in
             DisplayMode.current(id).map { OtherDisplay(id: id, name: Screens.name(of: id), mode: $0, bounds: CGDisplayBounds(id),
-                                                  asleep: CGDisplayIsAsleep(id) != 0, builtin: CGDisplayIsBuiltin(id) != 0) }
+                                                  asleep: CGDisplayIsAsleep(id) != 0) }
         }
     }
 
-    public var lidClosed: Bool { Lid.closed }
+    /// 按在线的屏数：镜像组里的从属屏、读不出模式的屏也是一块在线的屏，和 otherDisplays 的口径不同
+    public func closedLid() -> ClosedLid? {
+        guard Lid.closed, let online = Screens.online() else { return nil }
+        let builtin = Set(online.filter { CGDisplayIsBuiltin($0) != 0 })
+        return ClosedLid(builtinOnline: !builtin.isEmpty, externals: Set(online).subtracting(builtin),
+                         asleep: online.contains { CGDisplayIsAsleep($0) != 0 })
+    }
 
     /// 成功时帮手自己记一行（「[帮手] 切屏幕 …：已切换」）
     public func setMode(_ id: DisplayID, _ mode: ScreenMode, permanently: Bool) async {

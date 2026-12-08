@@ -151,7 +151,13 @@ final class FakeDisplays: VirtualDisplays {
 
     func otherDisplays() -> [OtherDisplay] {
         others.sorted { $0.key < $1.key }.map { OtherDisplay(id: $0.key, name: "屏 \($0.key)", mode: $0.value, bounds: otherBounds[$0.key] ?? .zero,
-                                                           asleep: asleep.contains($0.key), builtin: builtin.contains($0.key)) }
+                                                           asleep: asleep.contains($0.key)) }
+    }
+
+    func closedLid() -> ClosedLid? {
+        guard lidClosed else { return nil }
+        let online = Set(others.keys).union(widths.keys).union(lingering)
+        return ClosedLid(builtinOnline: !online.isDisjoint(with: builtin), externals: online.subtracting(builtin), asleep: !asleep.isEmpty)
     }
 
     func setMode(_ id: DisplayID, _ mode: ScreenMode, permanently: Bool) async {

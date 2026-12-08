@@ -76,15 +76,28 @@ public struct OtherDisplay: Equatable, Sendable {
     public var bounds: CGRect
     /// 睡着了（Mac 锁屏后几秒显示器就睡）：这时改不了模式
     public var asleep: Bool
-    /// 笔记本自己的屏。合着盖时它还在不在，决定撤屏会不会让 macOS 关掉它（ScreenSet.releasable）
-    public var builtin: Bool
 
-    public init(id: DisplayID, name: String, mode: ScreenMode, bounds: CGRect, asleep: Bool = false, builtin: Bool = false) {
+    public init(id: DisplayID, name: String, mode: ScreenMode, bounds: CGRect, asleep: Bool = false) {
         self.id = id
         self.name = name
         self.mode = mode
         self.bounds = bounds
         self.asleep = asleep
-        self.builtin = builtin
+    }
+}
+
+/// 合着盖时此刻的屏：撤屏会不会让 macOS 关掉内建屏，看的就是这些（ScreenSet.releasable）
+public struct ClosedLid: Equatable, Sendable {
+    /// 内建屏还在线：合盖不休眠、没接外接屏时如此；进了合盖模式它就下线了
+    public var builtinOnline: Bool
+    /// 在线的外接屏：别家远控建的、Snug 自己的、撤了还没下线的，镜像组里的也算
+    public var externals: Set<DisplayID>
+    /// 有屏睡着（Mac 锁屏后几秒显示器就睡）：这时释放的屏要等唤醒才下线
+    public var asleep: Bool
+
+    public init(builtinOnline: Bool, externals: Set<DisplayID>, asleep: Bool) {
+        self.builtinOnline = builtinOnline
+        self.externals = externals
+        self.asleep = asleep
     }
 }
