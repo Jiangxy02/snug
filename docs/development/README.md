@@ -142,7 +142,7 @@ RemoteContractTests → SnugCore, 每家的纯逻辑目标（RemoteUU、RemoteCr
 | 类型 | 管什么 |
 | :--- | :--- |
 | `ScreenPlan` | 纯函数：按配置和远程状态算出这一刻要哪几块屏（`ScreenWish`；设为主屏的那块不在远程也要，即常驻），每块用什么模式（`ScreenBehavior`：触摸或桌面，即有没有面板、翻不翻译手势、铺不铺满、调不调字号）。模式只在这里定：拨过开关按开关，没拨过按型号的类别；下游只认它、不认类别，`DeskState` 把它发布给界面 |
-| `ScreenSet` | 屏幕拓扑的唯一来源：加屏、撤屏、换档、换比例、重试、最短在线时间、设为主屏与还原排列 |
+| `ScreenSet` | 屏幕拓扑的唯一来源：加屏、撤屏、换档、换比例、重试、最短在线时间、设为主屏与还原排列、合盖时停用（#88） |
 | `Desk`、`TouchDesk`、`DesktopDesk`、`DeskCore` | 一块屏上的事，按模式分两种，都实现协议 `Desk`：`TouchDesk` 铺满、换档、字号、换窗口（还原记录 `placed/<屏 id>.json`），`DesktopDesk` 只挪过来居中，可以好几个（挪过来的窗口一个一份）。两种共用的身份、状态（`DeskState`，`mode` 带各自的那部分）、排号（`DeskCore.Ticket`）、提示、按账放回在 `DeskCore`，各模式组合它、不继承。跨屏转交经 `lend` 交出 `Handover` |
 | `DeskSet` | 管所有 `Desk`：在同一条 `SerialLane` 上排队，处理跨屏的事（窗口从一块屏转到另一块、退出 App 时各屏归位、撤屏前清场、在手机上退出某块屏、换模式时先放回窗口再换一种 `Desk`）；只属于一种模式的动作才认具体是哪种；留下的账交给 `LeftBehindLedger`，盯退出和关窗交给 `RequestWatcher` |
 
