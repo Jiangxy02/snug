@@ -64,7 +64,7 @@ jobs:
             range="origin/$DEFAULT_BRANCH..$GITHUB_SHA"  # 新分支、强推、手动触发
           fi
           echo "SNUG_COMMITS=$range" >> "$GITHUB_ENV"
-          echo "要查的提交：$range，共 $(git rev-list --count "$range") 个"
+          echo "要查的提交：${range}，共 $(git rev-list --count "$range") 个"  # 变量名后紧跟全角字符时要加花括号
 
       - name: 门禁
         run: |
