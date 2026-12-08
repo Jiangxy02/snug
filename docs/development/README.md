@@ -43,7 +43,7 @@
 | `.snug/venv/` | 上传国内源用的 Python 环境，依赖锁定在 `cli/tools/cos-requirements.txt`，缺失时自动安装 |
 | `.snug/lab/`、`.snug/android-sdk/` | 实验台的录制、截图、小工具与安卓 SDK |
 
-**环境要求**：Xcode 26 或更新（代码用了 Swift 6.2 的写法；内置的 PermissionFlow 要 Swift 6.1），不需要开发者账号。CI 在 Xcode 26.0.1 与最新版上各运行一遍，守住这条下限。
+**环境要求**：Xcode 26 或更新（代码用了 Swift 6.2 的写法；内置的 PermissionFlow 要 Swift 6.1），不需要开发者账号。CI 在 Xcode 26.0.1 与最新版上各运行一遍，守住这条下限。门禁扫密钥用的 gitleaks 用 `brew install gitleaks` 装上，与 CI 的版本保持一致。
 
 **签名**：钥匙串中有唯一一张「Developer ID Application」证书时自动使用；否则采用 ad-hoc 签名，此时每次重新构建后都需要重新授权辅助功能。
 
@@ -52,7 +52,7 @@
 - CI 与本地运行同一条命令，CI 报的错可在本地复现；问题标注在 PR 的对应行，测试数量写在运行摘要里
 - main 的分支保护（仓库规则）：禁止强推和删除；PR 要等汇总项「CI 通过」才能合并，矩阵里换 Xcode 版本不用改规则。管理员推送 main 可以绕过（本地已跑过同一套门禁），CI 在推送后照常运行
 - 提交检查的范围：CI 给定（PR 为它的全部提交，推送为本次推送的提交）；本地默认查尚未推送的提交，可用环境变量 `SNUG_COMMITS=<范围>` 指定。给外部贡献者署名的 `Co-authored-by` 不受限制，只拦 AI 工具的尾注
-- 密钥扫描用 gitleaks：CI 固定版本并核对校验值；本地装了就运行，没装则跳过并提示
+- 密钥扫描用 gitleaks，本机与 CI 都运行：CI 固定 8.30.1 并核对校验值，本机用 Homebrew 装的同一版本；升级时同步改 `ci.yml` 里的 `GITLEAKS_VERSION` 与 `GITLEAKS_SHA256`。fork 后还没装的，门禁提示安装并跳过这一步
 - 红线检查中形如公网 IP、实际不是 IP 的四段数字（如版本号），登记在 `cli/tools/redlines.py` 的 `NOT_IPS` 并写明是什么；示例地址用文档专用段（`192.0.2.x`、`198.51.100.x`、`203.0.113.x`）
 - 问题反馈与功能建议使用表单（`.github/ISSUE_TEMPLATE/`），收集版本、机型、远控、控制端设备、屏幕模式与日志
 

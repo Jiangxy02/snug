@@ -15,7 +15,7 @@ commit_range() {
   fi
 }
 
-# 提交信息不带 AI 标识，提交里没有密钥（gitleaks：本机没装就跳过，CI 上一定跑）
+# 提交信息不带 AI 标识，提交里没有密钥（gitleaks，本机和 CI 都跑，版本一致；fork 后还没装的提示安装、这次跳过，CI 上必须有）
 check_commits() {
   local range; range="$(commit_range)"
   if [[ -z $range ]]; then
@@ -34,7 +34,7 @@ check_commits() {
   elif [[ -n ${CI:-} ]]; then
     die "CI 上没装 gitleaks"
   else
-    warn "没装 gitleaks，跳过密钥扫描（装上后门禁会自动跑；CI 上一定跑）"
+    warn "没装 gitleaks，这次跳过密钥扫描：brew install gitleaks 装上，之后门禁自动跑（CI 上一定跑）"
   fi
 }
 
