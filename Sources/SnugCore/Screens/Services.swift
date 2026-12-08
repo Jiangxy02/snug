@@ -3,7 +3,7 @@
 import CoreGraphics
 import Foundation
 
-/// 建屏、撤屏、换档。CGVirtualDisplay 要在主线程建和释放
+/// 建屏、撤屏、换档，和这些要看的屏幕环境（别的屏、盖子）。CGVirtualDisplay 要在主线程建和释放
 @MainActor
 public protocol VirtualDisplays: AnyObject {
     /// 按身份和 fit 建一块屏（登记它的每一档），等它上线，尽量切到基准宽度（切不成只记日志、照样返回）。
@@ -32,6 +32,8 @@ public protocol VirtualDisplays: AnyObject {
     func otherDisplays() -> [OtherDisplay]
     /// 把一块别的屏设回这个模式（交给帮手进程），permanently 时连永久配置一起写。设不成只记日志
     func setMode(_ id: DisplayID, _ mode: ScreenMode, permanently: Bool) async
+    /// 盖子合着时此刻的屏；开着盖、没有盖子的 Mac 返回 nil
+    func closedLid() -> ClosedLid?
 }
 
 /// 窗口此刻的样子

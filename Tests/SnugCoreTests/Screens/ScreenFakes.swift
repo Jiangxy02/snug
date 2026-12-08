@@ -51,6 +51,10 @@ final class FakeDisplays: VirtualDisplays {
     private(set) var lingering: Set<DisplayID> = []
     /// 睡着的别的屏
     var asleep: Set<DisplayID> = []
+    /// 别的屏里的内建屏（笔记本自己的屏）
+    var builtin: Set<DisplayID> = []
+    /// 盖子合着
+    var lidClosed = false
 
     init(journal: Journal) { self.journal = journal }
 
@@ -146,7 +150,14 @@ final class FakeDisplays: VirtualDisplays {
     func mainArea() -> CGRect? { mainOn.flatMap(bounds) ?? Self.main }
 
     func otherDisplays() -> [OtherDisplay] {
-        others.sorted { $0.key < $1.key }.map { OtherDisplay(id: $0.key, name: "屏 \($0.key)", mode: $0.value, bounds: otherBounds[$0.key] ?? .zero, asleep: asleep.contains($0.key)) }
+        others.sorted { $0.key < $1.key }.map { OtherDisplay(id: $0.key, name: "屏 \($0.key)", mode: $0.value, bounds: otherBounds[$0.key] ?? .zero,
+                                                           asleep: asleep.contains($0.key)) }
+    }
+
+    func closedLid() -> ClosedLid? {
+        guard lidClosed else { return nil }
+        let online = Set(others.keys).union(widths.keys).union(lingering)
+        return ClosedLid(builtinOnline: !online.isDisjoint(with: builtin), externals: online.subtracting(builtin), asleep: !asleep.isEmpty)
     }
 
     func setMode(_ id: DisplayID, _ mode: ScreenMode, permanently: Bool) async {
