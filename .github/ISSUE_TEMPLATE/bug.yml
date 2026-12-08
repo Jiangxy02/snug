@@ -1,0 +1,77 @@
+name: 问题反馈 / Bug report
+description: 屏幕、手势、窗口、远控连接等用起来不对劲
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！下面几项能省掉几轮来回追问，尽快定位问题。English and 日本語 are welcome.
+  - type: input
+    id: version
+    attributes:
+      label: Snug 版本 / Version
+      description: 菜单栏的 Snug 图标 →「关于 Snug」
+      placeholder: "2.15.2"
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac 机型与 macOS 版本 / Mac & macOS
+      placeholder: MacBook Air M2，macOS 26.1
+    validations:
+      required: true
+  - type: dropdown
+    id: remote
+    attributes:
+      label: 远控软件 / Remote app
+      options:
+        - UU远程
+        - CrossDesk
+        - 连连控
+        - RustDesk（自建服务器）
+        - 其他，或与远控无关 / Other
+    validations:
+      required: true
+  - type: input
+    id: remote-version
+    attributes:
+      label: 远控软件版本 / Remote app version
+      description: Mac 端和控制端各是多少
+      placeholder: Mac 端 4.49.1，手机端 4.48.0
+  - type: input
+    id: device
+    attributes:
+      label: 控制端设备 / Controlling device
+      description: 手机或平板的型号与系统版本
+      placeholder: iPhone 16 Pro，iOS 26.1
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 屏幕模式 / Screen mode
+      options:
+        - 触摸模式 / Touch
+        - 桌面模式 / Desktop
+        - 不确定 / Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么 / What happened
+      description: 做了什么操作、看到了什么、本来期望怎样；能复现的话写下步骤
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 日志 / Log
+      description: |
+        在访达里按 ⇧⌘G，输入 `~/Library/Logs/Snug.log` 回车，把文件拖进这里；同一文件夹里有 `Snug.log.1` 的也一起附上。
+        上传前可以先打开看一眼，不想公开的内容删掉即可。再写个出问题的大概时间，方便在日志里对上。
+  - type: textarea
+    id: media
+    attributes:
+      label: 截图或录屏（可选） / Screenshots

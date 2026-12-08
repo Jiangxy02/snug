@@ -4,7 +4,7 @@ group_usage() {
   cat <<'USAGE'
 snug dev：开发
 
-  check                        门禁：远控适配层的边界、命令行自检，再构建全部产物、跑全部测试
+  check                        门禁：红线、提交、文档、远控适配层的边界、命令行自检，再构建全部产物、跑全部测试
   app                          打测试版 .snug/build/Snug.app 并签名：有 Developer ID 证书就用它，没有就 ad-hoc
   install                      打 App，装进「应用程序」并打开（先正常退出正在跑的 Snug，窗口会先放回原处）
   remote-check <远控> [小时]   远控兼容自检（只读）：核对 Snug 依赖这家远控的几处，回看最近几小时（默认 4）的日志；

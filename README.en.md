@@ -302,7 +302,7 @@ Relies on undocumented macOS APIs and may break after a major macOS update. Snug
 
 <h1 id="development">🔧 Development</h1>
 
-**Build from source** (Xcode and Swift 6 required)
+**Build from source** (Xcode 26 or later; no Apple Developer account needed)
 
 ```bash
 git clone https://github.com/zephyr4123/snug.git
@@ -321,7 +321,7 @@ snug
 
 ```bash
 ./snug self link           # add the snug command, usable from any directory (installs nothing, leaves shell config untouched)
-snug dev check             # gate: adapter boundaries and a CLI self-check, then build and run all tests
+snug dev check             # gate: red lines, commits, docs, adapter boundaries and a CLI self-check, then build and run all tests (CI runs the same)
 snug dev install           # build, install, and launch
 snug dev remote-check uu   # compatibility check after a remote app updates
 snug release ship          # release: gate → notarize → GitHub Release and China mirror → verify both

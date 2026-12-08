@@ -304,7 +304,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <h1 id="development">🔧 开发</h1>
 
-**从源码构建**（需要 Xcode 与 Swift 6）
+**从源码构建**（需要 Xcode 26 或更新，不需要开发者账号）
 
 ```bash
 git clone https://github.com/zephyr4123/snug.git
@@ -323,7 +323,7 @@ snug
 
 ```bash
 ./snug self link           # 装上 snug 命令，此后任意目录均可直接使用（不安装依赖，不改动 shell 配置）
-snug dev check             # 门禁：适配层边界、命令行自检，再构建并运行全部测试
+snug dev check             # 门禁：红线、提交、文档、适配层边界、命令行自检，再构建并运行全部测试（CI 跑的也是它）
 snug dev install           # 构建、安装并打开
 snug dev remote-check uu   # 远控更新后的兼容自检
 snug release ship          # 发布：门禁 → 公证 → GitHub Release 与国内源 → 两处核对

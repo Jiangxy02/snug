@@ -6,7 +6,7 @@
 
 | 命令 | 作用 |
 | :--- | :--- |
-| `snug dev check` | 门禁：先查远控适配层的边界（见「远控适配层」）与命令行自身（语法、各分组的帮助、模块变量的写法），再构建全部产物、运行全部测试（Swift Testing，以及 `cli/tools/` 中的 Python 单测），任一步骤失败即以非零状态退出 |
+| `snug dev check` | 门禁：先查红线（AI 标识、本机路径、公网 IP、公钥、大文件）、提交（信息不带 AI 标识、没有密钥）、文档（链接与锚点、三语标题、记忆索引），再查远控适配层的边界（见「远控适配层」）与命令行自身（语法、各分组的帮助、模块变量的写法），最后构建全部产物、运行全部测试（Swift Testing，以及 `cli/tools/` 中的 Python 单测），任一步骤失败即以非零状态退出。CI 跑的也是它，见下文「CI」 |
 | `snug dev app` | 生成测试版 `.snug/build/Snug.app`（通用二进制）并签名 |
 | `snug dev install` | 生成 App、安装至「应用程序」并打开；正在运行的 Snug 会先正常退出，窗口先行归位 |
 | `snug dev remote-check <远控> [小时]` | 远控兼容自检（只读）：核对 Snug 依赖这家远控的几处，回看最近几小时（默认 4）的日志并输出报告；UU远程 写 `uu`，见下文「远控兼容自检」 |
@@ -26,7 +26,7 @@
 | `snug` | 入口：只做分发 |
 | `cli/commands/` | 每个分组一个文件（`dev`、`release`、`ops`、`self`），各自定义 `group_main` |
 | `cli/lib/` | 分组共用的部件，用 `use` 按需加载：`common`（常量、输出、本机配置、版本号）、`sign`（签名）、`app`（打 App）、`gate`（门禁）、`cos`（国内源） |
-| `cli/tools/` | 独立的小程序：上传国内源的 `cos.py`、统计下载量的 `download_stats.py`（含单测）、门禁读 `Package.swift` 的 `package_targets.py` |
+| `cli/tools/` | 独立的小程序：上传国内源的 `cos.py`、统计下载量的 `download_stats.py`（含单测）；门禁用的 `package_targets.py`（读 `Package.swift`）、`redlines.py`（红线）、`docs_check.py`（文档），后两个含单测 |
 | `cli/lab/` | 实验台及其小工具 |
 
 - 新增分组：在入口的 `GROUP_SUMMARY` 中登记，再写 `cli/commands/<分组>.zsh`；两边对不上时门禁报错
@@ -43,9 +43,18 @@
 | `.snug/venv/` | 上传国内源用的 Python 环境，依赖锁定在 `cli/tools/cos-requirements.txt`，缺失时自动安装 |
 | `.snug/lab/`、`.snug/android-sdk/` | 实验台的录制、截图、小工具与安卓 SDK |
 
-**环境要求**：Xcode 与 Swift 6。
+**环境要求**：Xcode 26 或更新（代码用了 Swift 6.2 的写法；内置的 PermissionFlow 要 Swift 6.1），不需要开发者账号。CI 在 Xcode 26.0.1 与最新版上各运行一遍，守住这条下限。
 
 **签名**：钥匙串中有唯一一张「Developer ID Application」证书时自动使用；否则采用 ad-hoc 签名，此时每次重新构建后都需要重新授权辅助功能。
+
+**CI**（`.github/workflows/ci.yml`）：推送任意分支、提交 PR 时，在 GitHub 的 macOS 机器上运行门禁 `snug dev check`，再用 `snug dev app` 打一次 App；最低支持的 Xcode 与最新版各运行一遍。不需要任何密钥，也不需要开发者账号，fork 后在自己仓库的 Actions 页启用即可。
+
+- CI 与本地运行同一条命令，CI 报的错可在本地复现；问题标注在 PR 的对应行，测试数量写在运行摘要里
+- main 的分支保护（仓库规则）：禁止强推和删除；PR 要等汇总项「CI 通过」才能合并，矩阵里换 Xcode 版本不用改规则。管理员推送 main 可以绕过（本地已跑过同一套门禁），CI 在推送后照常运行
+- 提交检查的范围：CI 给定（PR 为它的全部提交，推送为本次推送的提交）；本地默认查尚未推送的提交，可用环境变量 `SNUG_COMMITS=<范围>` 指定。给外部贡献者署名的 `Co-authored-by` 不受限制，只拦 AI 工具的尾注
+- 密钥扫描用 gitleaks：CI 固定版本并核对校验值；本地装了就运行，没装则跳过并提示
+- 红线检查中形如公网 IP、实际不是 IP 的四段数字（如版本号），登记在 `cli/tools/redlines.py` 的 `NOT_IPS` 并写明是什么；示例地址用文档专用段（`192.0.2.x`、`198.51.100.x`、`203.0.113.x`）
+- 问题反馈与功能建议使用表单（`.github/ISSUE_TEMPLATE/`），收集版本、机型、远控、控制端设备、屏幕模式与日志
 
 **发布流程**
 
