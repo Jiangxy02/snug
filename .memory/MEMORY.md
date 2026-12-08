@@ -1,8 +1,8 @@
-- [MCP 工具](mcp-tools.md) — 浏览器、图标、配图、设计 prompt（仅 Claude Code）
-- [个人 skill 库总览](skill-library.md) — skill 装在哪、⚙️CC 含义、缺了怎么补
-- [前端 skill 路由](skill-routing-frontend.md) — 网页 UI、动效、手势交互用哪个 skill（impeccable 主导）
-- [通用 skill 路由](skill-routing-general.md) — 密钥、多仓、云运维、Multica、编排、长任务、去 AI 腔用哪个 skill
-- [iOS skill 路由](skill-routing-ios.md) — SwiftUI 视图、iOS 验证闭环用哪个 skill
+- [MCP 工具](mcp-tools.md) — 浏览器、图标、配图与设计 prompt（仅 Claude Code）
+- [个人 skill 库总览](skill-library.md) — skill 安装位置、⚙️CC 标记含义与补装方法
+- [前端 skill 路由](skill-routing-frontend.md) — 网页 UI、动效与手势交互对应的 skill（以 impeccable 为主导）
+- [通用 skill 路由](skill-routing-general.md) — 密钥、多仓、云运维、Multica、长任务、公式预览与去除 AI 写作痕迹对应的 skill
+- [iOS skill 路由](skill-routing-ios.md) — SwiftUI 视图与 iOS 验证闭环对应的 skill
 - [项目定位](project-positioning.md) — 承接的自有项目，保留原作者版权与致谢；2.0.0 已发布，本地数据格式变更要带迁移
 - [产品](project-product.md) — 目标与已拍板的取舍：设主屏可选且常驻、程序坞不落到 Snug 屏（底部拦底边、两侧挪屏，模块 Sources/Dock；不开自动隐藏）、屏幕模式与设备解耦（每块屏一个开关，2.12.0 已发布）、字号分手机平板两档、一块屏不换方向、资源库、截图、按机型定比例（每块屏贴合一家「适配远控」）、边界扩到电脑；移植和 macOS 13 不合进来
 - [实测坑](project-phone-screen.md) — 远控更新先跑 remote-check <家>（UU 4.49.1 已出、本机没核对）；UU 推流规律、系统按组记模式、真机自测只从访达重开正式版、ColorSync、App 实测；窗口在不在只能按编号查（#63）、收起来的窗口辅助功能够不着；辅助功能要关沙箱、合成事件进不了面板；UU 断开会自动锁屏，抢焦点的实测要主人在场；程序坞搬家用合成事件就能复现；Snug 屏变暗先查调光软件（#87）
