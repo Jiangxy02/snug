@@ -32,6 +32,8 @@ public protocol VirtualDisplays: AnyObject {
     func otherDisplays() -> [OtherDisplay]
     /// 把一块别的屏设回这个模式（交给帮手进程），permanently 时连永久配置一起写。设不成只记日志
     func setMode(_ id: DisplayID, _ mode: ScreenMode, permanently: Bool) async
+    /// 笔记本的盖子合着。没有盖子的 Mac 是 false
+    var lidClosed: Bool { get }
 }
 
 /// 窗口此刻的样子

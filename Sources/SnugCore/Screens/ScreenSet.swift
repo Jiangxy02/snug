@@ -6,6 +6,7 @@
 // 设为主屏（docs/architecture/how-it-works.md「设为主屏」）也是拓扑变化，同样收在这里：建好、善后之后设主屏，原主屏上的窗口跟着搬过去（V11）；
 // 撤之前先设回（releaseMain，在 DeskSet 清场之前），窗口随之回到原主屏。改之前在内存里记下原来的排布；
 // Snug 崩了，它的屏随进程消失，macOS 按剩下这组屏记的排布自己摆回（11-17 实测），用不着落盘的账。
+// 合着盖时撤屏可能让 macOS 关掉内建屏（#88）：这时不要了的屏先停用、留着不撤，等撤得了再撤（parked、releasable）。
 // 动作由调用方排进同一条队（DeskSet 的 SerialLane），加屏失败的重试也排进这条队
 import CoreGraphics
 import Foundation
@@ -55,6 +56,7 @@ public final class ScreenSet {
     private var claimed: (display: DisplayID, shift: CGVector)?
     /// 要的屏，按屏幕列表的顺序（建屏按这个顺序，UU 也按建屏顺序列出）
     private var wishes: [ScreenWish] = []
+    /// 系统里此刻在的 Snug 的屏：要的（就绪的），和停用的（parked）
     private var live: [ScreenID: (display: DisplayID, bornAt: TimeInterval)] = [:]
     private var failures: [ScreenID: Int] = [:]
     private var pendingRetries: [ScreenID: Task<Void, Never>] = [:]
@@ -84,8 +86,10 @@ public final class ScreenSet {
     func apply(_ wishes: [ScreenWish]) async -> [ScreenID: Bool] {
         let wanted = Set(wishes.map(\.id))
         for id in pendingRetries.keys where !wanted.contains(id) { cancelRetry(id) }
+        let wasParked = Set(parked.keys)
         self.wishes = wishes
-        await reconcile()
+        resume(wasParked)
+        await reconcile(retiring: retireOrPark(wasParked))
         var reshaped: [ScreenID: Bool] = [:]
         for wish in wishes {
             guard let display = live[wish.id]?.display, let now = displays.fit(display), now != wish.fit else { continue }
@@ -95,11 +99,11 @@ public final class ScreenSet {
         return reshaped
     }
 
-    /// 撤掉不要的、建出要了还没有的；失败的按 retryDelays 排队重试。
-    /// 失败的那块只在轮到它的重试（retrying）时再建：别的设置改了也走这里，当场再建会把重试次数提前耗掉，用完了还每次都建
-    private func reconcile(retrying: ScreenID? = nil) async {
+    /// 撤掉给的这几块（apply 定，已经清过场），建出要了还没有的；失败的按 retryDelays 排队重试。
+    /// 失败的那块只在轮到它的重试（retrying）时再建：别的设置改了也走这里，当场再建会把重试次数提前耗掉，用完了还每次都建。
+    /// 重试只建不撤：停用的屏撤之前要先清场，只在 apply 里撤
+    private func reconcile(retiring retire: [ScreenID] = [], retrying: ScreenID? = nil) async {
         let wanted = Set(wishes.map(\.id))
-        let retire = live.keys.filter { !wanted.contains($0) }.sorted { $0.rawValue < $1.rawValue }
         let create = wishes.filter { live[$0.id] == nil && (states[$0.id] != .failed || $0.id == retrying) }
         for id in states.keys where !wanted.contains(id) && live[id] == nil { states[id] = nil }
         guard !retire.isEmpty || !create.isEmpty else { return }
@@ -193,6 +197,57 @@ public final class ScreenSet {
 
     /// 还没到点的重试（测试等它们做完）
     var retries: [Task<Void, Never>] { Array(pendingRetries.values) }
+
+    // MARK: 停用
+
+    /// 停用的屏：不要了、却还没撤的屏（撤了 macOS 会关掉内建屏，见 releasable）。Snug 里当它已经撤了：不在 states 里、没有 Desk；
+    /// 系统里还在。撤得了时由 DeskSet 清场后在 apply 里撤；又要它时接着用（远控里还是同一块屏）
+    public var parked: [ScreenID: DisplayID] {
+        live.filter { id, _ in !wishes.contains { $0.id == id } }.mapValues(\.display)
+    }
+
+    /// 停用的屏又要了：接着用这块。它一直在线，不算换屏幕组合
+    private func resume(_ wasParked: Set<ScreenID>) {
+        for id in wasParked where wishes.contains(where: { $0.id == id }) {
+            guard let display = live[id]?.display else { continue }
+            states[id] = .ready(display)
+            Log.info("停用的屏 #\(display)（\(id)）又要了，接着用")
+        }
+    }
+
+    /// 不要了的屏：撤得了的交回去撤，撤不了的停用
+    private func retireOrPark(_ wasParked: Set<ScreenID>) -> [ScreenID] {
+        let leaving = parked.keys.sorted { $0.rawValue < $1.rawValue }
+        let retire = releasable(leaving)
+        for id in leaving {
+            guard let display = live[id]?.display else { continue }
+            if retire.contains(id) {
+                if wasParked.contains(id) { Log.info("停用的屏 #\(display)（\(id)）撤得了，撤掉") }
+            } else if !wasParked.contains(id) {
+                states[id] = nil
+                Log.warn("合着盖、内建屏还亮着：撤掉屏 #\(display)（\(id)）会让 macOS 关掉内建屏，开盖才回来（#88）。先停用、留着不撤，"
+                         + "开盖、内建屏没了、或只剩它一块外接屏时再撤")
+            }
+        }
+        return retire
+    }
+
+    /// 有停用的屏此刻撤得了（开了盖、内建屏没了、或只剩它一块外接屏）：DeskSet 据此走一遍差量
+    var parkedReleasable: Bool {
+        let ids = Array(parked.keys)
+        return !ids.isEmpty && !releasable(ids).isEmpty
+    }
+
+    /// 这几块不要了的屏里此刻撤得了的。合着盖、内建屏还亮着（没进合盖模式）时，撤掉一块外接屏而还剩别的外接屏（含虚拟屏、别家远控建的屏），
+    /// macOS 立刻关掉内建屏，开盖才回来；撤掉唯一的一块、加屏、设主屏都不会（#88，12-08 合盖实测）。所以这时只撤得了唯一的那块外接屏，
+    /// 别的先停用。进程退出、系统一次收走几块屏也会触发（实测），所以退出时同样不撤：合着盖、开着两块以上时退出 Snug，躲不开
+    func releasable(_ ids: [ScreenID]) -> [ScreenID] {
+        guard !ids.isEmpty, displays.lidClosed else { return ids }
+        let others = displays.otherDisplays()
+        guard others.contains(where: \.builtin) else { return ids }
+        let externals = Set(others.filter { !$0.builtin }.map(\.id)).union(live.values.map(\.display))
+        return ids.filter { id in live[id].map { externals == [$0.display] } ?? true }
+    }
 
     /// 换比例：屏在线换成新档位（屏不掉线、编号不变，远控里选中的屏不丢）。换不成屏还是原来的档位，下次建屏按新的建
     private func reshape(_ display: DisplayID, to fit: ScreenFit) async -> Bool {
@@ -431,7 +486,8 @@ public final class ScreenSet {
         await displays.setWidth(display, width)
     }
 
-    func bounds(_ id: ScreenID) -> CGRect? { display(id).flatMap(displays.bounds) }
+    /// 屏在哪：就绪的，和停用的（撤之前清场要用）
+    func bounds(_ id: ScreenID) -> CGRect? { live[id].flatMap { displays.bounds($0.display) } }
 
     func windowArea(_ id: ScreenID, withHomeBar: Bool) -> CGRect? {
         display(id).flatMap { displays.windowArea($0, withHomeBar: withHomeBar) }

@@ -76,12 +76,15 @@ public struct OtherDisplay: Equatable, Sendable {
     public var bounds: CGRect
     /// 睡着了（Mac 锁屏后几秒显示器就睡）：这时改不了模式
     public var asleep: Bool
+    /// 笔记本自己的屏。合着盖时它还在不在，决定撤屏会不会让 macOS 关掉它（ScreenSet.releasable）
+    public var builtin: Bool
 
-    public init(id: DisplayID, name: String, mode: ScreenMode, bounds: CGRect, asleep: Bool = false) {
+    public init(id: DisplayID, name: String, mode: ScreenMode, bounds: CGRect, asleep: Bool = false, builtin: Bool = false) {
         self.id = id
         self.name = name
         self.mode = mode
         self.bounds = bounds
         self.asleep = asleep
+        self.builtin = builtin
     }
 }
