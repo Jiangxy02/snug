@@ -321,7 +321,7 @@ snug
 
 ```bash
 ./snug self link           # snug コマンドを追加。以後どのディレクトリでも使用可（依存のインストールなし、シェル設定は変更しない）
-snug dev check             # ゲート：アダプター境界と CLI 自己チェックの後、ビルドして全テストを実行
+snug dev check             # ゲート：レッドライン、コミット、ドキュメント、アダプター境界と CLI 自己チェックの後、ビルドして全テストを実行（CI も同じ）
 snug dev install           # ビルド、インストールして起動
 snug dev remote-check uu   # リモートアプリ更新後の互換チェック
 snug release ship          # リリース：ゲート → 公証 → GitHub Release と中国ミラー → 両方を照合
