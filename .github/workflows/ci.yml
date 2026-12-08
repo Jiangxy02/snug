@@ -1,0 +1,85 @@
+# CI：跑门禁（./snug dev check），再打一次 App。和本地是同一条命令，fork 之后在本地就能复现。
+# 只要有 Xcode 就能跑：不用任何密钥，也不要开发者账号（没有证书时 snug dev app 用 ad-hoc 签名）
+name: CI
+
+on:
+  push:
+    branches: ["**"]  # 推标签（发版）不跑：snug release ship 出包前已经跑过门禁
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash  # 写明 bash 才带 pipefail：门禁的输出经 tee 存一份，失败照样失败
+
+jobs:
+  check:
+    name: 门禁 · Xcode ${{ matrix.xcode }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 最低能编的版本（Package.swift 要 Swift 6.0，即 Xcode 16）和最新版
+          - { runner: macos-15, xcode: "16.0" }
+          - { runner: xcode-27, xcode: "27.2" }
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5  # darwin_arm64，取自官方 checksums.txt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # 查提交信息、扫密钥要看到范围里的每个提交
+
+      - name: 装 gitleaks（固定版本，核对 SHA-256）
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_darwin_arm64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | shasum -a 256 -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: 定下要查的提交
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ $EVENT == pull_request ]]; then
+            range="$BASE..$HEAD"
+          elif [[ $EVENT == push && ! $BEFORE =~ ^0+$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$GITHUB_SHA"
+          else
+            range="origin/$DEFAULT_BRANCH..$GITHUB_SHA"  # 新分支、强推、手动触发
+          fi
+          echo "SNUG_COMMITS=$range" >> "$GITHUB_ENV"
+          echo "要查的提交：$range，共 $(git rev-list --count "$range") 个"
+
+      - name: 门禁
+        run: |
+          echo "::add-matcher::.github/matchers/gate.json"
+          ./snug dev check 2>&1 | tee "$RUNNER_TEMP/gate.log"
+
+      - name: 打 App（ad-hoc 签名，不要开发者账号）
+        run: ./snug dev app
+
+      - name: 汇总
+        if: always()
+        env:
+          XCODE: ${{ matrix.xcode }}
+        run: |
+          {
+            echo "### 门禁 · Xcode $XCODE"
+            grep -hE "Test run with|^Ran [0-9]+ tests|^❌" "$RUNNER_TEMP/gate.log" 2>/dev/null | sed 's/^/- /' || echo "- 没跑到测试"
+          } >> "$GITHUB_STEP_SUMMARY"

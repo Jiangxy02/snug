@@ -1,0 +1,49 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "snug-swiftc",
+      "pattern": [
+        {
+          "regexp": "^(/.+\\.swift):(\\d+):(\\d+):\\s+(error|warning):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      ]
+    },
+    {
+      "owner": "snug-swift-testing",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^\\S+\\s+(Test .+ recorded an issue at \\S+: .*)$",
+          "message": 1
+        }
+      ]
+    },
+    {
+      "owner": "snug-check",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^([\\w.][\\w./-]*):(\\d+): (.+)$",
+          "file": 1,
+          "line": 2,
+          "message": 3
+        }
+      ]
+    },
+    {
+      "owner": "snug-gate",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^❌ (.+)$",
+          "message": 1
+        }
+      ]
+    }
+  ]
+}
