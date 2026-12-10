@@ -31,7 +31,7 @@ metadata:
 - 测试版：`snug dev app`，SIGTERM 正在跑的 Snug（`pkill` 锚定完整路径），用 `env -i HOME=… PATH=/usr/bin:/bin /usr/bin/open -n -g .snug/build/Snug.app --args --preview-screens` 起（权限按 Snug 自己算、没有环境变量可传）；屏幕列表直接写 config.json。要测「连入时建屏」就不带 `--preview-screens`（11-30 连连控端到端这样跑过）。测完 SIGTERM，再从访达重开正式版
 - 测录屏等权限要从访达开测试版（从终端起会算在终端名下）；授权弹「退出并重新打开」时选「稍后」，否则重开的是「应用程序」里那份
 - 手动打开会弹设置窗口（标题是停留的那一页：通用、屏幕、触控），用辅助功能点 `first button of window "<页名>" whose subrole is "AXCloseButton"` 关掉
-- 主人可能正在用这台 Mac：别抢焦点、别切主屏的桌面空间、别发全局键盘事件（用辅助功能设值或 `CGEvent.postToPid`）；锁屏时辅助功能读不到窗口，停手等主人。UU 断开时会自动锁屏（UU 自己的设置），主人说「退出远控了你去测」时 Mac 其实是锁着的（12-01），要抢焦点的实测得趁主人在场或连着时跑
+- 主人可能正在用这台 Mac：别抢焦点、别切主屏的桌面空间、别发全局键盘事件（用辅助功能设值或 `CGEvent.postToPid`）；锁屏时辅助功能读不到窗口，停手等主人。UU、ToDesk 断开时都会自动锁屏（各自的行为），主人说「退出远控了你去测」时 Mac 其实是锁着的（12-01），要抢焦点的实测得趁主人在场或连着时跑
 - 辅助功能的坑：SwiftUI 设置页开关 AXPress 没反应，要提窗口再点；面板窗口序号跟着焦点变，按横坐标选；手机屏 App 列表懒加载，可见区外的行位置是 (0,982) 0×0；`tell application "TextEdit"` 会卡在自动化授权，一律走 System Events；别点桌面墙纸（会触发「显示桌面」）；别把自己的终端窗口放上屏
 - 辅助功能要关掉沙箱跑（沙箱里窗口全报成应用自己，和锁屏时一样）；菜单栏图标在应用的 AXExtrasMenuBar 下，AXPress 能弹出菜单。按进程发的合成鼠标、滚动事件（`CGEvent.postToPid`，带窗口号）进不了 Snug 的面板，锁不锁屏都一样（11-27），屏上要点就用辅助功能；全局事件会挪主人的光标
 - 截不了屏（终端没录屏权限，关掉沙箱也不行）：界面用辅助功能读树（草稿区写个 `AXUIElementCopyAttributeValue` 递归打印的小程序），露没露、谁压谁用 `CGWindowListCopyWindowInfo(.optionOnScreenOnly)`（不要权限，按前后顺序）。全局键盘事件只在确认焦点在 Snug 的面板上、且主人说了不用电脑时发：焦点不在就会打进主人的 Ghostty（Esc 会打断会话），先把访达点到前台兜底
