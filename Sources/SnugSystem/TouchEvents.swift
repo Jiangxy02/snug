@@ -2,7 +2,6 @@
 // InjectedEvents 认事件是哪家远控注入的。监听线程和按 TouchStep 执行在 TouchTap。
 // 补发、新建的事件不能回到自己的监听里：回调里发的从 proxy 发，插在本监听之后；回调外（惯性、超时拍）只发 Snug 新建的事件，打上记号放行（见 post）
 import CoreGraphics
-import Darwin
 import Foundation
 import SnugCore
 
@@ -92,9 +91,7 @@ struct InjectedEvents {
         let pid = pid_t(event.getIntegerValueField(.eventSourceUnixProcessID))
         guard pid > 0 else { return nil }
         if let cached = known[pid] { return cached }
-        var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
-        let length = Int(proc_pidpath(pid, &buffer, UInt32(buffer.count)))
-        let path = length > 0 ? String(decoding: buffer.prefix(length).map { UInt8(bitPattern: $0) }, as: UTF8.self) : ""
+        let path = ProcessTable.executablePath(of: pid) ?? ""
         let match = injectors.firstIndex { $0.matches(executablePath: path) }
         // 不能写 known[pid] = match：match 为 nil 时会删掉这一项，「查过、不是远控」就缓存不住
         known.updateValue(match, forKey: pid)
