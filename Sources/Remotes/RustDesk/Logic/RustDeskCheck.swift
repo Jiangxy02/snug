@@ -23,15 +23,15 @@ package enum RustDeskCheck {
         package var foundInProgram: Set<String>
         /// 在却写不进的日志目录（路径）
         package var unwritableLogDirectories: [String]
-        /// 被控端日志里回看起点之后写过的几份，原文（旧的在前）；日志目录读不了为 nil
-        package var log: [String]?
+        /// 被控端日志里回看起点之后写过的几份，原文（旧的在前），一个目录一份；日志目录读不了为 nil
+        package var log: [[String]]?
         /// Snug 日志的原文（滚动过的旧日志在前）
         package var snugLog: [String]
         /// RustDesk 的配置原文（RustDesk2.toml）；读不到为 nil
         package var config: String?
 
         package init(hours: Int, since: Date, version: String?, programs: [String], foundInProgram: Set<String>,
-                     unwritableLogDirectories: [String], log: [String]?, snugLog: [String], config: String?) {
+                     unwritableLogDirectories: [String], log: [[String]]?, snugLog: [String], config: String?) {
             self.hours = hours
             self.since = since
             self.version = version
@@ -46,7 +46,7 @@ package enum RustDeskCheck {
 
     package static func evaluate(_ f: Facts) -> [RemoteCheck.Item] {
         guard let version = f.version else { return [RemoteCheck.notInstalled(RustDeskRemote.identity, bundleID: RustDeskRemote.bundleID)] }
-        let lines = f.log.map { RustDeskLogLine.chronological($0.compactMap { RustDeskLogLine($0[...]) }.filter { $0.date >= f.since }) }
+        let lines = f.log.map { RustDeskLogLine.merged($0.map { $0.compactMap { RustDeskLogLine($0[...]) }.filter { $0.date >= f.since } }) }
         let snug = SnugLogDigest(lines: f.snugLog, since: f.since, remote: RustDeskRemote.identity.logName)
         var items = [RemoteCheck.installed(RustDeskRemote.identity, version: version, verified: RustDeskRemote.verifiedVersion, scope: "最近 \(f.hours) 小时"),
                      injector(f), sessionSignal(f), displaySignal(f), server(f), sessions(lines, snug, f)]
@@ -93,8 +93,7 @@ package enum RustDeskCheck {
                                     detail: "程序里找不到 \(missing.map { "「\($0)」" }.joined(separator: "、"))：日志改了写法，Snug 认不出远程（连接检测全部失效）")
         }
         guard f.unwritableLogDirectories.isEmpty else {
-            return RemoteCheck.Item(status: .fail, title: "会话信号",
-                                    detail: "\(f.unwritableLogDirectories.joined(separator: "、")) 写不进（多半被 sudo 建成了 root 的）：RustDesk 记不了日志，Snug 认不出远程，挪开这个目录即可")
+            return RemoteCheck.Item(status: .fail, title: "会话信号", detail: RustDeskRemote.unwritableLogs(f.unwritableLogDirectories))
         }
         return RemoteCheck.Item(status: .ok, title: "会话信号", detail: "Snug 按被控端日志里的开推、停推判在场，要认的 \(RustDeskLogLine.sessionPhrases.count) 段程序里都有")
     }
@@ -133,7 +132,7 @@ package enum RustDeskCheck {
             }
         }
         return RemoteCheck.sessions(began: began, detected: snug.detections.map(\.date), remote: RustDeskRemote.identity, event: "开推",
-                                    consequence: "判在场、认推流屏都会失效", retry: "用手机连一次", hours: f.hours)
+                                    withoutEvents: "这几次远程多半在回看起点之前就开始了（判在场就靠这几句，写法改了 Snug 也记不到连入），回看久一点再跑", retry: "用手机连一次", hours: f.hours)
     }
 
     /// 日志里推过哪几块屏，其中有没有 Snug 的：屏号认不出来，多屏时资源库刷新、交还键盘就不准

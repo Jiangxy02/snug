@@ -20,9 +20,9 @@ private let snugScreens = [snug(sessionStarts[0], "「RustDesk实验屏」#123 �
 
 private func facts(version: String? = RustDeskRemote.verifiedVersion, programs: [String] = ["Contents/MacOS/RustDesk", "Contents/MacOS/service"],
                    found: Set<String> = Set(RustDeskLogLine.sessionPhrases + RustDeskLogLine.displayPhrases), unwritable: [String] = [],
-                   log: [String]? = nil, snugLog: [String] = detected + snugScreens,
+                   log: [[String]]? = nil, snugLog: [String] = detected + snugScreens,
                    config: String? = "[options]\ncustom-rendezvous-server = 'example.invalid'\n") throws -> RustDeskCheck.Facts {
-    let log = try log ?? RustDeskFixtures.log("rustdesk-log-20261203").map(String.init)
+    let log = try log ?? [RustDeskFixtures.log("rustdesk-log-20261203").map(String.init)]
     return RustDeskCheck.Facts(hours: 3, since: since, version: version, programs: programs, foundInProgram: found,
                                unwritableLogDirectories: unwritable, log: log, snugLog: snugLog, config: config)
 }
@@ -59,10 +59,10 @@ struct RustDeskCheckTests {
 
     @Test("日志目录写不进（sudo 跑 RustDesk 建成了 root 的）：会话信号不通过，说清挪开哪个目录")
     func logDirectoryUnwritable() throws {
-        let items = RustDeskCheck.evaluate(try facts(unwritable: ["/Users/someone/Library/Logs/RustDesk"]))
+        let items = RustDeskCheck.evaluate(try facts(unwritable: ["~/Library/Logs/RustDesk"]))
         let signal = try #require(item("会话信号", in: items))
         #expect(signal.status == .fail)
-        #expect(signal.detail.contains("/Users/someone/Library/Logs/RustDesk") && signal.detail.contains("挪开"))
+        #expect(signal.detail.contains("~/Library/Logs/RustDesk") && signal.detail.contains("重开 RustDesk"))
         #expect(RemoteCheck.exitCode(items) == 1)
     }
 
@@ -83,17 +83,17 @@ struct RustDeskCheckTests {
         let log = ["[2026-12-03 19:00:00.000000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor0",
                    "[2026-12-03 19:00:01.000000 -08:00] INFO [src/ipc.rs:776] Started ipc server at path: /tmp/RustDesk-501/ipc",
                    "[2026-12-03 19:00:01.500000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor0"]
-        let sessions = try #require(item("远程记录", in: RustDeskCheck.evaluate(try facts(log: log, snugLog: []))))
+        let sessions = try #require(item("远程记录", in: RustDeskCheck.evaluate(try facts(log: [log], snugLog: []))))
         #expect(sessions.detail.contains("开推 2 次"))
     }
 
     @Test("两份日志按时刻合起来核对：停推和再开推之间另一份里被控端重新起来，再开推算新的一次（只按拼接的先后会算成同一次）")
     func logsMergedByTime() throws {
-        let log = ["[2026-12-03 19:00:00.000000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor0",
-                   "[2026-12-03 19:00:10.000000 -08:00] INFO [src/server/video_service.rs:1055] stop video service: monitor0",
-                   "[2026-12-03 19:00:11.000000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor0",
-                   "[2026-12-03 19:00:10.500000 -08:00] INFO [src/ipc.rs:776] Started ipc server at path: /tmp/RustDesk-501/ipc"]
-        let sessions = try #require(item("远程记录", in: RustDeskCheck.evaluate(try facts(log: log, snugLog: []))))
+        let root = ["[2026-12-03 19:00:00.000000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor0",
+                    "[2026-12-03 19:00:10.000000 -08:00] INFO [src/server/video_service.rs:1055] stop video service: monitor0",
+                    "[2026-12-03 19:00:11.000000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor0"]
+        let server = ["[2026-12-03 19:00:10.500000 -08:00] INFO [src/ipc.rs:776] Started ipc server at path: /tmp/RustDesk-501/ipc"]
+        let sessions = try #require(item("远程记录", in: RustDeskCheck.evaluate(try facts(log: [root, server], snugLog: []))))
         #expect(sessions.detail.contains("开推 2 次"))
     }
 
@@ -107,7 +107,9 @@ struct RustDeskCheckTests {
 
     @Test("回看期间没写过日志（没有远程）、日志目录读不了：远程记录提醒，说法不同，不报推流屏")
     func nothingToCompare() throws {
-        let quiet = RustDeskCheck.evaluate(try facts(log: [], snugLog: []))
+        let olderSessions = try #require(item("远程记录", in: RustDeskCheck.evaluate(try facts(log: [[]]))))
+        #expect(olderSessions.status == .warn && olderSessions.detail.contains("回看起点之前"))
+        let quiet = RustDeskCheck.evaluate(try facts(log: [[]], snugLog: []))
         #expect(item("远程记录", in: quiet)?.status == .warn)
         #expect(item("远程记录", in: quiet)?.detail.contains("没有远程") == true)
         #expect(item("推流屏", in: quiet) == nil)

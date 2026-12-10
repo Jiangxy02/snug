@@ -22,13 +22,14 @@ package final class RustDeskRemoteAdapter: RemoteAdapter {
     package func stop() {}
 
     package func sample(wallClock: Date) -> RemoteObservation {
-        var problems = RustDeskLogs.unwritable().map { "\($0.path) 写不进（多半被 sudo 建成了 root 的），RustDesk 记不了日志，挪开这个目录即可" }
-        var lines: [RustDeskLogLine] = []
+        let unwritable = RustDeskLogs.unwritable()
+        var problems = unwritable.isEmpty ? [] : [RustDeskRemote.unwritableLogs(unwritable)]
+        var logs: [[RustDeskLogLine]] = []
         for index in tails.indices {
-            do { lines += try tails[index].poll().compactMap { RustDeskLogLine($0) } }
+            do { logs.append(try tails[index].poll().compactMap { RustDeskLogLine($0) }) }
             catch { problems.append("读不了 \(tails[index].url.path)：\(error)") }
         }
-        RustDeskLogLine.chronological(lines).forEach { streams.take($0.event) }
+        RustDeskLogLine.merged(logs).forEach { streams.take($0.event) }
         if ProcessTable.pid(executableName: RustDeskRemote.executable) == nil { streams = RustDeskStreams() }
         note(problems.isEmpty ? nil : problems.joined(separator: "；"))
 

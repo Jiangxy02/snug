@@ -20,6 +20,11 @@ package enum RustDeskRemote {
                                                 injector: InjectedEventSource(executableName: executable), viewport: viewport,
                                                 normalizer: RustDeskTouch.self, screenDiscovery: .anytime, opensOnMainScreen: true)
 
+    /// 日志目录写不进时怎么说（适配器记日志、自检报告共用）。RustDesk 只在启动时开日志，挪开目录后要重开它
+    package static func unwritableLogs(_ directories: [String]) -> String {
+        "\(directories.joined(separator: "、")) 写不进（多半被 sudo 建成了 root 的）：RustDesk 记不了日志，Snug 认不出它的远程，挪开这个目录再重开 RustDesk 即可"
+    }
+
     /// streams：被控端日志跟到此刻的推流。有一路在推就算在场：只有远程桌面开推，文件传输、还没输密码的都不开，看摄像头那路开推但不认。
     /// readable：日志读得到、写得进；不然记着的推流说明不了现在，不算在场
     package static func observation(_ streams: RustDeskStreams, readable: Bool) -> RemoteObservation {

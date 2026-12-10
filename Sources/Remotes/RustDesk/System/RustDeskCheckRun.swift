@@ -23,14 +23,14 @@ package enum RustDeskCheckRun {
             + sought.map { "「\($0)」：\(scan?.hits[$0]?.joined(separator: "、") ?? "没找到")" }).joined(separator: "\n")
 
         let log = RustDeskLogs.lines(since: since)
-        if let log { files["rustdesk.log"] = RustDeskCheck.evidence(log, since: since).joined(separator: "\n") }
+        if let log { files["rustdesk.log"] = log.map { RustDeskCheck.evidence($0, since: since).joined(separator: "\n") }.joined(separator: "\n") }
         let snugLines = RemoteCheckTools.snugLog()
         files["snug.log"] = SnugLogDigest.recent(snugLines, since: since).joined(separator: "\n")
         files["displays.txt"] = RemoteCheckTools.displayLines().joined(separator: "\n")
 
         let facts = RustDeskCheck.Facts(hours: hours, since: since, version: installed.map { $0.version ?? "未知" }, programs: scan?.programs ?? [],
                                         foundInProgram: Set(scan?.hits.keys.map { $0 } ?? []),
-                                        unwritableLogDirectories: RustDeskLogs.unwritable().map(\.path), log: log,
+                                        unwritableLogDirectories: RustDeskLogs.unwritable(), log: log,
                                         snugLog: snugLines.map(String.init), config: try? String(contentsOf: config, encoding: .utf8))
         return RemoteCheckTools.conclude(RustDeskCheck.evaluate(facts), remote: RustDeskRemote.identity, hours: hours, at: now, files: files)
     }

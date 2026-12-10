@@ -36,9 +36,15 @@ package struct RustDeskLogLine: Equatable, Sendable {
     /// 认推流屏靠的几句
     package static let displayPhrases = [streamDisplay, currentMonitor, displayName]
 
-    /// 几份日志的行按时刻排成一条，同一时刻保持原先的先后（推流要几份合起来跟，见 RustDeskStreams）
-    package static func chronological(_ lines: [RustDeskLogLine]) -> [RustDeskLogLine] {
-        lines.enumerated().sorted { ($0.element.date, $0.offset) < ($1.element.date, $1.offset) }.map(\.element)
+    /// 几份日志合成一条（推流要几份合起来跟，见 RustDeskStreams）：每份保持自己的先后，份与份之间按时刻交错，同一时刻排在前面的那份先。
+    /// 只在跨份时比时刻：墙钟往回拨过，份内的先后照样对
+    package static func merged(_ logs: [[RustDeskLogLine]]) -> [RustDeskLogLine] {
+        var rest = logs.map { $0[...] }
+        var merged: [RustDeskLogLine] = []
+        while let next = rest.indices.compactMap({ index in rest[index].first.map { (index, $0.date) } }).min(by: { $0.1 < $1.1 })?.0 {
+            merged.append(rest[next].removeFirst())
+        }
+        return merged
     }
 
     /// 认不出的行（别的句子、没写完的半行）为 nil

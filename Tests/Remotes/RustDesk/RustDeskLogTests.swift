@@ -94,7 +94,7 @@ struct RustDeskLogTests {
         let gui = line("06:00:00", "INFO [src/server/video_service.rs:1043] new video service: monitor0")
         let server = line("06:00:05", "INFO [src/ipc.rs:776] Started ipc server at path: /tmp/RustDesk-501/ipc")
         var streams = RustDeskStreams()
-        RustDeskLogLine.chronological([server, gui]).forEach { streams.take($0.event) }
+        RustDeskLogLine.merged([[gui], [server]]).forEach { streams.take($0.event) }
         #expect(streams.active.isEmpty)
     }
 
@@ -105,8 +105,17 @@ struct RustDeskLogTests {
         let server = [line("06:00:00", "INFO [src/ipc.rs:776] Started ipc server at path: /tmp/RustDesk-501/ipc"),
                       line("06:30:00", "INFO [src/server/video_service.rs:1043] new video service: monitor0")]
         var streams = RustDeskStreams()
-        RustDeskLogLine.chronological(root + server).forEach { streams.take($0.event) }
+        RustDeskLogLine.merged([root, server]).forEach { streams.take($0.event) }
         #expect(streams.active == [2])
+    }
+
+    @Test("墙钟往回拨过：一份日志里照文件的先后跟，只有跨份才比时刻")
+    func clockSetBack() {
+        let log = [line("06:00:10", "INFO [src/server/video_service.rs:1043] new video service: monitor0"),
+                   line("06:00:05", "INFO [src/server/video_service.rs:1055] stop video service: monitor0")]
+        var streams = RustDeskStreams()
+        RustDeskLogLine.merged([log, []]).forEach { streams.take($0.event) }
+        #expect(streams.active.isEmpty)
     }
 
     @Test("换屏先开新的一路再停旧的：两路同时在推的那一下不报（当作每块屏都在看），旧的一停就报新的")

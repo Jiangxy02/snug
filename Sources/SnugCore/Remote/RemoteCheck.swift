@@ -44,15 +44,15 @@ public enum RemoteCheck {
     }
 
     /// 「远程记录」一项：远控日志里每次远程开始（began），Snug 前后 matchWindow 内有没有记到连入（detected）。
-    /// event：远控日志里那一句的说法（「开推」「开始共享」）；consequence：日志认不出时的后果（「判在场不受影响，认屏会受影响」）；retry：没有远程时请人做什么
-    public static func sessions(began: [Date], detected: [Date], remote: RemoteIdentity, event: String, consequence: String, retry: String,
+    /// event：远控日志里那一句的说法（「开推」「开始共享」）；withoutEvents：Snug 记到连入、远控日志里却一次都没有时怎么解释；retry：没有远程时请人做什么
+    public static func sessions(began: [Date], detected: [Date], remote: RemoteIdentity, event: String, withoutEvents: String, retry: String,
                                 hours: Int, in timeZone: TimeZone = .current) -> Item {
         let title = "远程记录"
         if began.isEmpty {
             return detected.isEmpty
                 ? Item(status: .warn, title: title, detail: "最近 \(hours) 小时没有远程，无从核对：\(retry)再跑")
                 : Item(status: .warn, title: title,
-                       detail: "Snug 记到 \(detected.count) 次连入，\(remote.displayName) 日志里一次「\(event)」都没有：日志写法可能改了（\(consequence)）")
+                       detail: "Snug 记到 \(detected.count) 次连入，\(remote.displayName) 日志里一次「\(event)」都没有：\(withoutEvents)")
         }
         let missed = began.filter { b in !detected.contains { abs($0.timeIntervalSince(b)) <= matchWindow } }
         let counts = "\(remote.displayName) \(event) \(began.count) 次"
