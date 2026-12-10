@@ -44,6 +44,6 @@ struct ToDeskSignalsTests {
         #expect(id.opensOnMainScreen)
         #expect(ObjectIdentifier(id.normalizer) == ObjectIdentifier(DirectTouch.self))
         #expect(id.bundleIDs == [ToDeskRemote.bundleID])
-        #expect(id.viewport == RemoteViewport(phonePortrait: .init(vertical: 62), phoneLandscape: .init(horizontal: 62)))
+        #expect(id.viewport == RemoteViewport(phoneLandscape: .init(horizontal: 62)))
     }
 }
