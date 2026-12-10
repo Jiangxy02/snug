@@ -1,14 +1,15 @@
 // ToDesk 兼容自检（snug dev remote-check todesk → Snug --check-remote todesk）：ToDesk 一更新，把 Snug 依赖它的几处逐项核对，出一份报告。
-// 这里只做判定，事实由系统部分（RemoteToDeskSystem 的 ToDeskCheckRun）收集。推流框架、推流日志、推流屏、连接检测几项
-// 走 ScreenCaptureKit 的远控共用（CaptureCheck），这里拼上会话进程一项。只看日志、不碰 ToDesk，所以要先用手机照常连一次，再回看
+// 这里只做判定，事实由系统部分（RemoteToDeskSystem 的 ToDeskCheckRun）收集。推流框架、推流日志、推流屏几项
+// 走 ScreenCaptureKit 的远控共用（CaptureCheck），这里拼上会话进程一项。连接检测靠会话进程、不靠推流，共用的「连接检测」一项不适用。
+// 只看日志、不碰 ToDesk，所以要先用手机照常连一次，再回看
 import Foundation
 import SnugCore
 
 package enum ToDeskCheck {
     /// 最近一次核对过（自检无问题、手机实测无误）的 ToDesk 版本，报告里拿它对照。核对完新版本后改这里
     package static let verifiedVersion = "5.5.0.0"
-    /// 推流信号没了还剩哪一路
-    static let fallback = "被控面板"
+    /// 推流信号没了还剩哪一路：连接检测本来就只靠它，推流只认推的屏
+    static let fallback = "会话进程"
 
     /// 系统部分（ToDeskCheckRun）收集到的事实
     package struct Facts: Sendable {
@@ -51,16 +52,15 @@ package enum ToDeskCheck {
         items.append(sessionProcess(facts))
         items.append(CaptureCheck.framework(linkers: facts.captureLinkers, remote: remote))
         items += CaptureCheck.capture(scope, fallback: fallback)
-        if let item = CaptureCheck.detection(scope, overlay: "被控面板", fallback: fallback) { items.append(item) }
         return items
     }
 
     private static func sessionProcess(_ f: Facts) -> RemoteCheck.Item {
         let name = ToDeskRemote.sessionProcess
         guard !f.sessionPrograms.isEmpty else {
-            return RemoteCheck.Item(status: .fail, title: "会话进程", detail: "包里没有叫 \(name) 的程序：推流日志、手势都按这个进程名认，改名即全部失效")
+            return RemoteCheck.Item(status: .fail, title: "会话进程", detail: "包里没有叫 \(name) 的程序：连接检测、推流日志、手势都按这个进程名认，改名即全部失效")
         }
         return RemoteCheck.Item(status: .ok, title: "会话进程",
-                                detail: "\(f.sessionPrograms.joined(separator: "、"))：每次连接起一个，推流日志、手势都按它认")
+                                detail: "\(f.sessionPrograms.joined(separator: "、"))：每次连接起一个，连接检测、推流日志、手势都按它认")
     }
 }

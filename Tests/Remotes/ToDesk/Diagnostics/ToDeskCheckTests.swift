@@ -14,9 +14,9 @@ private func logLine(_ date: Date, _ message: String) -> String {
 }
 
 /// 每次连入一行信号、每次远程一行开始，屏编号各一行。会话和连入的行用正式的 logLine 生成，跟着产出方的写法走
-private func snugLog(sessions: [Date] = [remoteStart], displays: [DisplayID] = [34, 35, 36], captures: [Bool?]? = nil) -> [String] {
-    let signals = (captures ?? sessions.map { _ in true }).map { capture in
-        let evidence = ToDeskSignals(overlayVisible: true, capture: CaptureSample(active: capture, display: nil, listed: nil)).description
+private func snugLog(sessions: [Date] = [remoteStart], displays: [DisplayID] = [34, 35, 36]) -> [String] {
+    let signals = sessions.map { _ in
+        let evidence = ToDeskSignals(sessionRunning: true, capture: CaptureSample(active: true, display: nil, listed: nil)).description
         return logLine(remoteStart, ConnectionTracker.logLine(.connected(controllers: []), remote: ToDeskRemote.identity.logName,
                                                               evidence: evidence, sincePresent: 0, quietLeft: nil))
     }
@@ -41,8 +41,7 @@ struct ToDeskCheckTests {
         let items = ToDeskCheck.evaluate(facts(capture: try ToDeskFixtures.records("1845")))
         #expect(items.allSatisfy { $0.status == .ok || $0.status == .info }, "\(items.map { "\($0.title) \($0.status) \($0.detail)" })")
         #expect(item("推流屏", in: items)?.detail.contains("Snug 的屏 #34、#35、#36") == true)
-        #expect(item("连接检测", in: items)?.status == .ok)
-        #expect(items.map(\.title) == ["ToDesk", "会话进程", "推流框架", "推流日志", "推流屏", "连接检测"])
+        #expect(items.map(\.title) == ["ToDesk", "会话进程", "推流框架", "推流日志", "推流屏"])
     }
 
     @Test("会话进程每次连接都换：回看时间内别的会话进程打的推流记录照样认，核对范围按小时数写")
@@ -65,10 +64,11 @@ struct ToDeskCheckTests {
         #expect(item("会话进程", in: items)?.status == .fail)
     }
 
-    @Test("推流信号一次都没亮：连接检测不通过，点名只剩被控面板")
-    func captureNeverLit() throws {
-        let items = ToDeskCheck.evaluate(facts(capture: try ToDeskFixtures.records("1845"), snug: snugLog(captures: [false])))
-        #expect(item("连接检测", in: items)?.status == .fail)
-        #expect(item("连接检测", in: items)?.detail.contains(ToDeskCheck.fallback) == true)
+    @Test("推流日志认不出推流开始：不通过，点名连接检测还剩会话进程；不出共用的「连接检测」一项（ToDesk 连接检测不靠推流）")
+    func captureUnrecognized() {
+        let items = ToDeskCheck.evaluate(facts(capture: []))
+        #expect(item("推流日志", in: items)?.status == .fail)
+        #expect(item("推流日志", in: items)?.detail.contains(ToDeskCheck.fallback) == true)
+        #expect(item("连接检测", in: items) == nil)
     }
 }

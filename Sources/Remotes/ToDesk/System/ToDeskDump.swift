@@ -12,27 +12,14 @@ package enum ToDeskDump {
     package static func run() -> Int32 {
         print("屏幕：")
         RemoteCheckTools.displayLines().forEach { print($0) }
-        let pid = ToDeskHost.pid(), session = ToDeskHost.sessionPID()
-        guard pid != nil || session != nil else {
-            print("ToDesk 没有在运行")
-            return 1
-        }
-        print("主程序：" + (pid.map { "ToDesk \($0)" } ?? "没在运行"))
+        let session = ToDeskHost.sessionPID()
         print("会话进程：" + (session.map { "\(ToDeskRemote.sessionProcess) \($0)" } ?? "没有（没人连着）"))
-        if let pid {
-            let windows = OnScreenWindows.of(pid)
-            print("在屏的窗口：" + (windows.isEmpty ? "没有" : ""))
-            for w in windows {
-                print("  层级 \(w.layer) @\(Int(w.bounds.minX)),\(Int(w.bounds.minY)) \(Int(w.bounds.width))×\(Int(w.bounds.height))"
-                    + (w.layer == ToDeskRemote.overlayLayer ? "（被控面板）" : ""))
-            }
-        }
         guard let log = RemoteCheckTools.captureLog(ToDeskRemote.capture, hours: replayHours) else {
             print("推流：读不出系统日志")
             return 1
         }
         let streams = CaptureStreams.resumed(history: log.records, live: [], process: session, audio: ToDeskRemote.capture.audio)
-        let signals = ToDeskSignals(overlayVisible: ToDeskHost.overlayVisible(), capture: streams.sample(at: Date()))
+        let signals = ToDeskSignals(sessionRunning: session != nil, capture: streams.sample(at: Date()))
         let mine = log.records.filter { session != nil && $0.processID == session }.count
         print("推流：最近 \(replayHours) 小时 \(log.records.count) 条，此刻的会话进程 \(mine) 条")
         print("信号：\(signals)")
