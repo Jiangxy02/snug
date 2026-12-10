@@ -1,6 +1,6 @@
 // RustDesk 的日志文件（格式见 RustDeskLogLine）。被控端在哪个进程跑，推流的几行就写在哪个目录：
 // 没装服务时是界面进程，写 ~/Library/Logs/RustDesk/；装了服务是 `RustDesk --server`，写同目录下的 server/（src/core_main.rs）。
-// 两处都跟着读：不跑被控端的那份不会有推流的行
+// 两处都跟着读，按时刻合起来（见 RustDeskStreams）：不跑被控端的那份不会有推流的行
 import Foundation
 
 enum RustDeskLogs {
@@ -8,6 +8,12 @@ enum RustDeskLogs {
     static let directories = [directory, directory.appendingPathComponent("server")]
     /// 正在写的那几份：运行时跟着读新追加的行（LogTail），头一次从头读整份
     static let current = directories.map { $0.appendingPathComponent("RustDesk_rCURRENT.log") }
+
+    /// 在却写不进的日志目录（多半是 sudo 跑 RustDesk 时建成了 root 的）：RustDesk 和 Snug 是同一个用户，Snug 写不进它也写不进，
+    /// 日志就没了、认不出远程。还没有的不算：RustDesk 头一次跑时自己建
+    static func unwritable() -> [URL] {
+        directories.filter { FileManager.default.fileExists(atPath: $0.path) && !FileManager.default.isWritableFile(atPath: $0.path) }
+    }
 
     /// 自检回看：since 之后写过的几份（滚动出去的改名加了时间戳，RustDesk_r2026-12-03_07-13-53.log），原文按时间顺序拼起来。
     /// 这段时间 RustDesk 没写过日志为空；两个目录都读不了（没装过、没权限）为 nil。有却读不了的文件在标准错误说明

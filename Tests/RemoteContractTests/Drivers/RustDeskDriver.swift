@@ -13,22 +13,24 @@ struct RustDeskDriver: RemoteDriver {
     let appBundleID = RustDeskRemote.bundleID
 
     func idle() -> RemoteObservation { observation([]) }
-    /// 两份日志都读不了：什么都没记下
-    func unreadable() -> RemoteObservation { RustDeskRemote.observation([]) }
+    /// 日志读不了、目录写不进：之前记着的推流也不算
+    func unreadable() -> RemoteObservation { observation([started], readable: false) }
     func connected(controllers: [String]) -> RemoteObservation {
-        observation(["[2026-12-03 19:07:23.700000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor2"])
+        observation([started])
     }
 
     func streaming(_ display: DisplayID) -> RemoteObservation {
-        observation(["[2026-12-03 19:07:23.700000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor2",
+        observation([started,
                      "[2026-12-03 19:07:23.700100 -08:00] DEBUG [src/server/video_service.rs:487] #displays=3, current=2, origin: (-1080, 0), width=2160, height=4680, cpus=15/15, name:\(display)"])
     }
 
-    /// 被控端那份日志读到这几行，另一份没写过
-    private func observation(_ log: [String]) -> RemoteObservation {
+    private let started = "[2026-12-03 19:07:23.700000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor2"
+
+    /// 被控端日志读到这几行
+    private func observation(_ log: [String], readable: Bool = true) -> RemoteObservation {
         var streams = RustDeskStreams()
         log.compactMap { RustDeskLogLine($0[...])?.event }.forEach { streams.take($0) }
-        return RustDeskRemote.observation([streams, RustDeskStreams()])
+        return RustDeskRemote.observation(streams, readable: readable)
     }
 
     func reaching(listed: Set<DisplayID>, online: Set<DisplayID>) -> RemoteObservation? { nil }

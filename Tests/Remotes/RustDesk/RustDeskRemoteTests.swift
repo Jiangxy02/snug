@@ -16,26 +16,34 @@ struct RustDeskRemoteTests {
         #expect(identity.opensOnMainScreen)
     }
 
-    @Test("有一路在推才算在场：只有远程桌面开推，文件传输、看摄像头、还没输密码的都不开；控制端认不出，报空")
+    @Test("有一路在推才算在场：只有远程桌面开推，文件传输、还没输密码的都不开；控制端认不出，报空")
     func presence() {
-        #expect(!RustDeskRemote.observation([]).present)
-        #expect(!RustDeskRemote.observation([RustDeskStreams(), RustDeskStreams()]).present)
-        let one = RustDeskRemote.observation([RustDeskStreams(), streams([.streamStarted(monitor: 0)])])
+        #expect(!RustDeskRemote.observation(RustDeskStreams(), readable: true).present)
+        let one = RustDeskRemote.observation(streams([.streamStarted(monitor: 0)]), readable: true)
         #expect(one.present)
         #expect(one.controllers.isEmpty)
         #expect(one.streamedDisplay == nil)
         #expect(one.evidence == "推流=1路")
     }
 
-    @Test("推流屏：全部只有一路在推、打过屏号才报；两份日志各推一路也是几路同时在推，不报")
+    @Test("推流屏：只有一路在推、打过屏号才报；几路同时在推不报")
     func streamed() {
         let watching = streams([.streamStarted(monitor: 2), .streamDisplay(monitor: 2, display: 126)])
-        let observation = RustDeskRemote.observation([RustDeskStreams(), watching])
+        let observation = RustDeskRemote.observation(watching, readable: true)
         #expect(observation.streamedDisplay == 126)
         #expect(observation.evidence == "推流=1路 #126")
-        let two = RustDeskRemote.observation([watching, streams([.streamStarted(monitor: 0)])])
+        let two = RustDeskRemote.observation(streams([.streamStarted(monitor: 2), .streamDisplay(monitor: 2, display: 126), .streamStarted(monitor: 0)]),
+                                             readable: true)
         #expect(two.present)
         #expect(two.streamedDisplay == nil)
+    }
+
+    @Test("日志读不到、写不进：记着的推流说明不了现在，不算在场")
+    func unreadable() {
+        let observation = RustDeskRemote.observation(streams([.streamStarted(monitor: 2), .streamDisplay(monitor: 2, display: 126)]), readable: false)
+        #expect(!observation.present)
+        #expect(observation.streamedDisplay == nil)
+        #expect(observation.evidence == "日志读不到")
     }
 }
 

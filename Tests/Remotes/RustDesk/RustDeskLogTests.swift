@@ -5,6 +5,20 @@ import Testing
 
 private func events(_ lines: [Substring]) -> [RustDeskLogLine.Event] { lines.compactMap { RustDeskLogLine($0)?.event } }
 
+/// 2026-12-10 某时刻（-08:00）的一行
+private func line(_ time: String, _ rest: String) -> RustDeskLogLine {
+    RustDeskLogLine("[2026-12-10 \(time).000000 -08:00] \(rest)"[...])!
+}
+
+/// 时:分:秒，按日志的时区（-08:00）
+private func clock(_ date: Date) -> String {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.timeZone = TimeZone(secondsFromGMT: -8 * 3600)
+    f.dateFormat = "HH:mm:ss"
+    return f.string(from: date)
+}
+
 @Suite("RustDesk 被控端日志")
 struct RustDeskLogTests {
     @Test("认开推、停推、每路推的屏；时间带时区，读出来就是时刻")
@@ -47,30 +61,52 @@ struct RustDeskLogTests {
         #expect(streams.active == [0])
     }
 
-    @Test("1.5.5 实测日志回放：推的屏 #1 → #53 → #1 → #57；建屏、撤屏时停推重开的空档不到 0.2 秒（断开防抖吸收），只有两次真断开（约 6 秒、20 秒）；强杀 RustDesk 没打停推，重开时那句把残留清掉")
+    @Test("1.5.5 实测日志回放，经连接判定、每 0.5 秒一拍：建屏、撤屏时停推重开的空档都被断开防抖吸收；断开 6 秒后重连、断开 20 秒后新的一次、强杀后被控端重开清掉残留，共三次连入、三次断开；推的屏 #1 → #53 → #1 → #57")
     func replay155() throws {
+        let lines = try RustDeskFixtures.log("rustdesk-155-log-20261210").compactMap { RustDeskLogLine($0) }
+        var pending = lines[...]
         var streams = RustDeskStreams()
-        var seen: [DisplayID] = []
-        var absentSince: Date?
-        var outages: [TimeInterval] = []
-        var beforeRestart: Set<Int> = []
-        for line in try RustDeskFixtures.log("rustdesk-155-log-20261210").compactMap({ RustDeskLogLine($0) }) {
-            if line.event == .serverStarted { beforeRestart = streams.active }
-            let wasStreaming = !streams.active.isEmpty
-            streams.take(line.event)
-            if let display = streams.streamed, seen.last != display { seen.append(display) }
-            if wasStreaming, streams.active.isEmpty { absentSince = line.date }
-            if !wasStreaming, !streams.active.isEmpty, let since = absentSince {
-                outages.append(line.date.timeIntervalSince(since))
-                absentSince = nil
+        var tracker = ConnectionTracker()
+        var connects: [String] = [], disconnects: [String] = [], seen: [DisplayID] = []
+        var now = try #require(lines.first).date
+        let end = try #require(lines.last).date.addingTimeInterval(3)
+        while now <= end {
+            while let line = pending.first, line.date <= now {
+                streams.take(line.event)
+                pending.removeFirst()
             }
+            let observation = RustDeskRemote.observation(streams, readable: true)
+            if let display = observation.streamedDisplay, seen.last != display { seen.append(display) }
+            switch tracker.update(observation, from: "RustDesk", now: now) {
+            case .connected: connects.append(clock(now))
+            case .disconnected: disconnects.append(clock(now))
+            default: break
+            }
+            now.addTimeInterval(0.5)
         }
+        #expect(connects == ["06:02:06", "06:03:52", "06:04:36"])
+        #expect(disconnects == ["06:03:47", "06:04:17", "06:06:15"])
         #expect(seen == [1, 53, 1, 57])
-        let real = outages.filter { $0 >= ConnectionTracker.disconnectDebounce }
-        #expect(real.count == 2 && abs(real[0] - 6.3) < 0.1 && abs(real[1] - 20.4) < 0.1, "\(real)")
-        #expect(outages.filter { $0 < ConnectionTracker.disconnectDebounce }.allSatisfy { $0 < 0.2 })
-        #expect(beforeRestart == [2])
+    }
+
+    @Test("几份日志按时刻合起来：界面进程推着时换成 --server（装服务），旧的直接退出不打停推，新的起来那句把它清掉")
+    func handoff() {
+        let gui = line("06:00:00", "INFO [src/server/video_service.rs:1043] new video service: monitor0")
+        let server = line("06:00:05", "INFO [src/ipc.rs:776] Started ipc server at path: /tmp/RustDesk-501/ipc")
+        var streams = RustDeskStreams()
+        RustDeskLogLine.chronological([server, gui]).forEach { streams.take($0.event) }
         #expect(streams.active.isEmpty)
+    }
+
+    @Test("头一拍从头读两份：后读的那份里更早的被控端起来，不清掉另一份之后才开始的推流（卸了服务，server/ 留着旧的）")
+    func olderRestartInLaterLog() {
+        let root = [line("07:00:00", "INFO [src/ipc.rs:776] Started ipc server at path: /tmp/RustDesk-501/ipc"),
+                    line("07:10:00", "INFO [src/server/video_service.rs:1043] new video service: monitor2")]
+        let server = [line("06:00:00", "INFO [src/ipc.rs:776] Started ipc server at path: /tmp/RustDesk-501/ipc"),
+                      line("06:30:00", "INFO [src/server/video_service.rs:1043] new video service: monitor0")]
+        var streams = RustDeskStreams()
+        RustDeskLogLine.chronological(root + server).forEach { streams.take($0.event) }
+        #expect(streams.active == [2])
     }
 
     @Test("换屏先开新的一路再停旧的：两路同时在推的那一下不报（当作每块屏都在看），旧的一停就报新的")

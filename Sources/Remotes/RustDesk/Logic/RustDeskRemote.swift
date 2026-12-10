@@ -20,12 +20,11 @@ package enum RustDeskRemote {
                                                 injector: InjectedEventSource(executableName: executable), viewport: viewport,
                                                 normalizer: RustDeskTouch.self, screenDiscovery: .anytime, opensOnMainScreen: true)
 
-    /// logs：每份被控端日志跟到此刻的推流。有一路在推就算在场：只有远程桌面开推，文件传输、看摄像头、还没输密码的都不开。
-    /// 推流屏只在全部只有一路时报：两份日志各推一路也是几路同时在推
-    package static func observation(_ logs: [RustDeskStreams]) -> RemoteObservation {
-        let streaming = logs.reduce(0) { $0 + $1.active.count }
-        let shown = streaming == 1 ? logs.lazy.compactMap(\.streamed).first : nil
-        return RemoteObservation(present: streaming > 0, controllers: [], streamedDisplay: shown,
-                                 evidence: "推流=\(streaming)路" + (shown.map { " #\($0)" } ?? ""))
+    /// streams：被控端日志跟到此刻的推流。有一路在推就算在场：只有远程桌面开推，文件传输、还没输密码的都不开，看摄像头那路开推但不认。
+    /// readable：日志读得到、写得进；不然记着的推流说明不了现在，不算在场
+    package static func observation(_ streams: RustDeskStreams, readable: Bool) -> RemoteObservation {
+        guard readable else { return RemoteObservation(present: false, controllers: [], streamedDisplay: nil, evidence: "日志读不到") }
+        return RemoteObservation(present: !streams.active.isEmpty, controllers: [], streamedDisplay: streams.streamed,
+                                 evidence: "推流=\(streams.active.count)路" + (streams.streamed.map { " #\($0)" } ?? ""))
     }
 }

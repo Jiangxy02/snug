@@ -29,7 +29,8 @@ package enum RustDeskCheckRun {
         files["displays.txt"] = RemoteCheckTools.displayLines().joined(separator: "\n")
 
         let facts = RustDeskCheck.Facts(hours: hours, since: since, version: installed.map { $0.version ?? "未知" }, programs: scan?.programs ?? [],
-                                        foundInProgram: Set(scan?.hits.keys.map { $0 } ?? []), log: log,
+                                        foundInProgram: Set(scan?.hits.keys.map { $0 } ?? []),
+                                        unwritableLogDirectories: RustDeskLogs.unwritable().map(\.path), log: log,
                                         snugLog: snugLines.map(String.init), config: try? String(contentsOf: config, encoding: .utf8))
         return RemoteCheckTools.conclude(RustDeskCheck.evaluate(facts), remote: RustDeskRemote.identity, hours: hours, at: now, files: files)
     }
