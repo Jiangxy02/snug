@@ -17,6 +17,14 @@ struct LogFollowerTests {
         #expect(small.lines(from: bytes("整行\n")) == ["整行"])
     }
 
+    @Test("不限末尾一段的：头一次从头读整份")
+    func firstReadWhole() {
+        var whole = LogFollower(initialWindow: nil)
+        let size = LogFollower.initialWindow + 100
+        #expect(whole.range(file: 7, size: size) == 0..<size)
+        #expect(whole.lines(from: bytes("第一行\n")) == ["第一行"])
+    }
+
     @Test("从中间读、头一段里还没有换行：整段都是半截行，丢掉，下一段从换行之后接着")
     func partialHeadSpansReads() {
         var f = LogFollower()
