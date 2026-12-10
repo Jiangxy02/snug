@@ -33,7 +33,7 @@
 ## 客户端设置
 
 - **Mac**：RustDesk 装进 `/Applications`，授权屏幕录制、辅助功能、输入监控；不装系统服务，服务跑在界面进程里。服务器写在 `~/Library/Preferences/com.carriez.RustDesk/RustDesk2.toml` 的 `[options]`：`custom-rendezvous-server`、`relay-server`、`key`。
-- **固定密码**：`sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --password <密码>`。经本机 IPC 改设置，RustDesk 没开着会报 `No such file or directory (os error 2)`。sudo 会以 root 建 `~/Library/Logs/RustDesk`，之后 RustDesk 写不进日志，挪开即可。实测密码存在 `.snug/lab/rustdesk-password`（不进 git）。
+- **固定密码**：`sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --password <密码>`。经本机 IPC 改设置，RustDesk 没开着会报 `No such file or directory (os error 2)`。RustDesk 从没开过时，sudo 会以 root 建 `~/Library/Logs/RustDesk`，之后 RustDesk 写不进日志、Snug 认不出远程（诊断命令和自检会报），挪开即可。实测密码存在 `.snug/lab/rustdesk-password`（不进 git）。
 - **安卓**：设置里填 ID 服务器、中继服务器、Key。
 - **iOS**：设置只有 ID 服务器、API 服务器、Key 三项。填 ID 服务器和 Key，API 留空，中转地址由 hbbs 下发。
 
