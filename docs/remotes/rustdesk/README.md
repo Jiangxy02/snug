@@ -4,14 +4,14 @@ RustDesk 的适配器，接入方式见 [接入新的远控](../README.md)。只
 
 依据有两类：
 
-- **源码**：RustDesk 1.5.3（tag `1.5.3`，`95cca3f`）。下文 `src/…`、`libs/…`、`flutter/…` 都指这个版本。
-- **实测**：2026-12-03，Mac 端 RustDesk 1.5.3（没装服务，界面进程兼任被控端），控制端是安卓模拟器上的 RustDesk 1.5.3（[实验台](../../../cli/lab/README.md)，开机加 `--soft`），经自建服务器直连。另有 PR #80 附带的 iPhone 触屏模式录制。
+- **源码**：RustDesk 1.5.5（tag `1.5.5`，`c8fcee5`）。下文 `src/…`、`libs/…`、`flutter/…` 都指这个版本；手势、画面区域、注入、日志那几处从 1.5.3（`95cca3f`）起没变。
+- **实测**：2026-12-03，Mac 端 RustDesk 1.5.3（没装服务，界面进程兼任被控端），控制端是安卓模拟器上的 RustDesk 1.5.3（[实验台](../../../cli/lab/README.md)，开机加 `--soft`），经自建服务器直连。另有 PR #80 附带的 iPhone 触屏模式录制。2026-12-10 Mac 端换成 1.5.5 重测连接检测，见「验证」。
 
 | 位置 | 内容 |
 | :--- | :--- |
-| `Sources/Remotes/RustDesk/Logic`（`RemoteRustDesk`） | 身份与观测 `RustDeskRemote`、手势整理 `RustDeskTouch`、IPC 报文 `RustDeskWire` 与退避 `RustDeskBackoff`、日志行 `RustDeskLogLine` 与推流表 `RustDeskStreams`、自检判定 `RustDeskCheck` |
-| `Sources/Remotes/RustDesk/System`（`RemoteRustDeskSystem`） | 适配器 `RustDeskRemoteAdapter`、本机 IPC `RustDeskIPC`、日志文件 `RustDeskLogs`、诊断 `RustDeskDump` 与 `RustDeskCheckRun` |
-| `Tests/Remotes/RustDesk`（`RemoteRustDeskTests`） | 以上纯逻辑的测试；夹具 `Fixtures/`：iPhone 和模拟器的触摸录制、被控端日志 |
+| `Sources/Remotes/RustDesk/Logic`（`RemoteRustDesk`） | 身份与观测 `RustDeskRemote`、手势整理 `RustDeskTouch`、日志行 `RustDeskLogLine` 与推流表 `RustDeskStreams`、自检判定 `RustDeskCheck` |
+| `Sources/Remotes/RustDesk/System`（`RemoteRustDeskSystem`） | 适配器 `RustDeskRemoteAdapter`、日志文件 `RustDeskLogs`、诊断 `RustDeskDump` 与 `RustDeskCheckRun` |
+| `Tests/Remotes/RustDesk`（`RemoteRustDeskTests`） | 以上纯逻辑的测试；夹具 `Fixtures/`：iPhone 和模拟器的触摸录制、1.5.3 和 1.5.5 的被控端日志 |
 
 ## 身份
 
@@ -19,12 +19,12 @@ RustDesk 的适配器，接入方式见 [接入新的远控](../README.md)。只
 | :--- | :--- | :--- |
 | bundle ID | `com.carriez.rustdesk` | |
 | 注入进程 | 可执行文件名 `RustDesk` | 鼠标事件只从 enigo 发出（`libs/enigo/src/macos/macos_impl.rs:164-169`），源码里没有别处发鼠标事件。没装服务时是界面进程，装了服务是 `RustDesk --server`，同一个可执行文件 |
-| 认屏 | `.anytime` | 被控端轮询显示器变化（`src/server/display_service.rs:655-733`）。实测：连着时加一块屏，手机的屏幕菜单从 1 2 3 变成 1 2 3 4；撤掉正在看的屏，会话不断，自动改推剩下的屏 |
-| 连上先推主屏 | 是 | 登录时取主屏的序号（`src/server/connection.rs:2153-2163`，`display_service.rs:929-930`）。实测：上次停在第 3 块屏，重连仍从主屏开始；把实验屏设成主屏后重连，推的就是它 |
+| 认屏 | `.anytime` | 被控端轮询显示器变化（`src/server/display_service.rs:655-736`）。实测：连着时加一块屏，手机的屏幕菜单从 1 2 3 变成 1 2 3 4；撤掉正在看的屏，会话不断，自动改推剩下的屏 |
+| 连上先推主屏 | 是 | 登录时取主屏的序号（`src/server/connection.rs:2279-2289`，`display_service.rs:965-966`）。实测：上次停在第 3 块屏，重连仍从主屏开始；把实验屏设成主屏后重连，推的就是它 |
 
 ## 画面区域
 
-手机端会话页隐藏状态栏和导航栏（`flutter/lib/mobile/pages/remote_page.dart:134`，`SystemUiMode.manual, overlays: []`），画面等比缩放、居中，铺进 `CanvasModel.getSize()` 算出的区域：整块屏扣掉左右安全区，竖拿时再扣顶上安全区，底部不扣（`flutter/lib/models/model.dart:2339-2374`）。Snug 照此声明（`RustDeskRemote.viewport`）：
+手机端会话页隐藏状态栏和导航栏（`flutter/lib/mobile/pages/remote_page.dart:134`，`SystemUiMode.manual, overlays: []`），画面等比缩放、居中，铺进 `CanvasModel.getSize()` 算出的区域：整块屏扣掉左右安全区，竖拿时再扣顶上安全区，底部不扣（`flutter/lib/models/model.dart:2351-2386`）。Snug 照此声明（`RustDeskRemote.viewport`）：
 
 - 手机竖拿：只让开顶上传感器那一条，比 2:1 长的直板手机扣完仍比 2:1 长，Snug 照样夹到 2:1，等于不扣（`RustDeskViewportTests`）；不到 2:1 又有前摄的屏（折叠屏内外屏、iPhone Duo 外屏）左右略有黑边，挖孔高度未验证
 - 手机横拿：左右安全区，带灵动岛的 iPhone 各约 62 点，声明共 124 点；安卓只让开挖孔那一侧，比声明的少，略有黑边
@@ -33,38 +33,34 @@ RustDesk 的适配器，接入方式见 [接入新的远控](../README.md)。只
 
 ## 信号
 
-**在场：本机 IPC 的 `VideoConnCount`。** 往 `/tmp/RustDesk-<uid>/ipc` 发一次查询，回的是已授权的远程桌面连接数（`src/ipc.rs:953-960`）。
-
-- **只算远程桌面**：只数 `AuthConnType::Remote`，文件传输、端口转发、看摄像头、终端都不算，还没输密码的连接也不算。
-- **谁提供**：跑着被控端的那个进程，装没装服务都一样（`src/server.rs:687-697`）。
-- **怎么问**：每拍（0.5 秒）在主线程同步问一次，收发各限 100ms。实测 200 次中位 0.16ms、最长 0.56ms。
-- **读不到时**：socket 不在或拒绝连接，说明 RustDesk 没开，算 0。超时或回包不对算读不到，不算在场；状态变了才记日志。
-- **退避**：连着读不到就隔几拍再问，间隔翻倍，最长 32 拍（约 16 秒），问到了立刻恢复每拍问（`RustDeskBackoff`）。RustDesk 认不出这一句时不回也不断（`src/ipc.rs` 解析不了的帧直接忽略），每问一次都要等满 100ms，不退避就每拍卡一次主线程。
-- **断开**：正常断开后约 1 秒归零，Snug 约 2 秒判断开。断网时要等被控端超时，约 31 秒（见自建服务器那篇）。
-
-**推流屏：被控端日志。** 换屏、开推、停推时各打一行：
+**在场和推流屏：被控端日志。** 被控端起来、开推、停推、每路推哪块屏时各打一行：
 
 ```
+INFO  Started ipc server at path: /tmp/RustDesk-501/ipc
 INFO  new video service: monitor2
 DEBUG #displays=3, current=2, origin: (-1080, 0), width=2160, height=4680, cpus=15/15, name:123
 INFO  stop video service: monitor0
 ```
 
-- 行的出处：`src/server/video_service.rs:487`、`1043`、`1055`。
+- 行的出处：`src/ipc.rs:776`、`src/server/video_service.rs:487`、`1043`、`1055`。
 - `name:` 后面是 `CGDirectDisplayID`，就是 Snug 的屏号。
 - DEBUG 行也一定有：日志级别写死成 `debug`（hbb_common 子模块 `src/lib.rs:455`），每行直接写盘、不缓冲。
-- 文件位置：没装服务时是 `~/Library/Logs/RustDesk/RustDesk_rCURRENT.log`；装了服务是同目录下的 `server/RustDesk_rCURRENT.log`（日志目录按进程参数命名，`src/core_main.rs:170-183`）。两份各跟各的。
-- 滚动：满 16 MB 或过一天，当前文件改名加时间戳，再开新的（hbb_common `src/lib.rs:464-477`）。回看时改了名的旧文件也读。
+- 文件位置：没装服务时是 `~/Library/Logs/RustDesk/RustDesk_rCURRENT.log`；装了服务是同目录下的 `server/RustDesk_rCURRENT.log`（日志目录按进程参数命名，`src/core_main.rs:181-194`）。两份各跟各的，各记各的推流。
+- 换文件：每次启动、满 16 MB 或过一天，当前文件改名加时间戳，再开新的（hbb_common `src/lib.rs:464-477`；每次启动都换是 12-10 实测）。
 
-判定规则（`RustDeskStreams`）：
+判定规则（`RustDeskStreams`、`RustDeskRemote.observation`）：
 
-- 按 `new` / `stop` 记下在推的序号；停推就作废这一路的屏号，等它打出新的 `#displays` 再认。
-- 序号对应哪块屏，取该序号最近一行 `#displays` 里的 `name:`。
-- 只有一路在推时报这块屏。几路同时在推（多个控制端各看一块、或换屏时新旧交接的一瞬）、或者认不出时报 `nil`；按核心的约定，`nil` 当作每块屏都在看。
-- 连接数为 0 时清空：日志里残留的推流说明不了现在。读不到不清，只是这一拍没问到，清了要等下次换屏才认得回来。
-- `Displays changed` 不认。每个新订阅者拿屏幕列表时都打这一句（`display_service.rs:719`），连上就有，不代表屏变了。屏真变了，被控端会刷新推流，日志里是停推、开推和一行新的 `#displays`，上面几条规则已经覆盖。
+- **在场**：有一路在推就算。只有远程桌面开推：文件传输、终端不开，还没输密码的连接也不开，看摄像头那路的名字是 `camera`、不认。口径和 1.5.3 时问的「已授权的远程桌面连接数」一样。
+- **推流屏**：按 `new` / `stop` 记下在推的序号，停推就作废这一路的屏号，等它打出新的 `#displays` 再认；序号对应哪块屏，取该序号最近一行 `#displays` 里的 `name:`。全部只有一路在推时报这块屏；几路同时在推（多个控制端各看一块、换屏时新旧交接的一瞬）、认不出时报 `nil`，按核心的约定当作每块屏都在看。
+- **作废残留**：RustDesk 退出、崩溃时来不及打停推。被控端进程起来时打的 `Started ipc server`（每个进程一次）把这份日志记的推流全部作废；进程表里一个 `RustDesk` 都没有时也全部清掉。
+- **中途打开 Snug**：头一拍从头读正在写的整份日志。每次启动都换新文件，读到的就是这个进程以来的，远程进行中打开 Snug 也认得出。比这份文件还早开始的远程（中途过了一天、满了 16 MB），要等下一次开推、停推才认得出。
+- **停推重开的空档**：建屏、撤屏、换屏时 RustDesk 停推再开，中间 0.07～0.17 秒没有在推的。核心连续 1.5 秒不在场才判断开，吸收得了。
+- **断开**：正常断开后约 0.05 秒停推，Snug 约 1.1～1.3 秒判断开。断网时要等被控端超时，约 31 秒（见自建服务器那篇）。
+- `Displays changed` 不认。每个新订阅者拿屏幕列表时都打这一句（`display_service.rs:722`），连上就有，不代表屏变了。屏真变了，被控端会刷新推流，日志里是停推、开推和一行新的 `#displays`，上面几条规则已经覆盖。
 
-**控制端：读不到。** 日志里只有对方的地址（`connection.rs:1507`），设备名只发给连接管理进程（`--cm`），所以报空。
+**不问本机 IPC。** 1.5.3 时 Snug 往 `/tmp/RustDesk-<uid>/ipc` 问 `VideoConnCount`（已授权的远程桌面连接数）。1.5.4 起主 IPC 加了对端校验（上游 PR #17235，`src/ipc/auth.rs` 的 `authorize_unix_main_ipc_connection`）：只放行 root、不在 `/Applications/RustDesk.app` 里运行的 RustDesk，以及对端就是 RustDesk 自己那个可执行文件的连接，别的进程一律拒掉，日志里打 `Rejected Unix main IPC connection`（#90）。这个 IPC 能读写配置和密码，Snug 不绕这道校验，判在场改看日志，问 IPC 的代码已删。
+
+**控制端：读不到。** 日志里只有对方的地址（`connection.rs:1602`），设备名只发给连接管理进程（`--cm`），所以报空。
 
 ## 手势
 
@@ -85,7 +81,7 @@ RustDesk 只把鼠标事件发到 Mac 上，手机上的手势在手机端先认
 | 环节 | 做了什么 | 位置 |
 | :--- | :--- | :--- |
 | 手机端 | 先发一个带坐标的移动，再发按键 | |
-| 被控端 | 处理按键时不看坐标，直接调 `mouse_down` / `mouse_up` | `src/server/input_service.rs:1377-1406` |
+| 被控端 | 处理按键时不看坐标，直接调 `mouse_down` / `mouse_up` | `src/server/input_service.rs:1379-1408` |
 | enigo | 按下、抬起的位置取 `NSEvent.mouseLocation`，即系统此刻的光标位置 | `macos_impl.rs:273`、`594-600` |
 
 问题出在时序上。前一个移动刚以异步方式发给系统，按键紧跟着就到，系统还没把光标挪过去，按键就落在上一次的光标位置。实测：
@@ -130,15 +126,15 @@ RustDesk 只把鼠标事件发到 Mac 上，手机上的手势在手机端先认
 
 RustDesk 更新后，先用手机照常连一次（切到 Snug 的屏），再运行 `snug dev remote-check rustdesk`，回看几小时，跟别家一样：
 
-- **RustDesk**：装没装、版本（对照上次核对的 1.5.3）。IPC 和日志都不是公开接口，版本变了要看下面几项。
+- **RustDesk**：装没装、版本（对照上次核对的 1.5.5）。日志不是公开接口，版本变了要看下面几项。
 - **注入进程**：包里还有没有 `RustDesk` 这个可执行文件。改了名，手势全部退成原样放行。
-- **会话信号**：程序里还有没有 `VideoConnCount`，此刻问不问得到、几个连接。判在场全靠它：问不到、RustDesk 开着 IPC 却没人听（换了 socket 路径）都不通过；RustDesk 没在运行，没核对到，只提醒。
-- **日志写法**：程序里还有没有 Snug 认的那几句。不在只提醒，判在场不靠它。
+- **会话信号**：程序里还有没有开推、停推、被控端起来那几句（4 段）。判在场全靠它们，缺了不通过。
+- **日志写法**：程序里还有没有认推流屏的几句（3 段）。不在只提醒，判在场不靠它们。
 - **ID 服务器**：只看配置里有没有设自建服务器，不读地址本身。没设就提醒「只支持自建服务器」，排查 issue 时直接能看出来。
-- **远程记录**：回看期间 RustDesk 开推了几次远程，Snug 认出了几次；对不上的列出时刻。这段时间 RustDesk 没写过日志算没有远程，日志目录读不了才说读不了。
+- **远程记录**：回看期间 RustDesk 开推了几次远程（被控端重新起来后的开推算新的一次），Snug 认出了几次；对不上的列出时刻。这段时间 RustDesk 没写过日志算没有远程，日志目录读不了才说读不了。
 - **推流屏**：推过的屏里认不认得出 Snug 的屏。
 
-取证材料写进 `~/Library/Logs/Snug-rustdesk-check/`，每次覆盖；被控端日志只留认得出的那几种行，不带对方地址和设备号。`Snug --dump-remote rustdesk` 打印此刻的连接数、按最近一小时的日志行回放的推流屏和屏幕；回放不出「连接数为 0 时清空」那一步，一小时内 RustDesk 崩过、没打停推的，在推的序号会多出旧的。
+取证材料写进 `~/Library/Logs/Snug-rustdesk-check/`，每次覆盖；被控端日志只留认得出的那几种行，不带对方地址和设备号。`Snug --dump-remote rustdesk` 打印屏幕、RustDesk 的版本和在不在运行，以及适配器头一拍的观测（从头读正在写的日志），和 Snug 此刻打开认出的一样。
 
 核对完成：报告无问题且手机实测无误后，把 `RustDeskRemote.verifiedVersion` 改成新版本。
 
@@ -161,13 +157,27 @@ RustDesk 更新后，先用手机照常连一次（切到 Snug 的屏），再�
 
 **真机**：同一天 iPhone 经 4G 走中转，触屏模式，在资源库、VS Code、Chrome 里正常使用：点按都准，滑动跟手、顺；长按的右键出在手指处；按住再拖成了右键、做不了拖选（见上文「做不到、不支持的」）。iPad、装了服务（`--server`）的情形、断网（不是正常断开）下的建屏撤屏没测。
 
+**2026-12-10，Mac 端 RustDesk 1.5.5**（#90）。先复现：1.5.5 拒掉 Snug 2.16.0 问 IPC，日志行和 #90 里的一样。改看日志后，测试版 Snug 加模拟器（RustDesk 1.5.3 安卓端，强制走中转，原因见自建服务器那篇的 Clash Verge TUN），配置里一块手机屏（触控）、一块 iPad 屏（桌面）：
+
+- **连入**：第一次开推后 0.45 秒判在场，建两块屏。建屏时 RustDesk 停推重开 5 次，空档 0.07～0.17 秒，没有误判断开。
+- **换屏**：手机选第 3 块屏（Snug 手机屏），旧的一路停掉后 0.2 秒报推的屏。
+- **远程中重开 Snug**：启动后第一拍就认出在进行的远程，重新建屏。
+- **断开、重连**：停推后 1.1 秒判断开；6 秒后重连，0.27 秒认出，仍是同一次远程；断开 20 秒后撤屏，再连是新的一次远程。
+- **强杀 RustDesk**：日志里最后一路没打停推，连接管理进程（`--cm`）随即退出，Snug 1.5 秒后判断开。重开 RustDesk，新日志第一行就是 `Started ipc server`，诊断命令报不在场。
+- **只传文件**：连接已授权、看得到 Mac 的目录，Snug 不判在场，日志里也没有开推。
+- **手势**：点按照常；滑动出了一整套带惯性的滚动。1.5.5 的鼠标注入代码没改。
+- **1.5.3**：同一个测试版，Mac 端换回 1.5.3 连一次，开推后 0.38 秒认出，断开照常。
+- **兼容自检**：7 项全部通过，回看期间开推 3 次，Snug 都认出了。
+
+真机没有重测：这次改的是 Mac 这边认远程的方式，和控制端是什么设备无关。
+
 ## PR #80 的取舍
 
 | PR 里的 | 处理 | 理由 |
 | :--- | :--- | :--- |
-| IPC `VideoConnCount` 判在场，报文格式 | 留 | 源码和实测都对 |
-| socket 的权限、inode、对端进程校验，非阻塞连接 | 简化 | 同一用户的进程本来就能做任何事，这几层校验防的是几乎不会发生的事。改成带超时的阻塞读写 |
-| 后台查询、主线程取有保鲜期的结果 | 改成每拍同步问 | 本机 socket 回得快（中位 0.16ms），收发各限 100ms，省掉跨线程的快照和保鲜期 |
+| IPC `VideoConnCount` 判在场，报文格式 | 留，#90 时删 | 1.5.3 时源码和实测都对；1.5.4 起 RustDesk 只让自己的程序连主 IPC，改看日志，见「信号」 |
+| socket 的权限、inode、对端进程校验，非阻塞连接 | 简化，#90 时随 IPC 删 | 同一用户的进程本来就能做任何事，这几层校验防的是几乎不会发生的事。改成带超时的阻塞读写 |
+| 后台查询、主线程取有保鲜期的结果 | 改成每拍同步问，#90 时随 IPC 删 | 本机 socket 回得快（中位 0.16ms），收发各限 100ms，省掉跨线程的快照和保鲜期 |
 | `InjectedEventSource` 加记号 100 | 去掉 | 只按进程名认已经够了，见身份一节 |
 | 补发从 proxy 发 | 留 | 闭环复现了循环，见手势一节 |
 | 自检的回看时长改成可空 | 去掉 | 自检改为回看日志，跟别家一样 |
@@ -177,4 +187,4 @@ RustDesk 更新后，先用手机照常连一次（切到 Snug 的屏），再�
 | iPhone 触屏模式录制 | 留，作夹具 | |
 | 说明文档 `docs/remotes/rustdesk.md` | 由本篇和[自建服务器](self-hosted.md)取代 | |
 
-**共用件**：跟读日志用的是 CrossDesk 原有的两段，都不认识 CrossDesk。有了第二家要用，抽成共用的 `LogFollower`（SnugCore，纯值）和 `LogTail`（SnugSystem，读文件），CrossDesk 改用共用的。
+**共用件**：跟读日志用的是 CrossDesk 原有的两段，都不认识 CrossDesk。有了第二家要用，抽成共用的 `LogFollower`（SnugCore，纯值）和 `LogTail`（SnugSystem，读文件），CrossDesk 改用共用的。头一次默认只读末尾 1 MB；RustDesk 判在场靠日志，从头读整份（`initialWindow: nil`）。
