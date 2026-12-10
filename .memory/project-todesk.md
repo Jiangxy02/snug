@@ -27,9 +27,9 @@ metadata:
 - 隐私屏（黑幕不进推流）、ToDesk 自己的虚拟屏（1920×1080）、开声音都和 Snug 互不干扰
 - 模拟器要软件渲染（`snug dev lab emu boot --soft`），拖动步子粗，手感以真机为准；设备页顶上「Controlled by 1」会把按钮下推，点之前先截图
 
-**进度（12-09）**：`todesk` 分支，核心与文档完成，门禁通过，真机复测通过（连入早于推流、断开撤屏、文件传输不误判）。待：对抗性审查（起之前问主人）、ToDesk 图标传国内源（`remote-todesk.png`，README 已引用 `remote-todesk.266ebfad.png`）、公告措辞由主人定、合并发版、GitHub 简介同步。
+**进度（12-09）**：`todesk` 分支，核心与文档完成，门禁通过，真机复测通过（连入早于推流、断开撤屏、文件传输不误判）。12-09 审过一轮（4 个维度 + 1 个核实者，29 条），修了进程名粗筛差一字节、自检把推流的作用讲错（加 `CaptureCheck.Role`）、回看结束按当时的进程筛、推流进程退出按有没有没停的流定日志级别、`withPicture` 改名 `noSeparateStream` 等。待：ToDesk 图标传国内源（`remote-todesk.png`，README 已引用 `remote-todesk.266ebfad.png`）、公告措辞由主人定、合并发版、GitHub 简介同步。
 
 **清单外发现（未立项）**：建屏、撤屏前后 Snug 会把「系统挪了」的窗口放回原处，App 自己改了大小也算（ToDesk 文件传输面板 12-09 触发过一次，没放成、无害）。
 
 **Why:** 接入以实测为据，限制在 ToDesk 手机端、不是 Snug 的取舍，对外要讲清。
-**How to apply:** 改 ToDesk 适配先读适配说明；找进程一律走 `ProcessTable`。相关：[[project-remote-adapter]]、[[project-asklink]]、[[feedback-gestures-core]]、[[project-uu-vip]]。
+**How to apply:** 改 ToDesk 适配先读适配说明；会话进程按 `ProcessTable` 找（规则的范围见 [[project-remote-adapter]]）。相关：[[project-remote-adapter]]、[[project-asklink]]、[[feedback-gestures-core]]、[[project-uu-vip]]。
