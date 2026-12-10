@@ -10,7 +10,8 @@ import Foundation
 public enum CaptureAudio: Equatable, Sendable {
     /// 另起一路只为传声音，挂在主屏上，不是用户在看的屏（UU远程：远程开头紧跟画面起一路，推到远程结束）
     case separateStream
-    /// 和画面同一路：每路流都同时登记画面和声音输出（连连控）
+    /// 没有单独的声音流，每路流都推画面
+    /// （连连控每路同时登记画面和声音输出；ToDesk 只登记画面，声音不走 ScreenCaptureKit）
     case withPicture
 }
 

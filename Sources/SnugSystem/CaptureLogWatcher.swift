@@ -17,7 +17,7 @@ public final class CaptureLogWatcher {
     /// 日志里的远控名字（「UU 正在推流」）
     private let remote: String
     private let source: CaptureSource
-    /// 此刻抓屏进程的进程号；没在运行为 nil
+    /// 此刻抓屏进程的进程号；没在运行为 nil。有的远控每次连接单独起一个抓屏进程，没人连着时就是 nil
     private let currentProcess: @MainActor () -> pid_t?
     private var process: Process?
     private var generation = 0
@@ -59,12 +59,17 @@ public final class CaptureLogWatcher {
         return streams.sample(at: date)
     }
 
-    /// 抓屏进程换了（或没了），旧的推流状态作废
+    /// 抓屏进程换了（或没了），旧的推流状态作废：崩溃的进程不留停流日志，它开的流不清掉会一直算在推。
+    /// 每次连接单独起抓屏进程的远控，进程退出是常事；换成另一个进程（远控重启、更新）才值得警告
     private func noteProcess() {
         let pid = currentProcess()
         guard pid != processID else { return }
-        if processID != nil {
-            Log.warn("\(source.process) 进程变了（\(processID.map(String.init) ?? "-") → \(pid.map(String.init) ?? "没在运行")），推流状态重来")
+        if let old = processID {
+            if let pid {
+                Log.warn("\(source.process) 进程变了（\(old) → \(pid)），推流状态重来")
+            } else {
+                Log.info("\(source.process) 进程 \(old) 退出了，推流状态清空")
+            }
             streams = CaptureStreams(audio: source.audio)
         }
         processID = pid
