@@ -51,8 +51,8 @@ check_remote_boundaries() {
   # 只认行首，注释里、字符串里的 import 不算
   local import_stmt='^[[:space:]]*(@[[:alnum:]_]+(\([^)]*\))?[[:space:]]+)*((public|package|internal|private|fileprivate)[[:space:]]+)?import[[:space:]]+((typealias|struct|class|enum|protocol|let|var|func)[[:space:]]+)?'
   # 名字检查放过的写法（awk 正则，区分大小写，先剔掉再查名字）。撞上和远控无关的子串时加在这里，写明是谁：
-  # UUID；com.todesktop 是 Cursor 的 bundle（ToDesktop 打包），和远控 ToDesk 无关
-  local allowed='UUID|uuid|com[.]todesktop[.]'
+  # UUID；「to desktop」连写（Cursor 的 bundle com.todesktop…、touchToDesktop 这类名字），和远控 ToDesk 无关
+  local allowed='UUID|uuid|[Tt]o[Dd]esktop'
 
   # Package.swift 交给 SwiftPM 自己解析，不按文本猜写法：每个目标一行「类型 名字 路径 依赖」
   local manifest line kind name tpath deps

@@ -4,6 +4,7 @@ import Foundation
 import RemoteAskLinkSystem
 import RemoteCrossDeskSystem
 import RemoteRustDeskSystem
+import RemoteToDeskSystem
 import RemoteUUSystem
 import SnugCore
 
@@ -28,6 +29,7 @@ enum Remotes {
         Entry(adapter: CrossDeskRemoteAdapter.self, dump: CrossDeskDump.run, check: CrossDeskCheckRun.run(hours:)),
         Entry(adapter: AskLinkRemoteAdapter.self, dump: AskLinkDump.run, check: AskLinkCheckRun.run(hours:)),
         Entry(adapter: RustDeskRemoteAdapter.self, dump: RustDeskDump.run, check: RustDeskCheckRun.run(hours:)),
+        Entry(adapter: ToDeskRemoteAdapter.self, dump: ToDeskDump.run, check: ToDeskCheckRun.run(hours:)),
     ]
 
     /// 没选过「适配远控」的屏按 UU远程 算：以前比例只按它，老用户升级后比例不变。单独写明，调登记顺序不动它
