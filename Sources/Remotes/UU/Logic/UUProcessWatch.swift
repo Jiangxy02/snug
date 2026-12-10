@@ -1,5 +1,5 @@
 // UU 的两个进程号：主程序、被远程时推流的后台进程。
-// 进程表只在系统应用列表变化时读一次，每拍只读缓存；系统层用 NSWorkspace.runningApplications 的 KVO 驱动 refresh()
+// 进程号只在系统应用列表变化时读一次，每拍只读缓存；系统层用 NSWorkspace.runningApplications 的 KVO 驱动 refresh()
 import Foundation
 import SnugCore
 
