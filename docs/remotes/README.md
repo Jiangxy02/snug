@@ -48,9 +48,9 @@ Snug 通过适配器对接远控。每家一个目录，`README.md` 是它的适
 3. **适配器**：
    - 纯逻辑只 import Foundation 和 SnugCore，内容是身份和信号映射。身份（`RemoteIdentity`）定义在这里，只此一份（UU 见 `UURemote.identity`），适配器和契约驱动都引用它
    - 信号映射把原始信号变成 `RemoteObservation`（UU 见 `UUSignals.observation`）
-   - 用 ScreenCaptureKit 抓屏的远控（UU远程、连连控），推流信号不用自己写：纯逻辑里声明抓屏方式 `CaptureSource`（哪个进程抓、声音另走一路还是和画面同一路），系统部分起一个 `CaptureLogWatcher`，每拍取在不在推、推哪块屏。先用 `snug dev lab rec` 录一次连接、切屏、断开，确认日志里有开推、停流和屏的描述
+   - 用 ScreenCaptureKit 抓屏的远控（UU远程、连连控、ToDesk），推流信号不用自己写：纯逻辑里声明抓屏方式 `CaptureSource`（哪个进程抓、有没有另起一路只传声音），系统部分起一个 `CaptureLogWatcher`，每拍取在不在推、推哪块屏。先用 `snug dev lab rec` 录一次连接、切屏、断开，确认日志里有开推、停流和屏的描述
    - 信号在远控自己写的日志文件里的（CrossDesk、RustDesk），跟着读新追加的行用共用的 `LogFollower`（纯逻辑，滚动、截短、半行都处理了）和 `LogTail`（系统层读文件），自己只写这家的行怎么认
-   - 兼容自检：判定写在纯逻辑的 `RustDeskCheck`，条目、版本一项、报告用 `RemoteCheck`；系统部分收集事实，取证工具用 `RemoteCheckTools`（UU 见 `UUCheck`、`UUCheckRun`）。至少核对：版本、注入事件的进程还在不在包里、判在场靠的信号还在不在。走 ScreenCaptureKit 的，推流框架、推流日志、推流屏、连接检测几项用共用的 `CaptureCheck`，回看推流日志用 `RemoteCheckTools.captureLog`，自己只写特有的几项（连连控见 `AskLinkCheck`）
+   - 兼容自检：判定写在纯逻辑的 `RustDeskCheck`，条目、版本一项、报告用 `RemoteCheck`；系统部分收集事实，取证工具用 `RemoteCheckTools`（UU 见 `UUCheck`、`UUCheckRun`）。至少核对：版本、注入事件的进程还在不在包里、判在场靠的信号还在不在。走 ScreenCaptureKit 的，推流框架、推流日志、推流屏几项用共用的 `CaptureCheck`，按推流在这家管什么传 `CaptureCheck.Role`（判在场的一路，还是只认推的屏，如 ToDesk）；推流参与判在场的再加连接检测一项，回看推流日志用 `RemoteCheckTools.captureLog`，自己只写特有的几项（连连控见 `AskLinkCheck`）
    - 系统部分实现 `RemoteAdapter`，类型叫 `RustDeskRemoteAdapter`，`static let identity` 指向纯逻辑里那份，另写 `package init() {}`
    - 手势整理：远控发的不是手指的按下、拖动、抬起时（比如只发不按键的移动），在纯逻辑里写这家的 `TouchNormalizer`，身份里声明；先录一段真机事件（`snug dev lab events --pid <进程号>` 或 `--marker <记号>` 只听不改地记下来，见 [实验台](../../cli/lab/README.md)）做回放夹具
    - 注入事件的进程和自家界面是同一个可执行文件时（RustDesk 就是），先查源码确认界面自己不发鼠标事件，再照常按进程名认（见上文「不在端口里的」）
