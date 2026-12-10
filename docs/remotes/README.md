@@ -8,6 +8,7 @@ Snug 通过适配器对接远控。每家一个目录，`README.md` 是它的适
 | [`crossdesk/`](crossdesk/) | CrossDesk | [适配说明](crossdesk/README.md) |
 | [`asklink/`](asklink/) | 连连控 | [适配说明](asklink/README.md) |
 | [`rustdesk/`](rustdesk/) | RustDesk | [适配说明](rustdesk/README.md)、[自建服务器：搭建与实测](rustdesk/self-hosted.md)；只支持自建服务器 |
+| [`todesk/`](todesk/) | ToDesk | [适配说明](todesk/README.md) |
 
 新接一家，可参考已接几家的实现。
 
