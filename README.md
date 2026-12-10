@@ -10,7 +10,7 @@
 
 远程 Mac 的显示与操作增强<br>每台设备专属屏幕 · 触摸与桌面两种模式 · App 资源库
 
-<p>已支持的远控<br><a href="https://uuyc.163.com/"><img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="40" align="absmiddle" alt=""> <b>UU远程</b></a>&emsp;&emsp;<a href="https://github.com/kunkundi/crossdesk"><img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="40" align="absmiddle" alt=""> <b>CrossDesk</b></a>&emsp;&emsp;<a href="https://www.asklink.com"><img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="40" align="absmiddle" alt=""> <b>连连控</b></a>&emsp;&emsp;<a href="https://github.com/rustdesk/rustdesk"><img src="https://dl.zephyrxiang.com/snug/media/remote-rustdesk.a7c33629.png" width="40" align="absmiddle" alt=""> <b>RustDesk</b></a> <sub>自建服务器</sub>&emsp;&emsp;<a href="https://github.com/skyvense/snug-sunlogin"><img src="https://dl.zephyrxiang.com/snug/media/remote-sunlogin.2d91a469.png" width="40" align="absmiddle" alt=""> <b>向日葵</b></a></p>
+<p>已支持的远控<br><a href="https://uuyc.163.com/"><img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="40" align="absmiddle" alt=""> <b>UU远程</b></a>&emsp;&emsp;<a href="https://github.com/kunkundi/crossdesk"><img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="40" align="absmiddle" alt=""> <b>CrossDesk</b></a>&emsp;&emsp;<a href="https://www.asklink.com"><img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="40" align="absmiddle" alt=""> <b>连连控</b></a>&emsp;&emsp;<a href="https://github.com/rustdesk/rustdesk"><img src="https://dl.zephyrxiang.com/snug/media/remote-rustdesk.a7c33629.png" width="40" align="absmiddle" alt=""> <b>RustDesk</b></a> <sub>自建服务器</sub>&emsp;&emsp;<a href="https://www.todesk.com"><img src="https://dl.zephyrxiang.com/snug/media/remote-todesk.266ebfad.png" width="40" align="absmiddle" alt=""> <b>ToDesk</b></a>&emsp;&emsp;<a href="https://github.com/skyvense/snug-sunlogin"><img src="https://dl.zephyrxiang.com/snug/media/remote-sunlogin.2d91a469.png" width="40" align="absmiddle" alt=""> <b>向日葵</b></a></p>
 
 [![最新版本](https://img.shields.io/github/v/release/zephyr4123/snug?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=blue)](https://github.com/zephyr4123/snug/releases/latest) ![Apple Silicon · Intel](https://img.shields.io/badge/Apple%20Silicon%20%C2%B7%20Intel-%E9%80%9A%E7%94%A8-success) ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue) ![已公证](https://img.shields.io/badge/Apple-%E5%B7%B2%E5%85%AC%E8%AF%81-black?logo=apple) [![许可证 MIT](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-green)](LICENSE)
 
@@ -33,6 +33,7 @@
 
 | 日期 | 公告 |
 | :--- | :--- |
+| **2026‑12‑09** | 🆕 **新增 ToDesk**：国内常用的远控 [ToDesk](https://www.todesk.com) 现已支持，经 iPhone 真机与安卓端全流程实测。屏幕随连接自动建立，屏幕与 App 资源库同 UU远程，屏幕详情中「适配远控」选 ToDesk；手机端单指滑用于平移画面，滚动改为按住约半秒再拖，参见[原生手势](#原生手势)；首次使用参见[快速上手](#quick-start)。 |
 | **2026‑12‑05** | ✨ **适配远控 · CrossDesk 1.7.8**：手机、平板屏可选「适配远控」，比例按所选远控的画面区域计算，用 CrossDesk、连连控、RustDesk 时竖屏不再上下留大片黑边，参见[添加屏幕](#添加屏幕)；同时适配 CrossDesk 1.7.8，没人连着时新建的屏幕自动登记、无需重启 CrossDesk，安卓端支持原生手势。CrossDesk 须 1.7.8 及以上。 |
 | **2026‑12‑03** | 🆕 **新增 RustDesk**：社区期待已久的开源远控 [RustDesk](https://github.com/rustdesk/rustdesk) 现已支持，**须使用自建 ID / 中继服务器**。此前未计划接入，因官方公共服务器位于海外，国内连接困难、延迟较高；此次社区提交了适配 PR，我们亦自建服务器，完成直连、中转与 4G 真机的全流程实测，体验流畅，遂正式接入。屏幕与 App 资源库同 UU远程；手机端须选「触屏模式」，拖选文字不可用，参见[原生手势](#原生手势)；搭建与实测参见[自建服务器](docs/remotes/rustdesk/self-hosted.md)，首次使用参见[快速上手](#quick-start)。谨此感谢 wenghaoping 的初版适配（#80）。 |
 | **2026‑12‑02** | ✨ **触摸 · 桌面两种模式**：每块屏幕可选触摸或桌面模式，与设备无关；iPad 接妙控键盘、手机接键盘鼠标时选用桌面模式，画面铺满无黑边，多窗口自由排布；参见[两种模式](#modes)。 |
@@ -59,7 +60,7 @@
 | **国内源** | 腾讯云 CDN 加速，中国大陆推荐 | [Snug.dmg](https://dl.zephyrxiang.com/snug/latest/Snug.dmg) |
 | **GitHub Releases** | 附更新说明、校验文件与历史版本 | [前往下载](https://github.com/zephyr4123/snug/releases/latest) |
 
-两个渠道的安装包完全相同。Snug 仅需安装于被控 Mac；控制端使用 UU远程、CrossDesk、连连控或 RustDesk（自建服务器）。
+两个渠道的安装包完全相同。Snug 仅需安装于被控 Mac；控制端使用 UU远程、CrossDesk、连连控、RustDesk（自建服务器）或 ToDesk。
 
 - **更新**：启动时自动检查，一键更新，保留设置与授权；亦可在设置「通用」页手动检查或切换更新源。2.1.0 之前的版本需手动下载替换
 - **向日葵**：参见官方适配的 [Snug · 向日葵版](https://github.com/skyvense/snug-sunlogin)，支持 macOS 与 Windows
@@ -83,16 +84,16 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 按所用远控操作；首次设置后，日常直接连接即可。
 
-| 步骤 | <img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="20" align="absmiddle" alt=""> UU远程 | <img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="20" align="absmiddle" alt=""> CrossDesk | <img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="20" align="absmiddle" alt=""> 连连控 | <img src="https://dl.zephyrxiang.com/snug/media/remote-rustdesk.a7c33629.png" width="20" align="absmiddle" alt=""> RustDesk |
-| :--- | :--- | :--- | :--- | :--- |
-| 1. 远控 | Mac 与手机均安装 [UU远程](https://uuyc.163.com/) | Mac 与手机均安装 [CrossDesk](https://github.com/kunkundi/crossdesk)，Mac 端须 1.7.8 及以上 | Mac 与手机均安装 [连连控](https://www.asklink.com) | Mac 与手机均安装 [RustDesk](https://github.com/rustdesk/rustdesk)，并填入自建的 ID 服务器与 Key，参见[自建服务器](docs/remotes/rustdesk/self-hosted.md) |
-| 2. Snug | 在 Mac 上安装并打开 Snug，按欢迎页授予辅助功能权限（macOS 27 起名为「设备控制和数据访问」） | 同左 | 同左 | 同左 |
-| 3. 屏幕 | 无需操作，连接后自动建立 | 在设置「屏幕」页开启「提前准备虚拟屏」，屏幕随即上线；屏幕详情中「适配远控」选 CrossDesk | 开启「提前准备虚拟屏」；「适配远控」选连连控 | 连接后自动建立；屏幕详情中「适配远控」选 RustDesk |
-| 4. 手机 | 无需操作 | 在悬浮菜单中点「相对鼠标」，切换为「绝对鼠标」（按钮显示当前模式，选定后保留）；每次连接后点「收起鼠标」 | 每次连接后，输入模式选「触控」（默认为「光标」） | 在远程画面工具栏的手形图标中选「触屏模式」（默认为「鼠标模式」），选定后保留 |
-| 5. 连接 | 连接 Mac，在屏幕列表中选择「Snug 手机屏」 | 连接 Mac，在悬浮菜单的「显示器」中选择「Snug 手机屏」 | 连接 Mac，在控制面板中切换显示器，选末尾一项（列表不显示屏名） | 连接 Mac，在显示器菜单中切换，选末尾一项（菜单仅显示序号） |
-| 6. 使用 | 手机屏显示 App 资源库，轻点 App 或窗口即铺满全屏 | 同左；安卓端拖选文字不可用，参见[原生手势](#原生手势) | 同左；滚动为按住约半秒再拖，参见[原生手势](#原生手势) | 同左；拖选文字不可用，参见[原生手势](#原生手势) |
+| 步骤 | <img src="https://dl.zephyrxiang.com/snug/media/remote-uu.7b92201d.png" width="20" align="absmiddle" alt=""> UU远程 | <img src="https://dl.zephyrxiang.com/snug/media/remote-crossdesk.0ffdb226.png" width="20" align="absmiddle" alt=""> CrossDesk | <img src="https://dl.zephyrxiang.com/snug/media/remote-asklink.3cf3e6ce.png" width="20" align="absmiddle" alt=""> 连连控 | <img src="https://dl.zephyrxiang.com/snug/media/remote-rustdesk.a7c33629.png" width="20" align="absmiddle" alt=""> RustDesk | <img src="https://dl.zephyrxiang.com/snug/media/remote-todesk.266ebfad.png" width="20" align="absmiddle" alt=""> ToDesk |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1. 远控 | Mac 与手机均安装 [UU远程](https://uuyc.163.com/) | Mac 与手机均安装 [CrossDesk](https://github.com/kunkundi/crossdesk)，Mac 端须 1.7.8 及以上 | Mac 与手机均安装 [连连控](https://www.asklink.com) | Mac 与手机均安装 [RustDesk](https://github.com/rustdesk/rustdesk)，并填入自建的 ID 服务器与 Key，参见[自建服务器](docs/remotes/rustdesk/self-hosted.md) | Mac 与手机均安装 [ToDesk](https://www.todesk.com) |
+| 2. Snug | 在 Mac 上安装并打开 Snug，按欢迎页授予辅助功能权限（macOS 27 起名为「设备控制和数据访问」） | 同左 | 同左 | 同左 | 同左 |
+| 3. 屏幕 | 无需操作，连接后自动建立 | 在设置「屏幕」页开启「提前准备虚拟屏」，屏幕随即上线；屏幕详情中「适配远控」选 CrossDesk | 开启「提前准备虚拟屏」；「适配远控」选连连控 | 连接后自动建立；屏幕详情中「适配远控」选 RustDesk | 连接后自动建立；屏幕详情中「适配远控」选 ToDesk |
+| 4. 手机 | 无需操作 | 在悬浮菜单中点「相对鼠标」，切换为「绝对鼠标」（按钮显示当前模式，选定后保留）；每次连接后点「收起鼠标」 | 每次连接后，输入模式选「触控」（默认为「光标」） | 在远程画面工具栏的手形图标中选「触屏模式」（默认为「鼠标模式」），选定后保留 | 无需操作，保持默认的「触摸」模式 |
+| 5. 连接 | 连接 Mac，在屏幕列表中选择「Snug 手机屏」 | 连接 Mac，在悬浮菜单的「显示器」中选择「Snug 手机屏」 | 连接 Mac，在控制面板中切换显示器，选末尾一项（列表不显示屏名） | 连接 Mac，在显示器菜单中切换，选末尾一项（菜单仅显示序号） | 连接 Mac（「进入桌面」），在工具栏「屏幕」中切换，选末尾一项（菜单仅显示序号） |
+| 6. 使用 | 手机屏显示 App 资源库，轻点 App 或窗口即铺满全屏 | 同左；安卓端拖选文字不可用，参见[原生手势](#原生手势) | 同左；滚动为按住约半秒再拖，参见[原生手势](#原生手势) | 同左；拖选文字不可用，参见[原生手势](#原生手势) | 同左；滚动为按住约半秒再拖，参见[原生手势](#原生手势) |
 
-- **平板、电脑或横屏手机**：先在设置「屏幕」页添加对应屏幕，连接后选择该屏；用 CrossDesk、连连控、RustDesk 时，在屏幕详情中把「适配远控」改成所用那家
+- **平板、电脑或横屏手机**：先在设置「屏幕」页添加对应屏幕，连接后选择该屏；用 CrossDesk、连连控、RustDesk、ToDesk 时，在屏幕详情中把「适配远控」改成所用那家
 - **键盘、鼠标操作**：将该屏切换为桌面模式，参见 [两种模式](#modes)
 - **画质**：建议将远控画质调至最高；平板上仍偏软时，将分辨率调至「最清晰」，参见 [分辨率](#分辨率)
 - **CrossDesk、连连控**：重连的时机参见 [已知限制](docs/guide/limitations.md)
@@ -145,7 +146,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 ### 设为主屏
 
-可选，默认不启用；位于设置「屏幕」页底部。所选屏幕常驻并作为 Mac 的主屏，UU远程、连连控、RustDesk 每次连接即进入此屏，菜单栏、程序坞与原主屏窗口一并迁入。
+可选，默认不启用；位于设置「屏幕」页底部。所选屏幕常驻并作为 Mac 的主屏，UU远程、连连控、RustDesk、ToDesk 每次连接即进入此屏，菜单栏、程序坞与原主屏窗口一并迁入。
 
 - **影响**：程序坞、新开的窗口、系统提示与锁屏登录框均显示于此屏，本机不可见；远程时锁屏，可在控制端解锁。适用于未接显示器或以远程为主的 Mac
 - **取消**：设置中改回「不改」、菜单栏「取消设为主屏」，或此屏「屏幕设置」中的「取消主屏」；回到 Mac 本机使用前请先取消
@@ -222,15 +223,15 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 远控移动端多沿用触控板的手势逻辑；Snug 在触摸模式的屏幕上按触屏习惯重新映射，本机触控板与鼠标不受影响。
 
-| 触屏操作 | UU远程 原版 | Snug · UU远程、CrossDesk | Snug · 连连控 | Snug · RustDesk |
-| :--- | :--- | :--- | :--- | :--- |
-| 单指滑动 | 鼠标拖拽，易误选文字 | 页面滚动，松手保留惯性 | 不可用：连连控用于平移画面 | 页面滚动，松手保留惯性 |
-| 长按后拖动 | 鼠标拖拽 | 拖选文字（CrossDesk 安卓端不可用） | 页面滚动，松手保留惯性 | 不可用：RustDesk 长按即发右键，之后的拖动不发送 |
-| 长按松开 | 普通点击 | 右键菜单（CrossDesk 安卓端按住约 0.4 秒即弹出） | 右键菜单（按住约 1 秒） | 右键菜单（按住约半秒即弹出） |
+| 触屏操作 | UU远程 原版 | Snug · UU远程、CrossDesk | Snug · 连连控 | Snug · RustDesk | Snug · ToDesk |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 单指滑动 | 鼠标拖拽，易误选文字 | 页面滚动，松手保留惯性 | 不可用：连连控用于平移画面 | 页面滚动，松手保留惯性 | 不可用：ToDesk 用于平移画面 |
+| 长按后拖动 | 鼠标拖拽 | 拖选文字（CrossDesk 安卓端不可用） | 页面滚动，松手保留惯性 | 不可用：RustDesk 长按即发右键，之后的拖动不发送 | 页面滚动，松手保留惯性 |
+| 长按松开 | 普通点击 | 右键菜单（CrossDesk 安卓端按住约 0.4 秒即弹出） | 右键菜单（按住约 1 秒） | 右键菜单（按住约半秒即弹出） | 不可用：iPhone 端不发送，安卓端为点击；右键用双指轻点 |
 
 <p align="center"><img src="https://dl.zephyrxiang.com/snug/media/phone-demo.2cee4e81.webp" width="30%" alt="实机演示：打开窗口、弹出键盘输入命令、恢复会话、单指滚动、返回列表"> <img src="https://dl.zephyrxiang.com/snug/media/phone-context-menu.997dd70f.png" width="30%" alt="长按调出右键菜单"><br><sub>单指滚动 · 长按调出右键菜单</sub></p>
 
-手机端须选：CrossDesk「绝对鼠标」并收起虚拟鼠标，连连控「触控」，RustDesk「触屏模式」；参见 [快速上手](#quick-start)。CrossDesk 安卓端长按即发右键（约 0.4 秒，随系统的长按时限），之后的拖动不发送。
+手机端须选：CrossDesk「绝对鼠标」并收起虚拟鼠标，连连控「触控」，RustDesk「触屏模式」，ToDesk「触摸」（默认）；参见 [快速上手](#quick-start)。CrossDesk 安卓端长按即发右键（约 0.4 秒，随系统的长按时限），之后的拖动不发送。
 
 ### 字号放大
 
@@ -298,7 +299,7 @@ rm ~/Library/LaunchAgents/com.corndog.uudisplay.watchdog-agent.plist
 
 <h1 id="limits">🚧 已知限制</h1>
 
-依赖 macOS 未公开接口，系统大版本更新后可能失效。Snug 为非官方软件，与 UU远程、CrossDesk、连连控、RustDesk 及其开发者均无关，远控更新后部分功能可能受影响。各远控的识屏方式、手势差异等其余限制及对应办法，参见 [已知限制](docs/guide/limitations.md)。
+依赖 macOS 未公开接口，系统大版本更新后可能失效。Snug 为非官方软件，与 UU远程、CrossDesk、连连控、RustDesk、ToDesk 及其开发者均无关，远控更新后部分功能可能受影响。各远控的识屏方式、手势差异等其余限制及对应办法，参见 [已知限制](docs/guide/limitations.md)。
 
 <br>
 
@@ -329,7 +330,7 @@ snug dev remote-check uu   # 远控更新后的兼容自检
 snug release ship          # 发布：门禁 → 公证 → GitHub Release 与国内源 → 两处核对
 ```
 
-- 代码分三层：`SnugCore`（纯逻辑）→ `SnugSystem`（系统接口）→ `Snug`（界面）。UU远程、CrossDesk、连连控和 RustDesk 的适配器位于 `Sources/Remotes`。
+- 代码分三层：`SnugCore`（纯逻辑）→ `SnugSystem`（系统接口）→ `Snug`（界面）。UU远程、CrossDesk、连连控、RustDesk 和 ToDesk 的适配器位于 `Sources/Remotes`。
 - 全部命令、发布流程、启动参数与数据位置：[开发文档](docs/development/README.md)
 - 连接判定、窗口移动与手势翻译：[工作原理](docs/architecture/how-it-works.md)
 

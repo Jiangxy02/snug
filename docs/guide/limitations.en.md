@@ -9,7 +9,7 @@ Snug's known limitations and their workarounds, listed as general and per remote
 | Limitation | Details |
 | :--- | :--- |
 | Relies on undocumented macOS APIs | May break after a major macOS update |
-| Not an official product | Unaffiliated with UU Remote, CrossDesk, AskLink, RustDesk, or their developers; their updates may affect some features |
+| Not an official product | Unaffiliated with UU Remote, CrossDesk, AskLink, RustDesk, ToDesk, or their developers; their updates may affect some features |
 | No automatic portrait–landscape rotation | One screen per orientation, switched in the remote desktop app when rotating |
 | Each screen fits one remote app | Proportions follow the app chosen in 「适配远控」 (Fit remote) in the screen's details; connecting with another app leaves bars. If you switch apps often, add a screen for each |
 | Phones taller than 2:1 keep thin bars in portrait | Portrait proportions are capped at 2:1; the excess shows as bars at the top and bottom |
@@ -61,3 +61,13 @@ More details: [AskLink adapter](../remotes/asklink/README.md) (in Chinese).
 | A small jump when a swipe starts | RustDesk sends a swipe only after the finger has moved a short distance, then catches up at once; Snug follows it as is, so the first step jumps slightly |
 
 More details: [RustDesk adapter](../remotes/rustdesk/README.md) (in Chinese).
+
+## ToDesk
+
+| Limitation | Details |
+| :--- | :--- |
+| Every connection starts on the main display | Switch displays under 「屏幕」 (Screen) in the toolbar and choose the last one (the menu shows only numbers); with Set as main display, every connection lands on that screen |
+| No one-finger drag sent to the Mac | The phone app handles a one-finger drag locally to pan its view, so the Mac receives no events (verified on a real phone) and Snug has nothing to convert. Scroll by holding for about half a second, then dragging, which follows the finger and keeps momentum the same way; drag-selecting text is unavailable |
+| A long-press is not a right-click | On iPhone a long-press sends nothing; on Android it is a click. Tap with two fingers to right-click |
+
+More details: [ToDesk adapter](../remotes/todesk/README.md) (in Chinese).
