@@ -41,7 +41,7 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin /usr/bin/open -n -g .snug/build/Snug.app
 **2. 开模拟器、打开远控、开始录**：
 
 ```bash
-snug dev lab emu boot                    # 无窗口，切到 adb root；测 RustDesk 加 --soft，否则它的画面全黑
+snug dev lab emu boot                    # 无窗口，切到 adb root；测 RustDesk、ToDesk 加 --soft，否则画面全黑
 snug dev lab emu open ry.asklink.mobile/org.libsdl.app.Other.SplashActivity
 snug dev lab rec start e2e AskLink       # 录远控进程：推流日志、浮窗和显示器、注入的事件
 ```

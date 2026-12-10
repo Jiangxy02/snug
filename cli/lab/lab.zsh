@@ -72,7 +72,7 @@ lab_emu() {
       print "✅ 模拟器就绪：snug dev lab emu boot" ;;
     boot)
       # --window：要人在模拟器里操作（登录）时开窗口；平时不开，少占 WindowServer。
-      # --soft：软件渲染。RustDesk 在默认的 host 渲染下画面全黑（数据照传，录屏里画面正常），测它要加
+      # --soft：软件渲染。RustDesk、ToDesk 在默认的 host 渲染下画面全黑（RustDesk 数据照传，录屏里画面正常），测它们要加
       local window=(-no-window) gpu=host arg
       for arg in "$@"; do
         case $arg in

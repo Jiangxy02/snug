@@ -109,7 +109,7 @@ App 将本机已安装的 Snug 按同样方式切块，只按字节范围从最�
 
 ## 远控兼容自检
 
-远控更新后，先用手机照常连一次（切到 Snug 的屏），再运行 `snug dev remote-check <远控>`，数秒内输出报告。判定：❌ 问题 · ⚠️ 需留意 · ✅ 正常 · ℹ️ 待下次核对；有问题时以非零状态退出。各家核对什么、取证材料在哪，见各自的适配说明（[UU远程](../remotes/uu/README.md#兼容自检)、[CrossDesk](../remotes/crossdesk/README.md#验证)、[连连控](../remotes/asklink/README.md#兼容自检)、[RustDesk](../remotes/rustdesk/README.md#兼容自检)）。
+远控更新后，先用手机照常连一次（切到 Snug 的屏），再运行 `snug dev remote-check <远控>`，数秒内输出报告。判定：❌ 问题 · ⚠️ 需留意 · ✅ 正常 · ℹ️ 待下次核对；有问题时以非零状态退出。各家核对什么、取证材料在哪，见各自的适配说明（[UU远程](../remotes/uu/README.md#兼容自检)、[CrossDesk](../remotes/crossdesk/README.md#验证)、[连连控](../remotes/asklink/README.md#兼容自检)、[RustDesk](../remotes/rustdesk/README.md#兼容自检)、[ToDesk](../remotes/todesk/README.md#兼容自检)）。
 
 ## 代码结构
 
@@ -118,17 +118,18 @@ App 将本机已安装的 Snug 按同样方式切块，只按字节范围从最�
 | 目标 | 内容 |
 | :--- | :--- |
 | `SnugCore` | 纯逻辑：远控适配层的端口与连接判定、会话、自检报告 `RemoteCheck`、走 ScreenCaptureKit 的远控共用的推流日志解析 `CaptureLog`、推流表 `CaptureStreams` 与自检条目 `CaptureCheck`、跟读远控日志文件 `LogFollower`（`Remote/`）、屏幕调度（见下）、屏幕适配 `ScreenFit`、可调分辨率 `ScreenResolution`、机型库 `DeviceCatalog`、字号分档 `ZoomSteps`、手势层（各家整理的端口 `TouchNormalizer`、分派 `TouchPipeline`、共用翻译 `TouchTranslator`，`Touch/`）、截图 `Screenshots`、还原记录、配置、日志、启动参数、更新包格式。系统能力抽象为协议，测试中使用假实现 |
-| `SnugSystem` | 系统层：`CGVirtualDisplay` 建屏与撤屏、辅助进程切换分辨率档位、设主屏与摆屏 `DisplayArrangementService`、辅助功能接口移动窗口、按进程发送字号快捷键、手势事件监听 `TouchTap`、ScreenCaptureKit 截图、盯推流日志 `CaptureLogWatcher`、读远控日志文件新追加的行 `LogTail`、远控自检的取证工具 `RemoteCheckTools`、读盖子状态 `Lid`（IOKit） |
+| `SnugSystem` | 系统层：`CGVirtualDisplay` 建屏与撤屏、辅助进程切换分辨率档位、设主屏与摆屏 `DisplayArrangementService`、辅助功能接口移动窗口、按进程发送字号快捷键、手势事件监听 `TouchTap`、ScreenCaptureKit 截图、盯推流日志 `CaptureLogWatcher`、读远控日志文件新追加的行 `LogTail`、按可执行文件名查内核进程表 `ProcessTable`、远控自检的取证工具 `RemoteCheckTools`、读盖子状态 `Lid`（IOKit） |
 | `RemoteUU`、`RemoteUUSystem` | UU远程 的适配器：纯逻辑一个目标、调系统一个目标（见「远控适配层」） |
 | `RemoteCrossDesk`、`RemoteCrossDeskSystem` | CrossDesk 的适配器：按「共享桌面」电源断言判在场、手势整理（iOS、安卓两种发法）、跟读日志推算各格推的屏（它在没人连着时重新登记屏）、兼容自检与诊断命令 |
 | `RemoteAskLink`、`RemoteAskLinkSystem` | 连连控的适配器：浮窗加推流两路判在场、按连上时列出的屏推算这次连接选不到哪几块（它每次连接时认屏）、兼容自检与诊断命令；手势直通 |
 | `RemoteRustDesk`、`RemoteRustDeskSystem` | RustDesk 的适配器：问本机 IPC 的连接数判在场、手势整理（按键位置按最近一次移动纠正，长按的右键交给共用的长按松手）、跟读被控端日志认推流屏、兼容自检与诊断命令 |
+| `RemoteToDesk`、`RemoteToDeskSystem` | ToDesk 的适配器：按进程表里每次连接单独起的会话进程判在场、推流日志认推流屏、兼容自检与诊断命令；手势直通 |
 | `Dock`、`DockSystem` | 程序坞不移入 Snug 屏幕：纯逻辑算程序坞在底部时拦哪几条底边、在两侧时把哪几块 Snug 屏挪到主屏另一头（`DockPlan`）；系统目标拦底边的 HID 层监听、盯程序坞换边、挪屏，对外只有 `DockKeeper.keep`。核心、系统层不认识它，只由 `AppController` 接线 |
 | `Snug` | 应用层：登记远控 `Remotes`、AppController、应用内更新 `Updater`、触摸模式屏上的 App 资源库（`Screens/`）、指示条与截图裁剪、设置（屏幕、触控、通用三页）、添加屏幕与屏幕详情、关于、桌面模式的 App 资源库（`Desktop/`）、欢迎页、菜单栏 |
 
 发布工具 `SnugRelease` 只依赖 `SnugCore`，由 `snug release` 调用。
 
-测试目标与代码目标对应。`SnugCoreTests` 测共用逻辑（含手势翻译的黄金母本），`RemoteUUTests`、`RemoteCrossDeskTests`、`RemoteAskLinkTests`、`RemoteRustDeskTests` 测各自的信号、手势整理（CrossDesk、RustDesk 用录制回放）和自检。`RemoteContractTests` 用同一组断言核对每家适配器。`DockTests` 测程序坞的拦法与挪屏，排布取自实测。
+测试目标与代码目标对应。`SnugCoreTests` 测共用逻辑（含手势翻译的黄金母本），`RemoteUUTests`、`RemoteCrossDeskTests`、`RemoteAskLinkTests`、`RemoteRustDeskTests`、`RemoteToDeskTests` 测各自的信号、手势整理（CrossDesk、RustDesk 用录制回放）和自检。`RemoteContractTests` 用同一组断言核对每家适配器。`DockTests` 测程序坞的拦法与挪屏，排布取自实测。
 
 ### 远控适配层
 
@@ -138,8 +139,8 @@ App 将本机已安装的 Snug 按同样方式切块，只按字节范围从最�
 SnugSystem      → SnugCore
 RemoteUU        → SnugCore                         纯逻辑：信号怎么认、怎么算在场（只 import Foundation、SnugCore）
 RemoteUUSystem  → RemoteUU, SnugSystem, SnugCore   调系统：实现 RemoteAdapter、诊断命令
-Snug            → SnugCore, SnugSystem, 每家的系统目标（RemoteUUSystem、RemoteCrossDeskSystem、RemoteAskLinkSystem、RemoteRustDeskSystem）；只有 Snug/App/Remotes.swift 认识适配器
-RemoteContractTests → SnugCore, 每家的纯逻辑目标（RemoteUU、RemoteCrossDesk、RemoteAskLink、RemoteRustDesk）
+Snug            → SnugCore, SnugSystem, 每家的系统目标（RemoteUUSystem、RemoteCrossDeskSystem、RemoteAskLinkSystem、RemoteRustDeskSystem、RemoteToDeskSystem）；只有 Snug/App/Remotes.swift 认识适配器
+RemoteContractTests → SnugCore, 每家的纯逻辑目标（RemoteUU、RemoteCrossDesk、RemoteAskLink、RemoteRustDesk、RemoteToDesk）
 ```
 
 `Snug/App/Remotes.swift` 是唯一登记处：`AppController` 的适配器列表、资源库的排除名单、手势接管的进程、诊断命令都从这里取。`snug dev check` 先查边界：核心、系统层、核心测试的代码行不出现任何一家远控的名字，只有登记处 import 适配器，适配器的纯逻辑只依赖 SnugCore，测试目标与 `Tests/` 目录一一对应，`Sources/Remotes` 下每家都有三个目标、登记和契约驱动（条目见 [接入新的远控](../remotes/README.md#防回潮)）。接一家新的远控见 [接入新的远控](../remotes/README.md)。
