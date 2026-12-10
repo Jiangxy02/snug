@@ -4,10 +4,12 @@ import SnugCore
 
 public struct LogTail {
     public let url: URL
-    private var follower = LogFollower()
+    private var follower: LogFollower
 
-    public init(url: URL) {
+    /// initialWindow：头一次只读末尾这么多字节，nil 从头读整份（见 LogFollower）
+    public init(url: URL, initialWindow: UInt64? = LogFollower.initialWindow) {
         self.url = url
+        follower = LogFollower(initialWindow: initialWindow)
     }
 
     /// 新追加的完整的行；日志还没有、没变为空

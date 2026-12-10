@@ -2,7 +2,7 @@ import CoreGraphics
 import RemoteRustDesk
 import SnugCore
 
-/// RustDesk：连接数是本机 IPC 回的数，推流屏从被控端日志的几行认（这里写成日志原文，经它自己的解析）。
+/// RustDesk：在场和推流屏都从被控端日志的开推、停推几行认（这里写成日志原文，经它自己的解析）。
 /// 手势按触摸模式的发法（源码 flutter/lib/common/widgets/remote_input.dart，实测见 docs/remotes/rustdesk）：
 /// 先把光标移到手指处，再发按键；按键的位置常是上一次的光标位置（被控端取系统此刻的光标，还没挪过去）
 struct RustDeskDriver: RemoteDriver {
@@ -12,16 +12,25 @@ struct RustDeskDriver: RemoteDriver {
     let injectorPath = "/Applications/RustDesk.app/Contents/MacOS/RustDesk"
     let appBundleID = RustDeskRemote.bundleID
 
-    func idle() -> RemoteObservation { RustDeskRemote.observation(connections: 0, streamed: nil) }
-    func unreadable() -> RemoteObservation { RustDeskRemote.observation(connections: nil, streamed: nil) }
-    func connected(controllers: [String]) -> RemoteObservation { RustDeskRemote.observation(connections: 1, streamed: nil) }
+    func idle() -> RemoteObservation { observation([]) }
+    /// 日志读不了、目录写不进：之前记着的推流也不算
+    func unreadable() -> RemoteObservation { observation([started], readable: false) }
+    func connected(controllers: [String]) -> RemoteObservation {
+        observation([started])
+    }
 
     func streaming(_ display: DisplayID) -> RemoteObservation {
+        observation([started,
+                     "[2026-12-03 19:07:23.700100 -08:00] DEBUG [src/server/video_service.rs:487] #displays=3, current=2, origin: (-1080, 0), width=2160, height=4680, cpus=15/15, name:\(display)"])
+    }
+
+    private let started = "[2026-12-03 19:07:23.700000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor2"
+
+    /// 被控端日志读到这几行
+    private func observation(_ log: [String], readable: Bool = true) -> RemoteObservation {
         var streams = RustDeskStreams()
-        let log = ["[2026-12-03 19:07:23.700000 -08:00] INFO [src/server/video_service.rs:1043] new video service: monitor2",
-                   "[2026-12-03 19:07:23.700100 -08:00] DEBUG [src/server/video_service.rs:487] #displays=3, current=2, origin: (-1080, 0), width=2160, height=4680, cpus=15/15, name:\(display)"]
         log.compactMap { RustDeskLogLine($0[...])?.event }.forEach { streams.take($0) }
-        return RustDeskRemote.observation(connections: 1, streamed: streams.streamed)
+        return RustDeskRemote.observation(streams, readable: readable)
     }
 
     func reaching(listed: Set<DisplayID>, online: Set<DisplayID>) -> RemoteObservation? { nil }

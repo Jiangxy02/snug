@@ -136,7 +136,7 @@ package enum CrossDeskCheck {
         let dated = lines.compactMap { line in line.date(in: f.timeZone).map { (date: $0, event: line.event) } }.filter { $0.date.timeIntervalSince(f.since) >= 0 }
         let began = dated.filter { $0.event == .sharingBegan }.map(\.date)
         let detected = SnugLogDigest(lines: f.snugLog, since: f.since, remote: CrossDeskRemote.identity.logName).detections.map(\.date)
-        var item = RemoteCheck.sessions(began: began, detected: detected, remote: CrossDeskRemote.identity, event: "开始共享", affects: "认屏",
+        var item = RemoteCheck.sessions(began: began, detected: detected, remote: CrossDeskRemote.identity, event: "开始共享", withoutEvents: "日志写法可能改了（判在场不受影响，认屏会受影响）",
                                         retry: "用手机连一次（切到 Snug 的屏）", hours: f.hours, in: f.timeZone)
         if item.status == .ok { item.detail += releaseDelay(dated) }
         return item

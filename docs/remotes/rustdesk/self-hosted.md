@@ -33,7 +33,7 @@
 ## 客户端设置
 
 - **Mac**：RustDesk 装进 `/Applications`，授权屏幕录制、辅助功能、输入监控；不装系统服务，服务跑在界面进程里。服务器写在 `~/Library/Preferences/com.carriez.RustDesk/RustDesk2.toml` 的 `[options]`：`custom-rendezvous-server`、`relay-server`、`key`。
-- **固定密码**：`sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --password <密码>`。经本机 IPC 改设置，RustDesk 没开着会报 `No such file or directory (os error 2)`。sudo 会以 root 建 `~/Library/Logs/RustDesk`，之后 RustDesk 写不进日志，挪开即可。实测密码存在 `.snug/lab/rustdesk-password`（不进 git）。
+- **固定密码**：`sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --password <密码>`。经本机 IPC 改设置，RustDesk 没开着会报 `No such file or directory (os error 2)`。RustDesk 从没开过时，sudo 会以 root 建 `~/Library/Logs/RustDesk`，之后 RustDesk 写不进日志、Snug 认不出远程（诊断命令和自检会报）。挪开这个目录再重开 RustDesk 即可：它只在启动时开日志。实测密码存在 `.snug/lab/rustdesk-password`（不进 git）。
 - **安卓**：设置里填 ID 服务器、中继服务器、Key。
 - **iOS**：设置只有 ID 服务器、API 服务器、Key 三项。填 ID 服务器和 Key，API 留空，中转地址由 hbbs 下发。
 
@@ -47,7 +47,7 @@
 | 高延迟 | `adb emu network delay umts`（35–200 毫秒） | 通过。28 帧，延迟显示 40 毫秒 |
 | 限速 | `adb emu network speed hsdpa`（下行 14 Mbps、上行 5.76 Mbps） | 不出画面。会话中加限速，画面停住、帧率归零，约 30 秒后 Mac 端判超时；限速下重连能连上，但一直等不来画面，约 30 秒后超时。14 Mbps 远高于实测所需，原因未查明，不算通过 |
 | 断网 10 秒 | 关模拟器的 Wi-Fi 和数据 10 秒再开 | 能自动重连，但慢：断网 31 秒后 Mac 端判超时；网络恢复约 56 秒后客户端自动连回，共约 66 秒没画面 |
-| PR #80 依赖的两点 | 用 Python 按 PR 的协议问 Mac 本机 IPC；监听注入事件 | `VideoConnCount` 读得到，连上为 1、断开为 0；RustDesk 注入的鼠标事件来源进程是 RustDesk，`eventSourceUserData` 为 100 |
+| PR #80 依赖的两点 | 用 Python 按 PR 的协议问 Mac 本机 IPC；监听注入事件 | `VideoConnCount` 读得到，连上为 1、断开为 0（1.5.4 起 RustDesk 不让别的进程问，Snug 改看日志，见[适配说明](README.md#信号)）；RustDesk 注入的鼠标事件来源进程是 RustDesk，`eventSourceUserData` 为 100 |
 
 ## 真机实测
 
@@ -66,6 +66,6 @@
 
 ## 实测时的坑
 
-- **Clash Verge TUN**：RustDesk 把 TUN 地址 `198.18.0.1` 当成本机局域网地址上报。两端同一公网出口时判为局域网直连，连到代理上被重置（`Reset by the peer`），也不退回中转。给服务器地址加一条走物理网卡网关的主机路由即可（`sudo route -n add -host <服务器地址> <网关>`，重启或换网后失效）。TUN 还会在本地接下 TCP 连接，`nc -z` 测端口会误报开放，测端口要从别的机器发、在服务器上抓包。
+- **Clash Verge TUN**：RustDesk 把 TUN 地址 `198.18.0.1` 当成本机局域网地址上报。两端同一公网出口时判为局域网直连，连到代理上被重置（`Reset by the peer`），也不退回中转。给服务器地址加一条走物理网卡网关的主机路由即可（`sudo route -n add -host <服务器地址> <网关>`，重启或换网后失效）；不想动路由，就在控制端这台设备的菜单里勾选「Always connect via relay」，强制走中转（12-10 实测可用）。TUN 还会在本地接下 TCP 连接，`nc -z` 测端口会误报开放，测端口要从别的机器发、在服务器上抓包。
 - **模拟器图形**：`-gpu host` 下 RustDesk 画面全黑，但数据照常在传，会话录像解出的帧是正常的；`-gpu swiftshader_indirect` 正常。测 RustDesk 时实验台开机加 `--soft`（`snug dev lab emu boot --soft`）。
 - **模拟器输入长串**：填 Key 前先 `adb shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_A` 全选再输。键盘弹起会把对话框往上推，点位跟着变。

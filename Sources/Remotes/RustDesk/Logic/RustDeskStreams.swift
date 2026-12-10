@@ -1,6 +1,8 @@
-// RustDesk 此刻在推哪块屏，按被控端日志一行行跟（RustDeskLogLine）。
+// 此刻在推的几路，按被控端日志一行行跟（RustDeskLogLine）：有一路在推就是有人在远程桌面，只有一路时它推的就是用户在看的屏。
 // 每块屏一路推流，几个控制端看同一块屏共用一路（video_service.rs）：记下哪几路在推，每路推的屏取它这次开推后打的屏号。
-// 只有一路在推时报那块屏；几路同时在推（几个控制端各看一块）、还没打屏号时报 nil，按核心的约定当作每块屏都在看。
+// 几份日志按时刻合起来跟（RustDeskLogLine.merged）：主 IPC 每个用户只有一个持有者（src/ipc.rs 的 new_listener），推流的只有它。
+// 被控端进程起来时全部作废，不管之前的推流记在哪份日志：上一个进程退出、崩溃时来不及打停推；界面进程和 --server 换手（装、卸服务）时，
+// 旧的那个收到关闭就直接退出（src/ipc.rs 的 Data::Close），也不打停推。
 // 实测 2026-12-03：换屏是先开新的一路、再停旧的；显示器变了，在推的那路停了重开、再打一遍屏号；断开停推
 import SnugCore
 
@@ -14,6 +16,7 @@ package struct RustDeskStreams: Equatable, Sendable {
 
     package mutating func take(_ event: RustDeskLogLine.Event) {
         switch event {
+        case .serverStarted: self = RustDeskStreams()
         case .streamStarted(let monitor): active.insert(monitor)
         case .streamStopped(let monitor):
             active.remove(monitor)

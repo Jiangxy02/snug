@@ -16,7 +16,7 @@
 - [无显示器的 Mac（issue #8，已关）](project-headless-mac.md) — 手机屏会顶掉默认屏；合盖 MacBook 内建屏被关（#88，2.15.1 停用方案修好、已关，合盖退出仍躲不开）；退出入口已发布（各家都撤屏），替身主屏方案已定、缺实机验证
 - [多屏](project-multi-screen.md) — 三条原则、拍板、UU 与 macOS 实测、没做完的、开着的需求与 bug（#67 等材料）；设计记录在 git 历史里
 - [分辨率](project-resolution.md) — #54、#66：11-27 拍板的交互与范围，随 2.10.0 发布、issue 已关；面板变小定为接受；还差真手机上试单指滑动
-- [远控适配层](project-remote-adapter.md) — 已接 UU、CrossDesk、连连控、RustDesk、ToDesk，核心不认识任何一家；会话进程按 ProcessTable 找；两类认屏（atLaunch 已删）、推流部件共用；接入指南 docs/remotes；约定、门禁、技术债
+- [远控适配层](project-remote-adapter.md) — 已接 UU、CrossDesk、连连控、RustDesk、ToDesk，核心不认识任何一家；会话进程按 ProcessTable 找；RustDesk 1.5.4 起判在场看日志、不绕 IPC 校验（#90）；两类认屏（atLaunch 已删）、推流部件共用；接入指南 docs/remotes；约定、门禁、技术债
 - [CrossDesk（PR #58）](project-crossdesk.md) — 2.8.0 起支持；2.15.0 按 1.7.8 改成每次连接时认屏、补上安卓手势，#75 按「适配远控」修好；#62、#75 已关；#67 等材料
 - [ToDesk](project-todesk.md) — 12-09 定接：在场看会话进程（进程表）、推流日志认屏；单指滑不发、按住再拖成滚动已拍板；随 2.16.0 发布
 - [连连控（AskLink）](project-asklink.md) — 随 2.11.0 发布；按住再拖成滚动、每次连接时认屏（15 秒内重连）；「提前准备」不替人打开、靠开关说明讲清；手机弹粘贴提示是连连控读剪贴板

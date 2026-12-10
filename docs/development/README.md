@@ -122,7 +122,7 @@ App 将本机已安装的 Snug 按同样方式切块，只按字节范围从最�
 | `RemoteUU`、`RemoteUUSystem` | UU远程 的适配器：纯逻辑一个目标、调系统一个目标（见「远控适配层」） |
 | `RemoteCrossDesk`、`RemoteCrossDeskSystem` | CrossDesk 的适配器：按「共享桌面」电源断言判在场、手势整理（iOS、安卓两种发法）、跟读日志推算各格推的屏（它在没人连着时重新登记屏）、兼容自检与诊断命令 |
 | `RemoteAskLink`、`RemoteAskLinkSystem` | 连连控的适配器：浮窗加推流两路判在场、按连上时列出的屏推算这次连接选不到哪几块（它每次连接时认屏）、兼容自检与诊断命令；手势直通 |
-| `RemoteRustDesk`、`RemoteRustDeskSystem` | RustDesk 的适配器：问本机 IPC 的连接数判在场、手势整理（按键位置按最近一次移动纠正，长按的右键交给共用的长按松手）、跟读被控端日志认推流屏、兼容自检与诊断命令 |
+| `RemoteRustDesk`、`RemoteRustDeskSystem` | RustDesk 的适配器：看被控端日志的开推、停推判在场、认推流屏，手势整理（按键位置按最近一次移动纠正，长按的右键交给共用的长按松手）、兼容自检与诊断命令 |
 | `RemoteToDesk`、`RemoteToDeskSystem` | ToDesk 的适配器：按进程表里每次连接单独起的会话进程判在场、推流日志认推流屏、兼容自检与诊断命令；手势直通 |
 | `Dock`、`DockSystem` | 程序坞不移入 Snug 屏幕：纯逻辑算程序坞在底部时拦哪几条底边、在两侧时把哪几块 Snug 屏挪到主屏另一头（`DockPlan`）；系统目标拦底边的 HID 层监听、盯程序坞换边、挪屏，对外只有 `DockKeeper.keep`。核心、系统层不认识它，只由 `AppController` 接线 |
 | `Snug` | 应用层：登记远控 `Remotes`、AppController、应用内更新 `Updater`、触摸模式屏上的 App 资源库（`Screens/`）、指示条与截图裁剪、设置（屏幕、触控、通用三页）、添加屏幕与屏幕详情、关于、桌面模式的 App 资源库（`Desktop/`）、欢迎页、菜单栏 |
