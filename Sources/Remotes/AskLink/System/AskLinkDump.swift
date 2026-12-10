@@ -18,7 +18,7 @@ package enum AskLinkDump {
             return 1
         }
         print("主程序：\(AskLinkRemote.process) \(pid)")
-        let windows = OnScreenWindows.of(pid)
+        let windows = AskLinkHost.windows(of: pid)
         print("在屏的窗口：" + (windows.isEmpty ? "没有" : ""))
         for w in windows {
             print("  层级 \(w.layer) @\(Int(w.bounds.minX)),\(Int(w.bounds.minY)) \(Int(w.bounds.width))×\(Int(w.bounds.height))"
