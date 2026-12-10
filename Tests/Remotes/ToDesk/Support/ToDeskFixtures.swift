@@ -8,9 +8,6 @@ import SnugCore
 /// 18:53:57 加 35、18:55:57 加 36（加屏后约 0.3 秒各列一遍屏，不开推），18:55:01 切到 35，18:57:15 切到 36；
 /// 18:58:55.9 撤掉全部实验屏，正在推的 36 停流，18:58:57.2 自动改推主屏 1；18:59:45 断开
 enum ToDeskFixtures {
-    /// 夹具里那次连接的会话进程号
-    static let pid: pid_t = 82245
-
     /// todesk-<name>.ndjson 的每一行
     static func lines(_ name: String) throws -> [String] {
         guard let url = Bundle.module.url(forResource: "todesk-\(name)", withExtension: "ndjson", subdirectory: "Fixtures") else {

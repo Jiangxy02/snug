@@ -38,7 +38,9 @@ let package = Package(
         .target(name: "RemoteRustDesk", dependencies: ["SnugCore"], path: "Sources/Remotes/RustDesk/Logic"),
         // RustDesk：问本机 IPC、读日志文件；--dump-remote、--check-remote 的实现
         .target(name: "RemoteRustDeskSystem", dependencies: ["RemoteRustDesk", "SnugCore", "SnugSystem"], path: "Sources/Remotes/RustDesk/System"),
+        // ToDesk：会话进程判在场、抓屏方式（推流只认推的屏）、兼容自检的判定
         .target(name: "RemoteToDesk", dependencies: ["SnugCore"], path: "Sources/Remotes/ToDesk/Logic"),
+        // ToDesk：在进程表里找会话进程、盯推流日志；--dump-remote、--check-remote 的实现
         .target(name: "RemoteToDeskSystem", dependencies: ["RemoteToDesk", "SnugCore", "SnugSystem"], path: "Sources/Remotes/ToDesk/System"),
         // 程序坞不移入 Snug 屏幕：两个目标，照远控适配器的分法。核心、系统层不认识它，只由 App 接线（AppController）
         // 程序坞在底部拦哪几条底边、在两侧挪哪几块屏（纯逻辑，可以单独测）

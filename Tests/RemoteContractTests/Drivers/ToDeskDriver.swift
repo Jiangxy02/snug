@@ -51,7 +51,7 @@ struct ToDeskDriver: RemoteDriver {
     /// 长按拖：按住再拖是唯一发得出手指轨迹的单指操作，照连连控的定法换成滚动，不再是选择
     func outcome(_ gesture: FingerGesture) -> GestureOutcome {
         switch gesture {
-        case .tap: GestureOutcome(clicks: 1)
+        case .tap: gesture.standard
         case .holdRelease, .slide: GestureOutcome()
         case .holdDrag: GestureOutcome(scrolls: 1)
         }

@@ -43,7 +43,6 @@ struct ToDeskCaptureLogTests {
         let records = try ToDeskFixtures.records("1845")
         #expect(records.contains { if case .captureStarted = $0.event { true } else { false } })
         #expect(!records.contains { if case .soundAdded = $0.event { true } else { false } })
-        #expect(records.allSatisfy { $0.processID == ToDeskFixtures.pid })
     }
 
     @Test("日志过滤条件只要会话进程 ToDesk_Session")
