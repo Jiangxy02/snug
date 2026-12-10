@@ -8,6 +8,7 @@ import SnugCore
 package enum ToDeskCheck {
     /// 最近一次核对过（自检无问题、手机实测无误）的 ToDesk 版本，报告里拿它对照。核对完新版本后改这里
     package static let verifiedVersion = "5.5.0.0"
+
     /// 系统部分（ToDeskCheckRun）收集到的事实
     package struct Facts: Sendable {
         package var hours: Int

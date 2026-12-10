@@ -58,8 +58,9 @@ package enum UUCheck {
                                        snugLog: facts.snugLog, since: facts.since, hours: facts.hours, onlineSnugDisplays: facts.onlineSnugDisplays)
         var items = [RemoteCheck.installed(remote, version: version, verified: verifiedVersion, scope: scope.window)]
         items.append(process(facts))
-        items.append(CaptureCheck.framework(linkers: facts.captureLinkers, remote: remote, role: .presence(fallback: fallback)))
-        items += CaptureCheck.capture(scope, role: .presence(fallback: fallback))
+        let role = CaptureCheck.Role.presence(fallback: fallback)
+        items.append(CaptureCheck.framework(linkers: facts.captureLinkers, remote: remote, role: role))
+        items += CaptureCheck.capture(scope, role: role)
         if let item = CaptureCheck.detection(scope, overlay: "提示窗口", fallback: fallback) {
             items.append(item)
         }

@@ -1,6 +1,6 @@
 ---
 name: project-todesk
-description: ToDesk 适配（12-09 定接入）：在场看会话进程（按进程表找）、推流日志认屏、手势直通；单指滑不发等限制已拍板接受；todesk 分支，真机验过，待审查、发版
+description: ToDesk 适配（12-09 定接入）：在场看会话进程（按进程表找）、推流日志认屏、手势直通；单指滑不发等限制已拍板接受；todesk 分支，真机验过、审过一轮，待发版
 metadata:
   node_type: memory
   type: project

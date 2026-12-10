@@ -38,6 +38,13 @@ struct ToDeskCaptureLogTests {
         #expect(s["18:59:48.300"]?.active == false)
     }
 
+    @Test("断开时每路流都先停：回放完整个夹具没有没停的流，会话进程随后退出记 info、不当崩溃")
+    func cleanShutdown() throws {
+        var streams = CaptureStreams(audio: ToDeskRemote.capture.audio)
+        for record in try ToDeskFixtures.records("1845") { streams.apply(record) }
+        #expect(!streams.hasUnstoppedStream)
+    }
+
     @Test("每路流只登记画面输出，没有声音输出（声音走 ToDesk 自己的音频驱动）")
     func pictureOnly() throws {
         let records = try ToDeskFixtures.records("1845")

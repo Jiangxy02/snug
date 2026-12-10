@@ -1,6 +1,6 @@
 // 走 ScreenCaptureKit 的远控共用的兼容自检条目：推流框架、推流日志、推流屏；推流参与判在场的，另有连接检测一项。
 // 推流参与判在场：UU远程、连连控。只认推的屏：ToDesk
-// 推流日志用正式运行的那套解析和推流表（CaptureLog、CaptureStreams）回放，查的就是发出去的逻辑；只认此刻的抓屏进程打的。
+// 推流日志用正式运行的那套解析和推流表（CaptureLog、CaptureStreams）回放，查的就是发出去的逻辑；按 Scope 给的抓屏进程筛（每次连接单独起抓屏进程的不筛）。
 // 各家的自检（UUCheck 等）拼上自己特有的几项（进程、控制端），事实由各家的系统部分收集
 import Foundation
 
@@ -22,8 +22,8 @@ public enum CaptureCheck {
         }
     }
 
-    /// 实际拿来核对的那一段：只认此刻的抓屏进程。远控一更新就换进程，更新前的远程不能替新版本作证
-    /// （正式运行也只认当前进程的推流记录，见 CaptureStreams.resumed）
+    /// 实际拿来核对的那一段：给了此刻的抓屏进程就只认它的。远控一更新就换进程，更新前的远程不能替新版本作证
+    /// （正式运行回看时也只认当前进程的推流记录，见 CaptureStreams.resumed）。每次连接单独起抓屏进程的不给，按回看时间认
     public struct Scope: Sendable {
         public let remote: RemoteIdentity
         public let source: CaptureSource
@@ -57,7 +57,7 @@ public enum CaptureCheck {
         var loss: String {
             switch self {
             case .presence(let fallback): "连接检测只剩\(fallback)，推的屏也认不出"
-            case .streamedDisplayOnly: "认不出推的屏，资源库刷新、面板与主屏判断会出错（连接检测不靠推流，不受影响）"
+            case .streamedDisplayOnly: "认不出推的屏，资源库刷新、面板与主屏判断会出错；连接检测不靠推流，不受影响"
             }
         }
     }
@@ -66,7 +66,7 @@ public enum CaptureCheck {
     public static func framework(linkers: [String], remote: RemoteIdentity, role: Role) -> RemoteCheck.Item {
         guard !linkers.isEmpty else {
             return RemoteCheck.Item(status: .fail, title: "推流框架",
-                        detail: "没有程序链接 \(frameworkName)：\(remote.logName) 可能换了抓屏方式，推流日志会消失：\(role.loss)")
+                        detail: "没有程序链接 \(frameworkName)：\(remote.logName) 可能换了抓屏方式，推流日志会消失，\(role.loss)")
         }
         return RemoteCheck.Item(status: .ok, title: "推流框架", detail: "\(frameworkName)：\(linkers.joined(separator: "、"))")
     }

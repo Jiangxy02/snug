@@ -26,7 +26,7 @@ ToDesk 的适配器，接入方式见 [接入新的远控](../README.md)，核�
 | 信号 | 来源 |
 | :--- | :--- |
 | 会话进程 | 进程表里可执行文件名为 `ToDesk_Session` 的进程（`ProcessTable.pid(executableName:)`；认注入事件也按这个名字） |
-| 推流事件 | 系统日志中 `ToDesk_Session` 每路抓屏流的开推、停止与释放，以及所推的屏。解析、推流表、监听与 UU远程、连连控 共用（`CaptureLog`、`CaptureStreams`、`CaptureLogWatcher`）。声音不走 ScreenCaptureKit（ToDesk 装了自己的音频驱动 `ToDeskOutputDriver`），每路流只登记画面，按「每路流都推画面」处理（`.withPicture`） |
+| 推流事件 | 系统日志中 `ToDesk_Session` 每路抓屏流的开推、停止与释放，以及所推的屏。解析、推流表、监听与 UU远程、连连控 共用（`CaptureLog`、`CaptureStreams`、`CaptureLogWatcher`）。声音不走 ScreenCaptureKit（ToDesk 装了自己的音频驱动 `ToDeskOutputDriver`），每路流只登记画面，抓屏方式声明为没有单独的声音流（`.noSeparateStream`） |
 
 - **在场只看会话进程**：进入桌面才起，断开后约 1 秒退出；手机切到后台、ToDesk 还留着会话时它也在，回来接着看，Snug 的屏跟着留着。文件传输不起会话进程
 - **推流只认推的屏**：推流监听按进程名收会话进程打的推流记录，回看只认此刻会话进程的；它每次连接都换一个，进程退出时推流状态清空（崩溃时也不会留下一路永远「在推」的流）
