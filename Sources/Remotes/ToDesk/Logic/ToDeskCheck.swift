@@ -1,6 +1,6 @@
 // ToDesk 兼容自检（snug dev remote-check todesk → Snug --check-remote todesk）：ToDesk 一更新，把 Snug 依赖它的几处逐项核对，出一份报告。
 // 这里只做判定，事实由系统部分（RemoteToDeskSystem 的 ToDeskCheckRun）收集。推流框架、推流日志、推流屏几项
-// 走 ScreenCaptureKit 的远控共用（CaptureCheck），这里拼上会话进程一项。连接检测靠会话进程、不靠推流，共用的「连接检测」一项不适用。
+// 走 ScreenCaptureKit 的远控共用（CaptureCheck），这里拼上会话进程一项。推流只认推的屏（连接检测靠会话进程），共用的「连接检测」一项不适用。
 // 只看日志、不碰 ToDesk，所以要先用手机照常连一次，再回看
 import Foundation
 import SnugCore
@@ -8,9 +8,6 @@ import SnugCore
 package enum ToDeskCheck {
     /// 最近一次核对过（自检无问题、手机实测无误）的 ToDesk 版本，报告里拿它对照。核对完新版本后改这里
     package static let verifiedVersion = "5.5.0.0"
-    /// 推流信号没了还剩哪一路：连接检测本来就只靠它，推流只认推的屏
-    static let fallback = "会话进程"
-
     /// 系统部分（ToDeskCheckRun）收集到的事实
     package struct Facts: Sendable {
         package var hours: Int
@@ -45,13 +42,14 @@ package enum ToDeskCheck {
     package static func evaluate(_ facts: Facts) -> [RemoteCheck.Item] {
         let remote = ToDeskRemote.identity
         guard let version = facts.version else { return [RemoteCheck.notInstalled(remote, bundleID: ToDeskRemote.bundleID)] }
-        // 会话进程每次连接都换一个：回看时间内各次连接的推流记录都认，不按此刻的进程筛
+        // 会话进程每次连接都换一个：回看时间内各次连接的推流记录都认，不按此刻的进程筛。
+        // 核对范围因此不随 ToDesk 更新重置，更新前的远程也算在内：更新后先连一次再跑（版本一项写着上次核对的版本）
         let scope = CaptureCheck.Scope(remote: remote, source: ToDeskRemote.capture, process: nil, capture: facts.capture,
                                        snugLog: facts.snugLog, since: facts.since, hours: facts.hours, onlineSnugDisplays: facts.onlineSnugDisplays)
         var items = [RemoteCheck.installed(remote, version: version, verified: verifiedVersion, scope: scope.window)]
         items.append(sessionProcess(facts))
-        items.append(CaptureCheck.framework(linkers: facts.captureLinkers, remote: remote))
-        items += CaptureCheck.capture(scope, fallback: fallback)
+        items.append(CaptureCheck.framework(linkers: facts.captureLinkers, remote: remote, role: .streamedDisplayOnly))
+        items += CaptureCheck.capture(scope, role: .streamedDisplayOnly)
         return items
     }
 

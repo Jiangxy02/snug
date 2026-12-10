@@ -1,21 +1,21 @@
 // 推流日志：远控用 ScreenCaptureKit 抓屏时，ScreenCaptureKit 在抓屏的进程里打的几类调试日志（屏的描述、抓屏流的登记输出、开推、停、释放）。
-// 走 ScreenCaptureKit 的远控打的都是这一种，各家只差哪个进程在抓、声音走哪一路（CaptureSource）。
+// 走 ScreenCaptureKit 的远控打的都是这一种，各家只差哪个进程在抓、有没有单独的声音流（CaptureSource）。
 // 解析在这里，推流表在 CaptureStreams，盯日志的子进程在系统层的 CaptureLogWatcher。
 // 这些行不是公开接口，所以只认几条稳定的关键字，认不出的行一律忽略。格式变了，认不出开始事件时推流信号缺席，
 // 停止和释放都认不出时推流会一直显示在进行，后果见 ConnectionTracker。
 // ScreenCaptureKit 自己停流时还会打一句不带地址的「Stopping stream due to」，紧跟着每路流都有带地址的停止（2026-11-12 四次都是），不另外认
 import Foundation
 
-/// 一家远控的声音走哪一路抓屏流：决定哪几路流推的是用户在看的屏
+/// 一家远控有没有另起一路只传声音的抓屏流：决定哪几路流推的是用户在看的屏
 public enum CaptureAudio: Equatable, Sendable {
     /// 另起一路只为传声音，挂在主屏上，不是用户在看的屏（UU远程：远程开头紧跟画面起一路，推到远程结束）
     case separateStream
     /// 没有单独的声音流，每路流都推画面
     /// （连连控每路同时登记画面和声音输出；ToDesk 只登记画面，声音不走 ScreenCaptureKit）
-    case withPicture
+    case noSeparateStream
 }
 
-/// 一家远控怎么抓屏：哪个进程在抓（日志按它过滤，回看只认它此刻的进程号），声音走哪一路
+/// 一家远控怎么抓屏：哪个进程在抓（日志按它过滤，回看只认它此刻的进程号），有没有单独的声音流
 public struct CaptureSource: Equatable, Sendable {
     /// 抓屏进程的可执行文件名，也是日志里的进程名
     public let process: String

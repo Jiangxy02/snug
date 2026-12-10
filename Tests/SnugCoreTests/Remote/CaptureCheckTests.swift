@@ -14,7 +14,7 @@ private func snugLog(_ lines: [String]) -> [String] {
 }
 
 private func scope(_ records: [CaptureLogRecord]?, log: [String] = [], process: CaptureCheck.Process? = nil,
-                   audio: CaptureAudio = .withPicture) -> CaptureCheck.Scope {
+                   audio: CaptureAudio = .noSeparateStream) -> CaptureCheck.Scope {
     CaptureCheck.Scope(remote: fakeRemote, source: CaptureSource(process: "Recorder", audio: audio), process: process, capture: records, snugLog: snugLog(log), since: since, hours: 4,
                        onlineSnugDisplays: [])
 }
@@ -25,10 +25,16 @@ private func item(_ title: String, in items: [RemoteCheck.Item]) -> RemoteCheck.
 
 @Suite("推流自检 CaptureCheck")
 struct CaptureCheckTests {
-    @Test("推流框架：没有程序链接 ScreenCaptureKit 不通过，有就列出来")
+    @Test("推流框架：没有程序链接 ScreenCaptureKit 不通过，按推流在这家管什么讲后果；有就列出来")
     func framework() {
-        #expect(CaptureCheck.framework(linkers: [], remote: fakeRemote).status == .fail)
-        #expect(CaptureCheck.framework(linkers: ["Contents/MacOS/Recorder"], remote: fakeRemote).detail == "ScreenCaptureKit：Contents/MacOS/Recorder")
+        let presence = CaptureCheck.framework(linkers: [], remote: fakeRemote, role: .presence(fallback: "浮窗"))
+        #expect(presence.status == .fail)
+        #expect(presence.detail.contains("连接检测只剩浮窗"))
+        let displayOnly = CaptureCheck.framework(linkers: [], remote: fakeRemote, role: .streamedDisplayOnly)
+        #expect(displayOnly.status == .fail)
+        #expect(displayOnly.detail.contains("认不出推的屏") && !displayOnly.detail.contains("连接检测只剩"))
+        #expect(CaptureCheck.framework(linkers: ["Contents/MacOS/Recorder"], remote: fakeRemote, role: .streamedDisplayOnly).detail
+                == "ScreenCaptureKit：Contents/MacOS/Recorder")
     }
 
     @Test("推流日志：Snug 记到的远程对得上推流开始才通过；只认此刻的抓屏进程，核对范围从它启动时算")
@@ -40,26 +46,26 @@ struct CaptureCheckTests {
             CaptureLogRecord(date: start + 30, event: .captureStopped(stream: 1), processID: 100),
         ]
         let log = ["检测到 甲 连入（overlay=否 capture=是 距上次在场 0.00s）", "会话：开始（控制端 读不到名字）"]
-        let items = CaptureCheck.capture(scope(records, log: log), fallback: "浮窗")
+        let items = CaptureCheck.capture(scope(records, log: log), role: .presence(fallback: "浮窗"))
         #expect(item("推流日志", in: items)?.detail == "推流开始 1 次、停止 1 次；Snug 记到的 1 次远程都对得上")
         #expect(item("推流屏", in: items)?.status == .info)   // Snug 日志里没建过屏：推的不是 Snug 的屏
         // 抓屏进程换过（200 在核对起点之后启动）：100 打的不算，范围从 200 启动时算
         let restarted = scope(records, log: log, process: CaptureCheck.Process(pid: 200, start: since + 3600))
         #expect(restarted.window.hasPrefix("Recorder "))
-        #expect(item("推流日志", in: CaptureCheck.capture(restarted, fallback: "浮窗"))?.status == .warn)
+        #expect(item("推流日志", in: CaptureCheck.capture(restarted, role: .presence(fallback: "浮窗")))?.status == .warn)
     }
 
-    @Test("推流屏：声音另走一路的才要求认出声音流；和画面同一路的不要求")
+    @Test("推流屏：声音另走一路的才要求认出声音流；没有单独声音流的不要求")
     func soundStream() {
         let records = [
             CaptureLogRecord(date: since + 60, event: .displayDescribed(1)),
             CaptureLogRecord(date: since + 60.1, event: .captureStarted(stream: 1)),
         ]
-        let separate = item("推流屏", in: CaptureCheck.capture(scope(records, audio: .separateStream), fallback: "x"))
+        let separate = item("推流屏", in: CaptureCheck.capture(scope(records, audio: .separateStream), role: .presence(fallback: "x")))
         #expect(separate?.status == .warn)
         #expect(separate?.detail.hasSuffix("（甲 关了声音时也会这样）") == true)
-        #expect(item("推流屏", in: CaptureCheck.capture(scope(records), fallback: "x"))?.status == .info)
-        #expect(item("推流日志", in: CaptureCheck.capture(scope(nil), fallback: "x"))?.status == .warn)
+        #expect(item("推流屏", in: CaptureCheck.capture(scope(records), role: .presence(fallback: "x")))?.status == .info)
+        #expect(item("推流日志", in: CaptureCheck.capture(scope(nil), role: .presence(fallback: "x")))?.status == .warn)
     }
 
     @Test("读回信号快照里的 overlay、capture 两项；别的项夹在中间也行，写法对不上为 nil")

@@ -64,11 +64,21 @@ struct ToDeskCheckTests {
         #expect(item("会话进程", in: items)?.status == .fail)
     }
 
-    @Test("推流日志认不出推流开始：不通过，点名连接检测还剩会话进程；不出共用的「连接检测」一项（ToDesk 连接检测不靠推流）")
-    func captureUnrecognized() {
+    @Test("推流日志认不出推流开始：不通过，讲明丢的是推的屏、连接检测不受影响；不出共用的「连接检测」一项（ToDesk 连接检测不靠推流）")
+    func captureUnrecognized() throws {
         let items = ToDeskCheck.evaluate(facts(capture: []))
-        #expect(item("推流日志", in: items)?.status == .fail)
-        #expect(item("推流日志", in: items)?.detail.contains(ToDeskCheck.fallback) == true)
+        let log = try #require(item("推流日志", in: items))
+        #expect(log.status == .fail)
+        #expect(log.detail.contains("认不出推的屏") && log.detail.contains("连接检测不靠推流") && !log.detail.contains("连接检测只剩"))
         #expect(item("连接检测", in: items) == nil)
+    }
+
+    @Test("没有程序链接 ScreenCaptureKit：不通过，讲明丢的是推的屏、连接检测不受影响")
+    func frameworkMissing() throws {
+        var f = facts(capture: try ToDeskFixtures.records("1845"))
+        f.captureLinkers = []
+        let framework = try #require(item("推流框架", in: ToDeskCheck.evaluate(f)))
+        #expect(framework.status == .fail)
+        #expect(framework.detail.contains("认不出推的屏") && !framework.detail.contains("连接检测只剩"))
     }
 }

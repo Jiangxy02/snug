@@ -88,6 +88,11 @@ public struct CaptureStreams: Sendable {
         streams.values.contains { $0.alive(at: now) }
     }
 
+    /// 有没有开推后一直没停的流：正常收尾都先停流，抓屏进程这时退出多半是崩溃了
+    public var hasUnstoppedStream: Bool {
+        streams.values.contains { $0.stopped == nil }
+    }
+
     /// 此刻在推的屏：最近开推的那路画面推的屏。没在推、只剩另走的声音流、开推前没看到屏的描述时为 nil
     public func streamingDisplay(at now: Date) -> DisplayID? {
         streams.values.filter { $0.alive(at: now) && carriesPicture($0) }.max { $0.started < $1.started }?.display
@@ -104,7 +109,7 @@ public struct CaptureStreams: Sendable {
     }
 
     private func carriesPicture(_ stream: Stream) -> Bool {
-        audio == .withPicture || !stream.sound
+        audio == .noSeparateStream || !stream.sound
     }
 
     /// 日志监听（重新）启动时：先按时间回放启动前的日志（有的流整次远程只开推一次，不回放就以为没在推），

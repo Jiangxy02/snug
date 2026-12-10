@@ -37,7 +37,7 @@ struct AskLinkCaptureLogTests {
         #expect(s["02:36:35.300"]?.active == false)
     }
 
-    @Test("每路流都登记了声音输出：声音另走一路的读法会认不出推的屏（所以连连控声明和画面同一路）")
+    @Test("每路流都登记了声音输出：声音另走一路的读法会认不出推的屏（所以连连控声明没有单独的声音流）")
     func soundRidesWithPicture() throws {
         var separate = CaptureStreams(audio: .separateStream)
         for record in try AskLinkFixtures.records("0225") where record.date < AskLinkFixtures.ts("02:27:30.000") { separate.apply(record) }

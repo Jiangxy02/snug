@@ -37,7 +37,7 @@ private func item(_ title: String, in items: [RemoteCheck.Item]) -> RemoteCheck.
 
 @Suite("连连控兼容自检 AskLinkCheck")
 struct AskLinkCheckTests {
-    @Test("一切照旧：没有问题，切到 Snug 的屏认得出（和画面同一路的声音不要求另认）")
+    @Test("一切照旧：没有问题，切到 Snug 的屏认得出（没有单独的声音流，不要求另认）")
     func healthy() throws {
         let items = AskLinkCheck.evaluate(facts(capture: try AskLinkFixtures.records("0225")))
         #expect(items.allSatisfy { $0.status == .ok || $0.status == .info }, "\(items.map { "\($0.title) \($0.status) \($0.detail)" })")

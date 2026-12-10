@@ -1,4 +1,5 @@
-// 走 ScreenCaptureKit 的远控共用的兼容自检条目：推流框架、推流日志、推流屏、连接检测（UU远程、连连控）。
+// 走 ScreenCaptureKit 的远控共用的兼容自检条目：推流框架、推流日志、推流屏；推流参与判在场的，另有连接检测一项。
+// 推流参与判在场：UU远程、连连控。只认推的屏：ToDesk
 // 推流日志用正式运行的那套解析和推流表（CaptureLog、CaptureStreams）回放，查的就是发出去的逻辑；只认此刻的抓屏进程打的。
 // 各家的自检（UUCheck 等）拼上自己特有的几项（进程、控制端），事实由各家的系统部分收集
 import Foundation
@@ -46,17 +47,32 @@ public enum CaptureCheck {
         }
     }
 
+    /// 推流信号在这家管什么：推流认不出时，报告据此讲丢了什么
+    public enum Role: Sendable {
+        /// 判在场的一路；fallback：推流没了还剩哪几路（「提示窗口与控制端表格」）
+        case presence(fallback: String)
+        /// 只认推的屏，判在场另有信号
+        case streamedDisplayOnly
+
+        var loss: String {
+            switch self {
+            case .presence(let fallback): "连接检测只剩\(fallback)，推的屏也认不出"
+            case .streamedDisplayOnly: "认不出推的屏，资源库刷新、面板与主屏判断会出错（连接检测不靠推流，不受影响）"
+            }
+        }
+    }
+
     /// 抓屏进程还链不链 ScreenCaptureKit。linkers：链接它的程序（包内路径）
-    public static func framework(linkers: [String], remote: RemoteIdentity) -> RemoteCheck.Item {
+    public static func framework(linkers: [String], remote: RemoteIdentity, role: Role) -> RemoteCheck.Item {
         guard !linkers.isEmpty else {
             return RemoteCheck.Item(status: .fail, title: "推流框架",
-                        detail: "没有程序链接 \(frameworkName)：\(remote.logName) 可能换了抓屏方式，推流日志会消失，连接检测与推流屏判断随之失效")
+                        detail: "没有程序链接 \(frameworkName)：\(remote.logName) 可能换了抓屏方式，推流日志会消失：\(role.loss)")
         }
         return RemoteCheck.Item(status: .ok, title: "推流框架", detail: "\(frameworkName)：\(linkers.joined(separator: "、"))")
     }
 
-    /// 推流日志能不能认出推流的开始，以及推的是哪块屏。fallback：推流信号没了还剩哪几路（「提示窗口与控制端表格」）
-    public static func capture(_ scope: Scope, fallback: String) -> [RemoteCheck.Item] {
+    /// 推流日志能不能认出推流的开始，以及推的是哪块屏
+    public static func capture(_ scope: Scope, role: Role) -> [RemoteCheck.Item] {
         let remote = scope.remote, audio = scope.source.audio
         guard let records = scope.capture else {
             return [RemoteCheck.Item(status: .warn, title: "推流日志", detail: "读不出系统日志（log show 失败），推流相关各项无从核对")]
@@ -79,7 +95,7 @@ public enum CaptureCheck {
             return sessions.isEmpty
                 ? [RemoteCheck.Item(status: .warn, title: "推流日志", detail: "\(scope.window)没有远程，无从核对：用手机连一次（切到 Snug 的屏）再跑")]
                 : [RemoteCheck.Item(status: .fail, title: "推流日志",
-                        detail: "Snug 记到 \(sessions.count) 次远程，\(remote.logName) 日志里却没有一次可认的推流开始：写法可能变了，连接检测只剩\(fallback)（原始日志见取证材料）")]
+                        detail: "Snug 记到 \(sessions.count) 次远程，\(remote.logName) 日志里却没有一次可认的推流开始：写法可能变了，\(role.loss)（原始日志见取证材料）")]
         }
         let matched = sessions.filter { s in starts.contains { abs($0.date.timeIntervalSince(s)) <= matchWindow } }.count
         let counts = "推流开始 \(starts.count) 次、停止 \(stops) 次"
@@ -113,7 +129,7 @@ public enum CaptureCheck {
     /// 从信号快照读回的两路：覆盖窗口在不在屏、在不在推流（nil = 日志监听没就绪）
     public typealias Signals = (overlay: Bool, capture: Bool?)
 
-    /// 读回信号快照里的「overlay=是/否」「capture=是/否/未知」两项。走 ScreenCaptureKit 的远控的信号快照都这么写这两项
+    /// 读回信号快照里的「overlay=是/否」「capture=是/否/未知」两项。推流参与判在场的远控的信号快照都这么写这两项
     /// （UUSignals、AskLinkSignals 的 description，各有往返测试守着）；写法对不上为 nil
     public static func signals(in evidence: String) -> Signals? {
         guard let overlay = field("overlay=", in: evidence), let capture = field("capture=", in: evidence),

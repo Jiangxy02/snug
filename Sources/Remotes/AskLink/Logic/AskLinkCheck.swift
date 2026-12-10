@@ -51,8 +51,8 @@ package enum AskLinkCheck {
                                        snugLog: facts.snugLog, since: facts.since, hours: facts.hours, onlineSnugDisplays: facts.onlineSnugDisplays)
         var items = [RemoteCheck.installed(remote, version: version, verified: verifiedVersion, scope: scope.window)]
         items.append(process(facts))
-        items.append(CaptureCheck.framework(linkers: facts.captureLinkers, remote: remote))
-        items += CaptureCheck.capture(scope, fallback: fallback)
+        items.append(CaptureCheck.framework(linkers: facts.captureLinkers, remote: remote, role: .presence(fallback: fallback)))
+        items += CaptureCheck.capture(scope, role: .presence(fallback: fallback))
         if let item = CaptureCheck.detection(scope, overlay: "浮窗", fallback: fallback) { items.append(item) }
         return items
     }

@@ -10,7 +10,7 @@ package enum AskLinkRemote {
     /// 也有被远程却不出浮窗的时候（2026-11-30 真机那次），所以只作推流之外的补充
     package static let overlayLayer = 3
     /// 一路流同时登记画面和声音输出（2026-11-30）
-    package static let capture = CaptureSource(process: process, audio: .withPicture)
+    package static let capture = CaptureSource(process: process, audio: .noSeparateStream)
 
     /// 画面区域：铺满整块屏（12-05 安卓模拟器实测，会话中状态栏、导航栏都藏起来，横竖都撑满宽或高；iOS 未测）
     package static let viewport = RemoteViewport.fullScreen

@@ -7,7 +7,7 @@ package enum ToDeskRemote {
     /// 会话进程：在场、推流、注入的鼠标事件都按它认（可执行文件名）
     package static let sessionProcess = "ToDesk_Session"
     /// 每路流只登记画面输出：声音走 ToDesk 自己的音频驱动，不走 ScreenCaptureKit（2026-12-09）
-    package static let capture = CaptureSource(process: sessionProcess, audio: .withPicture)
+    package static let capture = CaptureSource(process: sessionProcess, audio: .noSeparateStream)
 
     /// 画面区域：只让开灵动岛、状态栏那一侧 62 点：横拿让左侧（12-09 iPhone 17 Pro Max 校准屏实测 186 像素；安卓模拟器约 52 点，
     /// 按 iPhone 定，安卓上多出一道窄边）。竖拿让顶上同样一条，不声明：比 2:1 长的手机扣完照样夹到 2:1，和不扣一样（同 CrossDesk、RustDesk）

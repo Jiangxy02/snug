@@ -60,13 +60,15 @@ public final class CaptureLogWatcher {
     }
 
     /// 抓屏进程换了（或没了），旧的推流状态作废：崩溃的进程不留停流日志，它开的流不清掉会一直算在推。
-    /// 每次连接单独起抓屏进程的远控，进程退出是常事；换成另一个进程（远控重启、更新）才值得警告
+    /// 流都停过再退出是正常收尾（每次连接单独起抓屏进程的远控，每次断开都这样），记 info；还有流没停就退出、一拍内换了进程，记 warn
     private func noteProcess() {
         let pid = currentProcess()
         guard pid != processID else { return }
         if let old = processID {
             if let pid {
                 Log.warn("\(source.process) 进程变了（\(old) → \(pid)），推流状态重来")
+            } else if streams.hasUnstoppedStream {
+                Log.warn("\(source.process) 进程 \(old) 退出时还有流没停（多半崩溃了），推流状态清空")
             } else {
                 Log.info("\(source.process) 进程 \(old) 退出了，推流状态清空")
             }
@@ -117,7 +119,6 @@ public final class CaptureLogWatcher {
         launchedAt = Date()
         streams = CaptureStreams(audio: source.audio)
         buffered = []
-        processID = currentProcess()
         Log.info("\(remote) 推流日志监听已启动（log pid \(p.processIdentifier)\(failures > 0 ? "，第 \(failures) 次重启" : "")），回看 \(Self.replayWindow)")
         replay(generation: gen)
     }
@@ -155,6 +156,9 @@ public final class CaptureLogWatcher {
     private func finishReplay(_ history: [CaptureLogRecord]?, generation gen: Int) {
         guard gen == generation, let live = buffered else { return }
         buffered = nil
+        // 按回看做完这一刻的进程筛：回看要一两秒，这期间抓屏进程可能换了（每次连接单独起的远控刚好连上），
+        // 按启动时的进程筛会把新进程的开推丢掉（它在回看里被筛掉，实时那份又因早于回看末尾被去重）
+        processID = currentProcess()
         streams = CaptureStreams.resumed(history: history ?? [], live: live, process: processID, audio: source.audio)
         let now = Date()
         let summary = streams.isActive(at: now)

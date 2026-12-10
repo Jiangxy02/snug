@@ -5,7 +5,7 @@ import Testing
 // 推流日志的解析和推流表，用假的抓屏进程 Recorder。各家远控的真实日志回放在各自的测试里（Tests/Remotes/*）
 
 private let separate = CaptureSource(process: "Recorder", audio: .separateStream)
-private let together = CaptureSource(process: "Recorder", audio: .withPicture)
+private let together = CaptureSource(process: "Recorder", audio: .noSeparateStream)
 
 private func ts(_ s: String) -> Date {
     let f = DateFormatter()
@@ -130,10 +130,10 @@ struct CaptureLogTests {
         #expect(s.streamingDisplay(at: ts("22:57:30.000")) == nil)
     }
 
-    @Test("声音和画面同一路时，带声音的流就是画面：连上推主屏 1，切屏先停旧的、0.44 秒后开新的，一直算在推、认出新屏")
+    @Test("没有单独的声音流时（声音和画面同一路），带声音的流就是画面：连上推主屏 1，切屏先停旧的、0.44 秒后开新的，一直算在推、认出新屏")
     func soundWithPicture() {
         // 形态取自 2026-11-30 01:55:27 的真实日志：每路流都登记画面和声音输出
-        var s = CaptureStreams(audio: .withPicture)
+        var s = CaptureStreams(audio: .noSeparateStream)
         s.feed(together, [("01:54:53.400000", scDisplay(1)), ("01:54:53.400100", scDisplay(5)), ("01:54:53.410000", scDisplay(1)),
                           ("01:54:53.420000", addOutput(0x1, type: 0)), ("01:54:53.420100", addOutput(0x1, type: 1)), ("01:54:53.430000", startCapture(0x1))])
         #expect(s.streamingDisplay(at: ts("01:55:00.000")) == 1)
@@ -153,7 +153,7 @@ struct CaptureLogTests {
     func listedAtStart() {
         // 形态取自 2026-11-30 02:27–02:29 的真实日志：连上时列 54、1、5；会话中加了 55，切屏时列出来了，控制端的列表却没变
         let start = ts("02:27:17.000")
-        var s = CaptureStreams(audio: .withPicture)
+        var s = CaptureStreams(audio: .noSeparateStream)
         #expect(s.listedAtStart(at: start) == nil)
         s.feed(start, [(0.421, .displayDescribed(54)), (0.421, .displayDescribed(1)), (0.421, .displayDescribed(5)),
                        (0.427, .displayDescribed(1)), (0.465, .captureStarted(stream: 1))])
@@ -172,7 +172,7 @@ struct CaptureLogTests {
     @Test("开头那次开推比回看的范围还早（没看到列屏）：不知道列了哪些")
     func listedUnknownWithoutEnumeration() {
         let start = ts("02:00:00.000")
-        var s = CaptureStreams(audio: .withPicture)
+        var s = CaptureStreams(audio: .noSeparateStream)
         s.feed(start, [(0, .captureStarted(stream: 1))])
         #expect(s.isActive(at: start + 1))
         #expect(s.listedAtStart(at: start + 1) == nil)
@@ -182,7 +182,7 @@ struct CaptureLogTests {
     func listedUnknownWhenJoinedMidRun() {
         // 形状取自连连控夹具 0225 的开头：先停掉回看之前开的流，列一遍屏，0.47 秒后开推
         let start = ts("02:26:11.481")
-        var s = CaptureStreams(audio: .withPicture)
+        var s = CaptureStreams(audio: .noSeparateStream)
         s.feed(start, [(0, .captureStopped(stream: 9)), (0.3, .displayDescribed(54)), (0.3, .displayDescribed(1)),
                        (0.3, .displayDescribed(5)), (0.35, .displayDescribed(5)), (0.47, .captureStarted(stream: 1))])
         #expect(s.isActive(at: start + 1) && s.streamingDisplay(at: start + 1) == 5)
@@ -216,6 +216,19 @@ struct CaptureLogTests {
         s.feed(start, [(0, .displayDescribed(32)), (0.1, .captureStarted(stream: 1)), (10, .released(stream: 1))])
         #expect(s.isActive(at: start + 12.9))
         #expect(!s.isActive(at: start + 13.1))
+    }
+
+    @Test("有没有开推后一直没停的流：开推后有，停或释放之后没有（正常收尾先停流；抓屏进程这时退出算崩溃）")
+    func unstoppedStream() {
+        let start = ts("21:00:00.000")
+        var s = CaptureStreams(audio: .noSeparateStream)
+        #expect(!s.hasUnstoppedStream)
+        s.feed(start, [(0, .displayDescribed(1)), (0.1, .captureStarted(stream: 1))])
+        #expect(s.hasUnstoppedStream)
+        s.feed(start, [(5, .captureStopped(stream: 1))])
+        #expect(!s.hasUnstoppedStream)
+        s.feed(start, [(6, .captureStarted(stream: 2)), (9, .released(stream: 2))])
+        #expect(!s.hasUnstoppedStream)
     }
 
     @Test("换手接管（V12）：前一台的两路停掉 0.6～0.7 秒后新的一台起推流，一直算推流中；新的一台推的是它开推前描述的屏（主屏）")
@@ -262,7 +275,7 @@ struct CaptureLogTests {
         ]
         let later = d + 600
         func resumed(_ history: [CaptureLogRecord], _ process: pid_t?) -> Bool {
-            CaptureStreams.resumed(history: history, live: [], process: process, audio: .withPicture).isActive(at: later)
+            CaptureStreams.resumed(history: history, live: [], process: process, audio: .noSeparateStream).isActive(at: later)
         }
         #expect(!resumed(crashed, 200))
         #expect(!resumed(crashed, nil))
