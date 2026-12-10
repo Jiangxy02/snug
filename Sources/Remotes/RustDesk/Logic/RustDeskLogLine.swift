@@ -1,4 +1,4 @@
-// RustDesk 被控端日志里 Snug 认的几句（源码依据 1.5.3）。日志在 ~/Library/Logs/RustDesk/，装了服务的在 server/ 下（目录按进程参数命名，
+// RustDesk 被控端日志里 Snug 认的几句（源码依据 1.5.5，这几句从 1.5.3 起没变）。日志在 ~/Library/Logs/RustDesk/，装了服务的在 server/ 下（目录按进程参数命名，
 // src/core_main.rs）；正在写的是 RustDesk_rCURRENT.log，满 16MB 或过一天改名加时间戳、再开新的（hbb_common src/lib.rs）。
 // 级别写死 debug、每行直接写盘，所以 DEBUG 行也一定有、不晚到。
 // 一行：[yyyy-MM-dd HH:mm:ss.ffffff ±hh:mm] 级别 [源文件:行] 内容。时间带时区，读出来就是时刻。
@@ -8,6 +8,8 @@ import SnugCore
 
 package struct RustDeskLogLine: Equatable, Sendable {
     package enum Event: Equatable, Sendable {
+        /// 跑被控端的进程起来了：开主 IPC 时打这一句（src/ipc.rs 的 start），每个进程一次。之前记的推流都作废：退出、崩溃时来不及打停推
+        case serverStarted
         /// 开推第 monitor 块屏（src/server/video_service.rs 的 Raii::new）
         case streamStarted(monitor: Int)
         /// 停推（Raii 释放）：断开、换屏、显示器变了重开都会打
@@ -20,14 +22,19 @@ package struct RustDeskLogLine: Equatable, Sendable {
     package var date: Date
     package var event: Event
 
-    /// 认的几句的固定写法。前两句的屏名是 monitor 加序号（get_service_name），摄像头那路是 camera，不认
+    /// 认的几句的固定写法。开推、停推的屏名是 monitor 加序号（get_service_name），摄像头那路是 camera，不认；
+    /// 被控端起来那句的「ipc」后面是 IPC 的名字，主 IPC 为空，ipc_url 之类不认
+    static let serverStarted = "Started ipc server at path: "
     static let streamStarted = "new video service: monitor"
     static let streamStopped = "stop video service: monitor"
     static let streamDisplay = "#displays="
     static let displayName = ", name:"
     static let currentMonitor = ", current="
-    /// 自检拿它们去 RustDesk 的程序里找（格式串在程序里是断开的几段），找不到就是改了写法
-    package static let phrases = ["new video service: ", "stop video service: ", streamDisplay, currentMonitor, displayName]
+    /// 自检拿它们去 RustDesk 的程序里找（格式串在程序里是断开的几段），找不到就是改了写法。
+    /// 判在场靠的几句：开推、停推、被控端起来
+    package static let sessionPhrases = ["new video service: ", "stop video service: ", "Started ipc", " server at path: "]
+    /// 认推流屏靠的几句
+    package static let displayPhrases = [streamDisplay, currentMonitor, displayName]
 
     /// 认不出的行（别的句子、没写完的半行）为 nil
     package init?(_ line: Substring) {
@@ -44,6 +51,7 @@ package struct RustDeskLogLine: Equatable, Sendable {
     }
 
     private static func event(_ rest: Substring) -> Event? {
+        if rest.contains(serverStarted) { return .serverStarted }
         if let monitor = number(after: streamStarted, in: rest) { return .streamStarted(monitor: monitor) }
         if let monitor = number(after: streamStopped, in: rest) { return .streamStopped(monitor: monitor) }
         if rest.contains(streamDisplay), let monitor = number(after: currentMonitor, in: rest),

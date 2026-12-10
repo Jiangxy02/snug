@@ -6,7 +6,7 @@ import Foundation
 enum RustDeskLogs {
     static let directory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/RustDesk")
     static let directories = [directory, directory.appendingPathComponent("server")]
-    /// 正在写的那几份：运行时跟着读新追加的行（LogTail）
+    /// 正在写的那几份：运行时跟着读新追加的行（LogTail），头一次从头读整份
     static let current = directories.map { $0.appendingPathComponent("RustDesk_rCURRENT.log") }
 
     /// 自检回看：since 之后写过的几份（滚动出去的改名加了时间戳，RustDesk_r2026-12-03_07-13-53.log），原文按时间顺序拼起来。

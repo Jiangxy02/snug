@@ -34,9 +34,9 @@ let package = Package(
         .target(name: "RemoteAskLink", dependencies: ["SnugCore"], path: "Sources/Remotes/AskLink/Logic"),
         // 连连控：看进程和浮窗、盯推流日志（log 子进程）；--dump-remote、--check-remote 的实现
         .target(name: "RemoteAskLinkSystem", dependencies: ["RemoteAskLink", "SnugCore", "SnugSystem"], path: "Sources/Remotes/AskLink/System"),
-        // RustDesk：IPC 回的连接数判在场、手势整理（按键位置纠正、长按右键）、跟读被控端日志认推流屏、兼容自检的判定
+        // RustDesk：被控端日志的开推、停推判在场、手势整理（按键位置纠正、长按右键）、认推流屏、兼容自检的判定
         .target(name: "RemoteRustDesk", dependencies: ["SnugCore"], path: "Sources/Remotes/RustDesk/Logic"),
-        // RustDesk：问本机 IPC、读日志文件；--dump-remote、--check-remote 的实现
+        // RustDesk：跟读日志文件；--dump-remote、--check-remote 的实现
         .target(name: "RemoteRustDeskSystem", dependencies: ["RemoteRustDesk", "SnugCore", "SnugSystem"], path: "Sources/Remotes/RustDesk/System"),
         // ToDesk：会话进程判在场、抓屏方式（推流只认推的屏）、兼容自检的判定
         .target(name: "RemoteToDesk", dependencies: ["SnugCore"], path: "Sources/Remotes/ToDesk/Logic"),
