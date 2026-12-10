@@ -19,7 +19,8 @@ metadata:
 - **推流在这家管什么由自检声明**（`CaptureCheck.Role`）：判在场的一路（UU、连连控）还是只认推的屏（ToDesk），报告据此讲推流认不出的后果；推流进程退出时还有流没停才记 warn，流都停过的正常收尾记 info
 - **注入事件只按进程名认**（`InjectedEventSource.executableName`）：界面和注入同一个可执行文件的（RustDesk），查源码确认界面不发鼠标事件，照样按进程名认，不用记号
 - **补发原事件从监听回调的 proxy 发**（12-03）：远控在事件上写了 `eventSourceUserData` 的（RustDesk 写 100），拷贝上改不掉、打不上 Snug 的记号，从 session 层补发会被自己的监听当成新事件，闭环里无限循环。回调外只发 Snug 新建的事件。要看远控原样发了什么，在最近一条「手势翻译已开启」之后开 `snug dev lab events --head`（屏连上才建时每次远程都重开监听，常驻屏跨远程不重开）
-- **技术债（没做）**：UU 的 UURemoteServer 也是没有 bundle 的后台进程，仍按可执行文件名在系统应用列表里找（KVO 驱动），会不会像 ToDesk 那样漏报没验证，迁到 `ProcessTable` 要重做刷新方式；UU、连连控、ToDesk 三份推流类自检收集（`*CheckRun`）骨架几乎一样，可抽共用；系统层几处判断没有测试——`CaptureLogWatcher`（现在在 SnugSystem）退避重启、`ControllerReader` 结果新鲜度、`UUAccessibility` 环检测与节点上限、`TouchTap` 分派，要先抽成纯值类型
+- **各家自检的收集部分（`*CheckRun`）分开写**（主人 12-09 定）：UU、连连控、ToDesk 三份骨架相近，但各家要收的事实不同，没有理由论证是同一件事，按现在的架构分开最合理，不算技术债，别再提抽共用
+- **技术债（没做）**：UU 的 UURemoteServer 也是没有 bundle 的后台进程，仍按可执行文件名在系统应用列表里找（KVO 驱动）。UU 上一直好用、没出过 ToDesk 那种漏报，主人 12-09 定先保持现状，不为对齐去打破稳态，真出了漏报再迁 `ProcessTable`；系统层几处判断没有测试——`CaptureLogWatcher`（现在在 SnugSystem）退避重启、`ControllerReader` 结果新鲜度、`UUAccessibility` 环检测与节点上限、`TouchTap` 分派，要先抽成纯值类型
 
 **Why:** 社区接别家远控时，要能只看文档和契约测试就接进来，不碰核心。
 **How to apply:** 改连接判定、会话、手势、资源库时守住「核心不认识任何一家远控」；某家特有的进 `Sources/Remotes/<家>`，按 UU 实测标定、各家共用的值留在共用代码并注明出处。界面写法见 [[feedback-remotes-interchangeable]]。
