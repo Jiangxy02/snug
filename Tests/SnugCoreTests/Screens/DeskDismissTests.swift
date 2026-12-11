@@ -5,61 +5,6 @@ import Testing
 @Suite("一块屏的调度：在手机上退出这块屏")
 @MainActor
 struct DeskDismissTests {
-    @Test("每轮用该轮开始前的尺寸：普通桌面窗口在远程中被改窄，退出手机屏或断开后恢复")
-    func restoresEachSessionsWindowSizes() async throws {
-        let rig = try Rig()
-        let secondHome = CGRect(x: 60, y: 80, width: 1030, height: 710)
-        let narrow = CGRect(x: 200, y: 150, width: 480, height: 440)
-        for home in [finderHome, secondHome] {
-            rig.windows.setFrame(finder.key, home)
-            rig.desk.setRemote(true)
-            rig.desk.setWanted(true)
-            await rig.desk.idle()
-            rig.windows.setFrame(finder.key, narrow)
-            rig.timeline.advance(10)
-            if home == finderHome {
-                rig.desk.dismissScreen()
-                await rig.desk.idle()
-                #expect(rig.windows.window(finder.key)?.frame.size == home.size)
-            }
-            rig.desk.setWanted(false)
-            rig.desk.setRemote(false)
-            await rig.desk.idle()
-            #expect(rig.windows.window(finder.key)?.frame.size == home.size)
-        }
-    }
-
-    @Test("退出并还原一次后，定期显示器检查不会反复覆盖用户在桌面的调整")
-    func dismissedDoesNotKeepResizing() async throws {
-        let rig = try Rig()
-        rig.desk.setRemote(true)
-        await rig.ready()
-        rig.desk.dismissScreen()
-        await rig.desk.idle()
-        let resized = CGRect(x: 80, y: 90, width: 1100, height: 680)
-        rig.windows.setFrame(finder.key, resized)
-        rig.desk.settleDisplays()
-        await rig.desk.idle()
-        #expect(rig.windows.window(finder.key)?.frame == resized)
-    }
-
-    @Test("上次结束和下次连接同拍：已在桌面的窗口用新会话开始时的尺寸")
-    func distinctEpisodesInOneTick() async throws {
-        let rig = try Rig()
-        rig.desk.setRemote(true)
-        await rig.ready()
-        let resized = CGRect(x: 80, y: 90, width: 1100, height: 680)
-        rig.windows.setFrame(finder.key, resized)
-        rig.desk.setRemote(false)
-        rig.desk.setRemote(true)
-        await rig.desk.idle()
-        rig.windows.setFrame(finder.key, phoneArea)
-        rig.desk.setWanted(false)
-        rig.desk.setRemote(false)
-        await rig.desk.idle()
-        #expect(rig.windows.window(finder.key)?.frame.size == resized.size)
-    }
-
     @Test("退出手机屏：窗口放回原位、字号缩回，再撤屏；这次远程不再加")
     func dismiss() async throws {
         let rig = try Rig()

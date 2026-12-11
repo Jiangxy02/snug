@@ -70,8 +70,6 @@ public final class DeskSet {
     /// 要的屏（扣掉在手机上退出了的），按屏幕列表的顺序
     private var wishes: [ScreenWish] = []
     private var desks: [ScreenID: any Desk] = [:]
-    /// 只属于这次会话；短暂断开并重连时继续使用同一份。窗口新建或重新打开后有自己的编号。
-    private var sessionSizes: [WindowKey: CGSize]?
     private var recheckGeneration = 0
     private var pendingRecheck: Task<Void, Never>?
     /// 盯着退出、关窗请求的结果
@@ -214,10 +212,7 @@ public final class DeskSet {
             for desk in orderedDesks where desk.wanted { await desk.reclaimSwapped() }
         }
         for desk in busy { desk.end() }
-        if desks.isEmpty {
-            if !leaving.isEmpty && screens.isRemote && !state.dismissed.isEmpty { await restoreSessionSizes() }
-            forgetSession()
-        }
+        if desks.isEmpty { forgetSession() }
     }
 
     /// 换模式：先放回窗口（和撤屏一样：放不回去的账留着，下次启动再放），屏回到基准档，再换成另一种模式的 Desk。
@@ -613,21 +608,7 @@ public final class DeskSet {
 
     /// 远程在不在进行（会话层的结论）。远程结束后，远程中撤屏留下的永久配置要重写（settleDisplays）
     public func setRemote(_ on: Bool) {
-        guard screens.setRemote(on) else { return }
-        if on {
-            lane.run {
-                let frames = await self.windows.snapshot(excludingFullScreen: true)
-                let held = Set(self.desks.values.flatMap(\.held))
-                // 真正的新会话重新取桌面窗口尺寸。上一轮尚未归位、还放在虚拟屏上的窗口沿用旧账。
-                var sizes = self.sessionSizes?.filter { held.contains($0.key) } ?? [:]
-                for (key, frame) in frames where !held.contains(key) {
-                    let onDesktop = self.screens.screen(at: CGPoint(x: frame.midX, y: frame.midY)) == nil
-                    sizes[key] = onDesktop ? frame.size : self.sessionSizes?[key]
-                }
-                self.sessionSizes = sizes
-            }
-            return
-        }
+        guard screens.setRemote(on), !on else { return }
         lane.run { await self.endSession() }
         settleDisplays()
     }
@@ -643,27 +624,8 @@ public final class DeskSet {
             await clear(desk.id, "远程结束、屏留着，")
             await desk.matchWidth()
         }
-        if !screens.isRemote { await restoreSessionSizes() }
         for desk in desks.values { desk.setNotice(nil) }
         forgetSession()
-    }
-
-    /// 收尾的拓扑快照可能已经是远控期间的大小。等系统真正撤屏，再只校正同一普通窗口的尺寸。
-    /// 新开的、已关闭的、全屏或最小化的，以及还在常驻 Snug 屏上的窗口保持当前状态。
-    private func restoreSessionSizes() async {
-        guard let sizes = sessionSizes, !screens.awaitingRetirement else { return }
-        let ending = !screens.isRemote
-        let current = await windows.snapshot(excludingFullScreen: true)
-        if ending && screens.isRemote { return }
-        let held = Set(desks.values.flatMap(\.held))
-        var targets: [WindowKey: CGRect] = [:]
-        for (key, frame) in current {
-            guard let size = sizes[key], frame.size != size, !held.contains(key),
-                  screens.screen(at: CGPoint(x: frame.midX, y: frame.midY)) == nil else { continue }
-            targets[key] = CGRect(origin: frame.origin, size: size)
-        }
-        if !targets.isEmpty { await windows.restore(targets, except: []) }
-        if !screens.isRemote { sessionSizes = nil }
     }
 
     /// 这次远程的提示、没盯完的退出和关窗不带到下一次（App 照样在退，只是不再盯）
@@ -678,13 +640,7 @@ public final class DeskSet {
     public func settleDisplays() {
         if screens.owesRelease { lane.runCoalesced("parked") { await self.reconcile() } }
         guard screens.owesSettling else { return }
-        lane.runCoalesced("settle") {
-            let wasRetiring = self.screens.awaitingRetirement
-            await self.screens.settleDisplays()
-            if wasRetiring && (!self.screens.isRemote || (self.desks.isEmpty && !self.state.dismissed.isEmpty)) {
-                await self.restoreSessionSizes()
-            }
-        }
+        lane.runCoalesced("settle") { await self.screens.settleDisplays() }
     }
 
     /// 有辅助功能权限后调用：上次 Snug 没来得及放回去的窗口，按还原账一笔一笔放回去（触摸模式一块屏一笔，桌面模式挪过来的窗口一个一笔，

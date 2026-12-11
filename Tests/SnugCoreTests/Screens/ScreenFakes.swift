@@ -422,16 +422,16 @@ final class FakeWindows: WindowControl {
         return true
     }
 
-    /// 和真的一样只问窗口服务器：最小化、App 被隐藏、被 App 收起来的不在屏上，不算
+    /// 和真的一样只算屏上露着的：最小化、App 被隐藏、被 App 收起来的不算
     func windows(in area: CGRect) async -> [WindowKey: CGRect] {
         state.withLock { $0 }.filter { shown($0.value) && area.contains(CGPoint(x: $0.value.frame.midX, y: $0.value.frame.midY)) }
             .mapValues(\.frame)
     }
 
     /// 和真的一样走辅助功能：最小化的不拍，被 App 收起来的够不着
-    func snapshot(excludingFullScreen: Bool) async -> [WindowKey: CGRect] {
-        if !excludingFullScreen { journal.add("snapshot") }
-        return state.withLock { $0 }.filter { !$0.value.minimized && !$0.value.withdrawn && (!excludingFullScreen || !$0.value.fullScreen) }.mapValues(\.frame)
+    func snapshot() async -> [WindowKey: CGRect] {
+        journal.add("snapshot")
+        return state.withLock { $0 }.filter { !$0.value.minimized && !$0.value.withdrawn }.mapValues(\.frame)
     }
 
     func restore(_ snapshot: [WindowKey: CGRect], except: Set<WindowKey>) async {

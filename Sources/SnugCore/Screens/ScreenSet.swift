@@ -394,7 +394,6 @@ public final class ScreenSet {
     var isRemote: Bool { remote }
 
     /// 有没有善后要做：撤掉的屏还没下线，或远程中撤过屏、永久配置要重写
-    var awaitingRetirement: Bool { retiring != nil }
     var owesSettling: Bool { retiring != nil || persistOwed }
 
     /// 撤掉的屏真下线了，就放回窗口、设回别的屏；远程中撤过屏的，远程结束、屏都醒着时把别的屏此刻的模式写进永久配置

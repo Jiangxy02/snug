@@ -131,14 +131,13 @@ public final class WindowService: WindowControl {
         }
     }
 
-    public func snapshot(excludingFullScreen: Bool) async -> [WindowKey: CGRect] {
+    public func snapshot() async -> [WindowKey: CGRect] {
         let pids = await MainActor.run { AppService.regular().map(\.processIdentifier) }
         return await run {
             var frames: [WindowKey: CGRect] = [:]
             for pid in pids {
                 for element in AX.respondingWindows(pid: pid) ?? [] where AX.isStandard(element) && !AX.flag(element, kAXMinimizedAttribute) {
-                    guard !excludingFullScreen || !AX.flag(element, AX.fullScreen),
-                          let id = AX.windowID(element), let frame = AX.frame(element) else { continue }
+                    guard let id = AX.windowID(element), let frame = AX.frame(element) else { continue }
                     frames[WindowKey(pid: pid, id: id)] = frame
                 }
             }
