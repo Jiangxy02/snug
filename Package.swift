@@ -63,6 +63,7 @@ let package = Package(
         ),
         // 发版工具（只由 snug release 调）：打更新包、写 update.json。和 App 共用 SnugCore 里的包格式
         .executableTarget(name: "SnugRelease", dependencies: ["SnugCore"]),
+        .testTarget(name: "SnugSystemTests", dependencies: ["SnugSystem", "SnugCore"]),
         .testTarget(name: "SnugCoreTests", dependencies: ["SnugCore"]),
         .testTarget(name: "DockTests", dependencies: ["Dock", "SnugCore"], path: "Tests/Dock"),
         .testTarget(name: "RemoteUUTests", dependencies: ["RemoteUU", "SnugCore"], path: "Tests/Remotes/UU", resources: [.copy("Fixtures")]),

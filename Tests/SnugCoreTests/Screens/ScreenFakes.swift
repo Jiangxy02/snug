@@ -429,9 +429,9 @@ final class FakeWindows: WindowControl {
     }
 
     /// 和真的一样走辅助功能：最小化的不拍，被 App 收起来的够不着
-    func snapshot() async -> [WindowKey: CGRect] {
-        journal.add("snapshot")
-        return state.withLock { $0 }.filter { !$0.value.minimized && !$0.value.withdrawn }.mapValues(\.frame)
+    func snapshot(excludingFullScreen: Bool) async -> [WindowKey: CGRect] {
+        if !excludingFullScreen { journal.add("snapshot") }
+        return state.withLock { $0 }.filter { !$0.value.minimized && !$0.value.withdrawn && (!excludingFullScreen || !$0.value.fullScreen) }.mapValues(\.frame)
     }
 
     func restore(_ snapshot: [WindowKey: CGRect], except: Set<WindowKey>) async {
